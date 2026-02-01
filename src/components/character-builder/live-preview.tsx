@@ -5,9 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui
 import { Button } from "../ui/button";
 import { Play } from "lucide-react";
 
-type IllustratedModelProps = Pick<Character, 'height' | 'weight' | 'bodyType' | 'skinTone' | 'faceShape' | 'jawline' | 'chin' | 'nose' | 'lips' | 'eyeColor' >;
+type IllustratedModelProps = Pick<Character, 'height' | 'weight' | 'bodyType' | 'skinTone' | 'faceShape' | 'jawline' | 'chin' | 'nose' | 'lips' | 'eyeColor' | 'eyeType' | 'hairType' | 'hairLength' | 'hairColor'>;
 
-const IllustratedModel = ({ height, weight, bodyType, skinTone, faceShape, jawline, chin, nose, lips, eyeColor }: IllustratedModelProps) => {
+const IllustratedModel = ({ height, weight, bodyType, skinTone, faceShape, jawline, chin, nose, lips, eyeColor, eyeType, hairType, hairLength, hairColor }: IllustratedModelProps) => {
   // Normalize values to a 0-1 range
   const heightFactor = (height - 140) / (220 - 140);
   const weightFactor = (weight - 40) / (150 - 40);
@@ -54,11 +54,11 @@ const IllustratedModel = ({ height, weight, bodyType, skinTone, faceShape, jawli
   const armHeight = torsoHeight * 0.8;
   const armWidth = torsoWidth * 0.25;
 
-  const svgHeight = totalHeight + headRadiusY * 2 + 20;
+  const svgHeight = totalHeight + headRadiusY * 2 + 50; // increased for hair
   const svgWidth = Math.max(torsoWidth + armWidth * 2 + 40, headRadiusX * 2 + 20);
   const centerX = svgWidth / 2;
 
-  const headY = 10 + headRadiusY;
+  const headY = 10 + headRadiusY + 20; // Pushed down for hair
   const neckY = headY + headRadiusY;
   const torsoY = neckY + neckHeight;
   const legsY = torsoY + torsoHeight;
@@ -107,9 +107,34 @@ const IllustratedModel = ({ height, weight, bodyType, skinTone, faceShape, jawli
 
   const eyesY = headY - headRadiusY * 0.1;
   const eyeOffsetX = headRadiusX * 0.4;
+  
+  // Hair
+  let hairStyle = null;
+  if (hairType !== 'Bald' && hairLength !== 'Shaved') {
+      let lengthFactor = 1;
+      if (hairLength === 'Short') lengthFactor = 0.5;
+      if (hairLength === 'Medium') lengthFactor = 0.8;
+      if (hairLength === 'Long') lengthFactor = 1.2;
+      if (hairLength === 'Very Long') lengthFactor = 1.8;
+
+      let hairPath;
+      const hairY = headY - headRadiusY * 0.9;
+      const hairColorValue = hairColor.toLowerCase();
+
+      if (hairType === 'Straight') {
+          hairPath = `M${centerX - headRadiusX * 1.1} ${hairY} L${centerX - headRadiusX * 1.1} ${hairY + 30 * lengthFactor}  C ${centerX}, ${hairY + 30 * lengthFactor + 20}, ${centerX}, ${hairY + 30 * lengthFactor + 20}, ${centerX + headRadiusX * 1.1} ${hairY + 30 * lengthFactor} L${centerX + headRadiusX * 1.1} ${hairY} Q${centerX} ${hairY-20} ${centerX - headRadiusX*1.1} ${hairY} Z`;
+      } else if (hairType === 'Wavy') {
+          hairPath = `M${centerX - headRadiusX*1.1} ${hairY} C ${centerX - headRadiusX*1.1}, ${hairY + 40 * lengthFactor}, ${centerX + headRadiusX*1.1}, ${hairY + 40 * lengthFactor}, ${centerX + headRadiusX*1.1}, ${hairY} Q${centerX} ${hairY-25} ${centerX - headRadiusX*1.1} ${hairY} Z`;
+      } else { // Curly / Coily
+          hairPath = `M ${centerX} ${headY - headRadiusY} C ${centerX - headRadiusX*1.5}, ${headY - headRadiusY}, ${centerX - headRadiusX*1.5}, ${headY + headRadiusY * lengthFactor}, ${centerX} ${headY + headRadiusY * lengthFactor} C ${centerX + headRadiusX*1.5}, ${headY + headRadiusY * lengthFactor}, ${centerX + headRadiusX*1.5}, ${headY - headRadiusY}, ${centerX} ${headY - headRadiusY} Z`;
+      }
+      
+      hairStyle = <path d={hairPath} fill={hairColorValue} stroke="#333" strokeWidth="1" />;
+  }
 
   return (
     <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} width="100%" height="100%" preserveAspectRatio="xMidYMax meet">
+      {hairStyle}
       <g stroke="#333333" strokeWidth="1">
         {/* Body */}
         <g fill={skinTone}>
@@ -130,16 +155,25 @@ const IllustratedModel = ({ height, weight, bodyType, skinTone, faceShape, jawli
             <ellipse cx={centerX} cy={headY} rx={headRadiusX} ry={headRadiusY} fill={skinTone} />
             <path d={chinPath} stroke={skinTone} strokeWidth="2" fill={skinTone} />
         </g>
+      </g>
 
          {/* Face Features */}
          <g fill="#333" stroke="none">
              {/* Eyes */}
              <g>
                 <ellipse cx={centerX - eyeOffsetX} cy={eyesY} rx="4" ry="3" fill="white" stroke="#333" strokeWidth="0.5"/>
-                <circle cx={centerX - eyeOffsetX} cy={eyesY} r="1.5" fill={eyeColor.toLowerCase()} />
+                 {eyeType === 'Reptile' ? (
+                  <rect x={centerX - eyeOffsetX - 0.5} y={eyesY - 2} width="1" height="4" fill={eyeColor.toLowerCase()} />
+                ) : (
+                  <circle cx={centerX - eyeOffsetX} cy={eyesY} r="1.5" fill={eyeColor.toLowerCase()} />
+                )}
 
                 <ellipse cx={centerX + eyeOffsetX} cy={eyesY} rx="4" ry="3" fill="white" stroke="#333" strokeWidth="0.5"/>
-                <circle cx={centerX + eyeOffsetX} cy={eyesY} r="1.5" fill={eyeColor.toLowerCase()} />
+                {eyeType === 'Reptile' ? (
+                  <rect x={centerX + eyeOffsetX - 0.5} y={eyesY - 2} width="1" height="4" fill={eyeColor.toLowerCase()} />
+                ) : (
+                  <circle cx={centerX + eyeOffsetX} cy={eyesY} r="1.5" fill={eyeColor.toLowerCase()} />
+                )}
              </g>
             {/* Nose */}
             <path d={`M ${centerX} ${eyesY + 5} L ${centerX - noseWidth/2} ${eyesY + 5 + noseHeight} L ${centerX + noseWidth/2} ${eyesY + 5 + noseHeight}`} fill="none" stroke="#333" strokeWidth="1" />
@@ -147,7 +181,7 @@ const IllustratedModel = ({ height, weight, bodyType, skinTone, faceShape, jawli
             {/* Lips */}
             <path d={`M ${centerX - lipsWidth/2},${lipsY} Q ${centerX},${lipsY + lipsHeight} ${centerX + lipsWidth/2},${lipsY} Q ${centerX},${lipsY + lipsHeight/2} ${centerX - lipsWidth/2},${lipsY}`} fill="#D68A8A"/>
         </g>
-      </g>
+      
     </svg>
   );
 };
@@ -180,6 +214,10 @@ export function LivePreview({ character }: LivePreviewProps) {
             nose={character.nose}
             lips={character.lips}
             eyeColor={character.eyeColor}
+            eyeType={character.eyeType}
+            hairType={character.hairType}
+            hairLength={character.hairLength}
+            hairColor={character.hairColor}
           />
         </div>
         <div className="flex gap-2">
