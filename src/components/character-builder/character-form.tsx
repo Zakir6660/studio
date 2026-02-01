@@ -247,10 +247,10 @@ export function CharacterForm() {
     const newProject: Project = {
       id: new Date().toISOString(),
       name: name || `Project ${projects.length + 1}`,
-      character: initialCharacter,
-      settings: initialSettings,
+      character: activeProject.character,
+      settings: activeProject.settings,
       activeTemplateId: null,
-      activeBrandKitId: null,
+      activeBrandKitId: activeProject.activeBrandKitId,
       exportHistory: [],
       status: 'Pending',
       feedbackNotes: '',
