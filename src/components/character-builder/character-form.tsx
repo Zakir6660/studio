@@ -85,9 +85,6 @@ const defaultProject: Project = {
 }
 
 export function CharacterForm() {
-  const [character, setCharacter] = useState<Character>(initialCharacter);
-  const [settings, setSettings] = useState<LivePreviewSettings>(initialSettings);
-  
   const [projects, setProjects] = useState<Project[]>(() => {
     if (typeof window === 'undefined') return [defaultProject];
     try {
@@ -125,7 +122,6 @@ export function CharacterForm() {
   
   const [editingTemplateId, setEditingTemplateId] = useState<string | null>(null);
   const [editingTemplateName, setEditingTemplateName] = useState('');
-  const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
   
   const [brandKits, setBrandKits] = useState<BrandKit[]>(() => {
     if (typeof window === 'undefined') return [];
@@ -136,7 +132,6 @@ export function CharacterForm() {
         return [];
     }
   });
-  const [activeBrandKitId, setActiveBrandKitId] = useState<string | null>(null);
 
   const { toast } = useToast();
 
@@ -159,53 +154,63 @@ export function CharacterForm() {
     }
   }, [brandKits]);
   // --------------------------------
-
-  const updateCharacter = (updates: Partial<Character>) => {
-    setCharacter((prev) => ({ ...prev, ...updates }));
-  };
-
-  const updateSettings = (updates: Partial<LivePreviewSettings>) => {
-    setSettings((prev) => ({ ...prev, ...updates }));
-  };
   
-  // Load project state when activeProjectId changes
-  useEffect(() => {
-    const projectToLoad = projects.find(p => p.id === activeProjectId);
-    if (projectToLoad) {
-        setCharacter(projectToLoad.character);
-        setSettings(projectToLoad.settings);
-        setActiveBrandKitId(projectToLoad.activeBrandKitId);
-        setActiveTemplateId(projectToLoad.activeTemplateId);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeProjectId, projects]); // Added projects to dependency array
-  
-  // This effect synchronizes any changes in local state (character, settings) back to the projects array.
-  useEffect(() => {
+  const activeProject = projects.find(p => p.id === activeProjectId) || projects[0] || defaultProject;
+  const { character, settings, activeBrandKitId, activeTemplateId } = activeProject;
+
+  const updateProjectState = (getNewState: (project: Project) => Partial<Project>) => {
     if (!activeProjectId) return;
     setProjects(prevProjects => prevProjects.map(p => {
         if (p.id === activeProjectId) {
-            // Only update if there's a difference to prevent infinite loops
-            if (p.character !== character || p.settings !== settings || p.activeBrandKitId !== activeBrandKitId || p.activeTemplateId !== activeTemplateId) {
-                return {
-                    ...p,
-                    character,
-                    settings,
-                    activeBrandKitId,
-                    activeTemplateId,
-                };
-            }
+            return { ...p, ...getNewState(p) };
         }
         return p;
     }));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [character, settings, activeBrandKitId, activeTemplateId, activeProjectId]);
+  };
 
+  const updateCharacter = (updates: Partial<Character>) => {
+    updateProjectState(p => ({ character: { ...p.character, ...updates } }));
+  };
+
+  const updateSettings = (updates: Partial<LivePreviewSettings>) => {
+    updateProjectState(p => ({ settings: { ...p.settings, ...updates } }));
+  };
+
+  const setActiveTemplateId = (id: string | null) => {
+    updateProjectState(() => ({ activeTemplateId: id }));
+  };
+
+  const setActiveBrandKitId = (id: string | null) => {
+    const activeKit = brandKits.find(kit => kit.id === id);
+    if (activeKit) {
+        updateProjectState(p => ({
+            activeBrandKitId: id,
+            character: { ...p.character, clothingColor: activeKit.primaryColor },
+            settings: {
+                ...p.settings,
+                brandOverlay: { ...p.settings.brandOverlay, name: activeKit.name, logo: activeKit.logo },
+                subtitleStyle: activeKit.subtitleStyle,
+                watermark: activeKit.watermarkText,
+            }
+        }));
+        toast({ title: 'Brand Kit Applied!', description: `"${activeKit.name}" is now active.`});
+    } else {
+        updateProjectState(p => ({
+            activeBrandKitId: null,
+            character: { ...p.character, clothingColor: initialCharacter.clothingColor },
+            settings: {
+                ...p.settings,
+                brandOverlay: { ...initialSettings.brandOverlay },
+                subtitleStyle: initialSettings.subtitleStyle,
+                watermark: initialSettings.watermark,
+            }
+        }));
+    }
+  };
 
   const handleSaveProject = () => {
     if (!activeProjectId) return;
-    // The state is already being synced by the useEffect above.
-    // This button gives the user a sense of manual control and confirmation.
+    // The state is always being synced. This button is for user confirmation.
     toast({ title: 'Project Saved!', description: `Your changes to the current project have been saved.` });
   };
 
@@ -275,33 +280,6 @@ export function CharacterForm() {
     toast({ title: 'Feedback Updated' });
   };
 
-
-  useEffect(() => {
-    if (activeBrandKitId) {
-        const activeKit = brandKits.find(kit => kit.id === activeBrandKitId);
-        if (activeKit) {
-            updateCharacter({ clothingColor: activeKit.primaryColor });
-            updateSettings(prevSettings => ({
-                ...prevSettings,
-                brandOverlay: { ...prevSettings.brandOverlay, name: activeKit.name, logo: activeKit.logo },
-                subtitleStyle: activeKit.subtitleStyle,
-                watermark: activeKit.watermarkText,
-            }));
-            toast({ title: 'Brand Kit Applied!', description: `"${activeKit.name}" is now active.`});
-        }
-    } else {
-        // Revert to defaults when no kit is active
-        updateCharacter({ clothingColor: initialCharacter.clothingColor });
-        updateSettings(prevSettings => ({
-            ...prevSettings,
-            brandOverlay: { ...initialSettings.brandOverlay, name: initialSettings.brandOverlay.name, logo: initialSettings.brandOverlay.logo },
-            subtitleStyle: initialSettings.subtitleStyle,
-            watermark: initialSettings.watermark,
-        }));
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeBrandKitId]);
-
   const handleSaveTemplate = () => {
     const newTemplate: AdTemplate = {
       id: new Date().toISOString(),
@@ -315,9 +293,11 @@ export function CharacterForm() {
   };
 
   const handleLoadTemplate = (template: AdTemplate) => {
-    setCharacter(template.character);
-    setSettings(template.settings);
-    setActiveTemplateId(template.id);
+    updateProjectState(() => ({
+      character: template.character,
+      settings: template.settings,
+      activeTemplateId: template.id
+    }));
     toast({ title: 'Template Loaded!', description: `"${template.name}" has been loaded.` });
   };
 
@@ -365,8 +345,10 @@ export function CharacterForm() {
   };
 
   const handleRestoreVersion = (record: ExportRecord) => {
-    setCharacter(record.character);
-    setSettings(record.settings);
+    updateProjectState(() => ({
+      character: record.character,
+      settings: record.settings,
+    }));
     toast({ title: 'Version Restored', description: `Restored to V${record.version} from project history.` });
   };
 
@@ -387,8 +369,6 @@ export function CharacterForm() {
     setActiveProjectId(newProject.id);
     toast({ title: 'Project Duplicated from History!', description: `Switched to new project "${newProject.name}".` });
   };
-  
-  const activeProject = projects.find(p => p.id === activeProjectId);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -457,7 +437,7 @@ export function CharacterForm() {
             </CardContent>
         </Card>
         <ExportHistoryManager
-            history={projects.find(p => p.id === activeProjectId)?.exportHistory || []}
+            history={activeProject.exportHistory || []}
             onRestore={handleRestoreVersion}
             onDuplicate={handleDuplicateFromHistory}
         />
