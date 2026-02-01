@@ -10,7 +10,7 @@ import {
   CardFooter,
 } from "../ui/card";
 import { Button } from "../ui/button";
-import { Camera, Play, Pause } from "lucide-react";
+import { Camera, Play, Pause, Download, Loader2 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { Label } from "../ui/label";
 import { Badge } from "../ui/badge";
@@ -25,6 +25,9 @@ import {
 import { cn } from "@/lib/utils";
 import { Switch } from "../ui/switch";
 import { Input } from "../ui/input";
+import { useToast } from "@/hooks/use-toast";
+import html2canvas from "html2canvas";
+import { Slider } from "../ui/slider";
 
 type IllustratedModelProps = Pick<
   Character,
@@ -702,6 +705,7 @@ type LivePreviewProps = {
 };
 
 export function LivePreview({ character }: LivePreviewProps) {
+  const { toast } = useToast();
   const [animationState, setAnimationState] = useState<"idle" | "walk">(
     "idle"
   );
@@ -720,6 +724,11 @@ export function LivePreview({ character }: LivePreviewProps) {
   const [brandOverlay, setBrandOverlay] = useState({ name: '', logo: null as string | null, cta: '' });
   const [subtitle, setSubtitle] = useState('');
   const subtitleIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const [aspectRatio, setAspectRatio] = useState<'9:16' | '1:1' | '16:9'>('9:16');
+  const [videoDuration, setVideoDuration] = useState(5);
+  const [isExporting, setIsExporting] = useState(false);
+  const previewRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Cleanup timeouts on component unmount
@@ -743,7 +752,7 @@ export function LivePreview({ character }: LivePreviewProps) {
       setIsTalking(false);
       setExpressionState("neutral");
     }
-  }, [isCaptureMode]); // isTalking is intentionally omitted
+  }, [isCaptureMode, isTalking]);
 
   const handleExpressionChange = (
     newExpression: "neutral" | "smile" | "serious" | "talking"
@@ -759,12 +768,13 @@ export function LivePreview({ character }: LivePreviewProps) {
         subtitleIntervalRef.current = null;
       }
       setIsTalking(false);
+      setExpressionState("neutral");
       setSubtitle('');
     }
     setExpressionState(newExpression);
   };
 
-  const handleToggleTalking = () => {
+  const handleToggleTalking = (overrideDuration?: number) => {
     if (isTalking) {
       // Stop talking
       if (talkingTimeoutRef.current) {
@@ -785,7 +795,7 @@ export function LivePreview({ character }: LivePreviewProps) {
 
       const words = script.trim().split(/\s+/);
       const wordCount = words.length;
-      const talkDuration = Math.max(1000, wordCount * 400); // ~0.4s per word
+      const talkDuration = overrideDuration || Math.max(1000, wordCount * 400); // ~0.4s per word
       const wordsPerSubtitle = 5; // Show 5 words at a time
       const subtitleChunks: string[] = [];
       for (let i = 0; i < words.length; i += wordsPerSubtitle) {
@@ -829,42 +839,125 @@ export function LivePreview({ character }: LivePreviewProps) {
     }
   };
 
+  const handleExportImage = async () => {
+    if (!previewRef.current) return;
+    setIsExporting(true);
+    try {
+      const canvas = await html2canvas(previewRef.current, {
+        allowTaint: true,
+        useCORS: true,
+        backgroundColor: null, // Keep background from DOM
+      });
+      const link = document.createElement('a');
+      link.download = 'character-image.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      toast({ title: 'Success!', description: 'Image exported successfully.' });
+    } catch (error) {
+      console.error(error);
+      toast({ variant: 'destructive', title: 'Error', description: 'Failed to export image.' });
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleExportVideo = async () => {
+    if (!previewRef.current || !isCaptureMode) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Please enter capture mode to export.' });
+        return;
+    }
+    if (!script.trim()) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Please provide a script to generate a video.' });
+        return;
+    }
+    if (typeof (previewRef.current as any).captureStream !== 'function') {
+        toast({ variant: 'destructive', title: 'Unsupported Browser', description: 'Video export is not supported in your browser.' });
+        return;
+    }
+
+    setIsExporting(true);
+
+    try {
+        const stream = (previewRef.current as any).captureStream(25); // 25 fps
+        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+        const chunks: Blob[] = [];
+        
+        recorder.ondataavailable = (e) => {
+            if (e.data.size > 0) {
+                chunks.push(e.data);
+            }
+        };
+
+        recorder.onstop = () => {
+            const blob = new Blob(chunks, { type: 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'character-video.mp4';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            setIsExporting(false);
+            toast({ title: 'Success!', description: 'Video exported successfully.' });
+
+            if (talkingTimeoutRef.current) clearTimeout(talkingTimeoutRef.current);
+            if (subtitleIntervalRef.current) clearInterval(subtitleIntervalRef.current);
+            setIsTalking(false);
+            setExpressionState("neutral");
+            setSubtitle('');
+        };
+        
+        recorder.onerror = (e) => {
+            console.error('MediaRecorder error:', e);
+            toast({ variant: 'destructive', title: 'Error', description: 'Failed to record video.' });
+            setIsExporting(false);
+        }
+
+        handleToggleTalking(videoDuration * 1000);
+        recorder.start();
+        
+        setTimeout(() => {
+            if (recorder.state === 'recording') {
+                recorder.stop();
+            }
+        }, videoDuration * 1000);
+
+    } catch (error) {
+        console.error(error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not start video export.' });
+        setIsExporting(false);
+    }
+  };
+
 
   return (
     <Card className="sticky top-20">
       <CardHeader>
         <CardTitle>Live Character Preview</CardTitle>
         <CardDescription>
-          This is a real-time preview of your character. Changes to body, face,
-          and skin will be reflected here instantly.
+          This is a real-time preview of your character. Changes will be reflected here instantly.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="aspect-square relative flex items-center justify-center overflow-hidden rounded-lg mb-4">
+        <div 
+          ref={previewRef}
+          className={cn(
+            "relative flex items-center justify-center overflow-hidden rounded-lg mb-4 bg-card",
+            isCaptureMode && aspectRatio === '9:16' && 'aspect-[9/16]',
+            isCaptureMode && aspectRatio === '1:1' && 'aspect-square',
+            isCaptureMode && aspectRatio === '16:9' && 'aspect-[16/9]',
+            !isCaptureMode && 'aspect-square'
+          )}
+        >
           {isCaptureMode && (
             <Badge variant="default" className="absolute top-2 right-2 z-10 bg-green-500 text-white">
               Ready for Export
             </Badge>
           )}
           <IllustratedModel
-            height={character.height}
-            weight={character.weight}
-            bodyType={character.bodyType}
-            skinTone={character.skinTone}
-            faceShape={character.faceShape}
-            jawline={character.jawline}
-            chin={character.chin}
-            nose={character.nose}
-            lips={character.lips}
-            eyeColor={character.eyeColor}
-            eyeType={character.eyeType}
-            hairType={character.hairType}
-            hairLength={character.hairLength}
-            hairColor={character.hairColor}
-            top={character.top}
-            bottom={character.bottom}
-            clothingColor={character.clothingColor}
-            showLogo={character.showLogo}
+            {...character}
             animationState={animationState}
             expressionState={expressionState}
             pose={pose}
@@ -898,15 +991,15 @@ export function LivePreview({ character }: LivePreviewProps) {
         </div>
         <div className="space-y-4">
           <div>
-            <Label className="text-xs text-muted-foreground">Camera & Pose</Label>
+            <Label className="text-xs text-muted-foreground">Camera &amp; Pose</Label>
             <div className="grid grid-cols-3 gap-2 mt-1">
-              <Button size="sm" variant={pose === 'left' ? 'default' : 'secondary'} onClick={() => setPose('left')} disabled={isCaptureMode}>Left</Button>
-              <Button size="sm" variant={pose === 'front' ? 'default' : 'secondary'} onClick={() => setPose('front')} disabled={isCaptureMode}>Front</Button>
-              <Button size="sm" variant={pose === 'right' ? 'default' : 'secondary'} onClick={() => setPose('right')} disabled={isCaptureMode}>Right</Button>
+              <Button size="sm" variant={pose === 'left' ? 'default' : 'secondary'} onClick={() => setPose('left')} disabled={isCaptureMode || isExporting}>Left</Button>
+              <Button size="sm" variant={pose === 'front' ? 'default' : 'secondary'} onClick={() => setPose('front')} disabled={isCaptureMode || isExporting}>Front</Button>
+              <Button size="sm" variant={pose === 'right' ? 'default' : 'secondary'} onClick={() => setPose('right')} disabled={isCaptureMode || isExporting}>Right</Button>
             </div>
             <div className="grid grid-cols-2 gap-2 mt-2">
-              <Button size="sm" variant={cameraView === 'full' ? 'default' : 'secondary'} onClick={() => setCameraView('full')} disabled={isCaptureMode}>Full Body</Button>
-              <Button size="sm" variant={cameraView === 'upper' ? 'default' : 'secondary'} onClick={() => setCameraView('upper')} disabled={isCaptureMode}>Upper Body</Button>
+              <Button size="sm" variant={cameraView === 'full' ? 'default' : 'secondary'} onClick={() => setCameraView('full')} disabled={isCaptureMode || isExporting}>Full Body</Button>
+              <Button size="sm" variant={cameraView === 'upper' ? 'default' : 'secondary'} onClick={() => setCameraView('upper')} disabled={isCaptureMode || isExporting}>Upper Body</Button>
             </div>
           </div>
 
@@ -917,7 +1010,7 @@ export function LivePreview({ character }: LivePreviewProps) {
                 size="sm"
                 variant={animationState === "idle" ? "default" : "secondary"}
                 onClick={() => setAnimationState("idle")}
-                disabled={isCaptureMode}
+                disabled={isCaptureMode || isExporting}
               >
                 Idle
               </Button>
@@ -925,7 +1018,7 @@ export function LivePreview({ character }: LivePreviewProps) {
                 size="sm"
                 variant={animationState === "walk" ? "default" : "secondary"}
                 onClick={() => setAnimationState("walk")}
-                disabled={isCaptureMode}
+                disabled={isCaptureMode || isExporting}
               >
                 <Play className="mr-2 h-4 w-4" /> Walk
               </Button>
@@ -939,7 +1032,7 @@ export function LivePreview({ character }: LivePreviewProps) {
                 size="sm"
                 variant={expressionState === "neutral" ? "default" : "secondary"}
                 onClick={() => handleExpressionChange("neutral")}
-                disabled={isCaptureMode}
+                disabled={isCaptureMode || isExporting}
               >
                 Neutral
               </Button>
@@ -947,7 +1040,7 @@ export function LivePreview({ character }: LivePreviewProps) {
                 size="sm"
                 variant={expressionState === "smile" ? "default" : "secondary"}
                 onClick={() => handleExpressionChange("smile")}
-                disabled={isCaptureMode}
+                disabled={isCaptureMode || isExporting}
               >
                 Smile
               </Button>
@@ -955,7 +1048,7 @@ export function LivePreview({ character }: LivePreviewProps) {
                 size="sm"
                 variant={expressionState === "serious" ? "default" : "secondary"}
                 onClick={() => handleExpressionChange("serious")}
-                disabled={isCaptureMode}
+                disabled={isCaptureMode || isExporting}
               >
                 Serious
               </Button>
@@ -963,28 +1056,28 @@ export function LivePreview({ character }: LivePreviewProps) {
                 size="sm"
                 variant={expressionState === "talking" && !isTalking ? "default" : "secondary"}
                 onClick={() => handleExpressionChange("talking")}
-                disabled={isCaptureMode}
+                disabled={isCaptureMode || isExporting}
               >
                 Talking
               </Button>
             </div>
           </div>
            <div>
-            <Label className="text-xs text-muted-foreground">Script & Talking Preview</Label>
+            <Label className="text-xs text-muted-foreground">Script &amp; Talking Preview</Label>
             <Textarea
               className="mt-1"
               rows={3}
               placeholder="Enter a short script for the talking animation..."
               value={script}
               onChange={(e) => setScript(e.target.value)}
-              disabled={isCaptureMode}
+              disabled={isCaptureMode || isExporting}
             />
             <Button
               className="mt-2 w-full"
               size="sm"
               variant={isTalking ? 'destructive' : 'secondary'}
-              onClick={handleToggleTalking}
-              disabled={isCaptureMode || !script}
+              onClick={() => handleToggleTalking()}
+              disabled={isCaptureMode || !script || isExporting}
             >
               {isTalking ? <Pause className="mr-2 h-4 w-4" /> : <Play className="mr-2 h-4 w-4" />}
               {isTalking ? 'Stop Preview' : 'Play Talking Preview'}
@@ -996,7 +1089,7 @@ export function LivePreview({ character }: LivePreviewProps) {
                 <Select
                     value={subtitleStyle.size}
                     onValueChange={(value: 'small' | 'medium' | 'large') => setSubtitleStyle(prev => ({...prev, size: value}))}
-                    disabled={isCaptureMode}
+                    disabled={isCaptureMode || isExporting}
                 >
                     <SelectTrigger><SelectValue/></SelectTrigger>
                     <SelectContent>
@@ -1010,7 +1103,7 @@ export function LivePreview({ character }: LivePreviewProps) {
                         id="subtitle-bg" 
                         checked={subtitleStyle.background} 
                         onCheckedChange={(checked) => setSubtitleStyle(prev => ({...prev, background: checked}))}
-                        disabled={isCaptureMode}
+                        disabled={isCaptureMode || isExporting}
                     />
                     <Label htmlFor="subtitle-bg">Background</Label>
                 </div>
@@ -1023,19 +1116,19 @@ export function LivePreview({ character }: LivePreviewProps) {
                       placeholder="Brand Name"
                       value={brandOverlay.name}
                       onChange={(e) => setBrandOverlay(prev => ({...prev, name: e.target.value}))}
-                      disabled={isCaptureMode}
+                      disabled={isCaptureMode || isExporting}
                   />
                   <Input 
                       placeholder="CTA Text (e.g., Buy Now)"
                       value={brandOverlay.cta}
                       onChange={(e) => setBrandOverlay(prev => ({...prev, cta: e.target.value}))}
-                      disabled={isCaptureMode}
+                      disabled={isCaptureMode || isExporting}
                   />
                   <Input 
                       type="file"
                       accept="image/png, image/jpeg"
                       onChange={handleLogoUpload}
-                      disabled={isCaptureMode}
+                      disabled={isCaptureMode || isExporting}
                       className="text-xs"
                   />
               </div>
@@ -1043,13 +1136,42 @@ export function LivePreview({ character }: LivePreviewProps) {
           <div>
             <Label className="text-xs text-muted-foreground">Background</Label>
             <div className="grid grid-cols-3 gap-2 mt-1">
-              <Button size="sm" variant={background === 'plain-light' ? 'default' : 'secondary'} onClick={() => setBackground('plain-light')} disabled={isCaptureMode}>Light</Button>
-              <Button size="sm" variant={background === 'plain-dark' ? 'default' : 'secondary'} onClick={() => setBackground('plain-dark')} disabled={isCaptureMode}>Dark</Button>
-              <Button size="sm" variant={background === 'studio' ? 'default' : 'secondary'} onClick={() => setBackground('studio')} disabled={isCaptureMode}>Studio</Button>
-              <Button size="sm" variant={background === 'indoor' ? 'default' : 'secondary'} onClick={() => setBackground('indoor')} disabled={isCaptureMode}>Indoor</Button>
-              <Button size="sm" variant={background === 'outdoor' ? 'default' : 'secondary'} onClick={() => setBackground('outdoor')} disabled={isCaptureMode}>Outdoor</Button>
+              <Button size="sm" variant={background === 'plain-light' ? 'default' : 'secondary'} onClick={() => setBackground('plain-light')} disabled={isCaptureMode || isExporting}>Light</Button>
+              <Button size="sm" variant={background === 'plain-dark' ? 'default' : 'secondary'} onClick={() => setBackground('plain-dark')} disabled={isCaptureMode || isExporting}>Dark</Button>
+              <Button size="sm" variant={background === 'studio' ? 'default' : 'secondary'} onClick={() => setBackground('studio')} disabled={isCaptureMode || isExporting}>Studio</Button>
+              <Button size="sm" variant={background === 'indoor' ? 'default' : 'secondary'} onClick={() => setBackground('indoor')} disabled={isCaptureMode || isExporting}>Indoor</Button>
+              <Button size="sm" variant={background === 'outdoor' ? 'default' : 'secondary'} onClick={() => setBackground('outdoor')} disabled={isCaptureMode || isExporting}>Outdoor</Button>
             </div>
           </div>
+          
+          {isCaptureMode && (
+            <div className="space-y-4 border-t pt-4 mt-4">
+              <h3 className="font-semibold text-foreground">Image &amp; Video Export</h3>
+              <div className="space-y-2">
+                <Label>Aspect Ratio</Label>
+                <div className="grid grid-cols-3 gap-2">
+                  <Button size="sm" variant={aspectRatio === '9:16' ? 'default' : 'secondary'} onClick={() => setAspectRatio('9:16')} disabled={isExporting}>9:16</Button>
+                  <Button size="sm" variant={aspectRatio === '1:1' ? 'default' : 'secondary'} onClick={() => setAspectRatio('1:1')} disabled={isExporting}>1:1</Button>
+                  <Button size="sm" variant={aspectRatio === '16:9' ? 'default' : 'secondary'} onClick={() => setAspectRatio('16:9')} disabled={isExporting}>16:9</Button>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="duration">Video Duration (seconds): {videoDuration}</Label>
+                <Slider id="duration" value={[videoDuration]} onValueChange={([val]) => setVideoDuration(val)} min={5} max={15} step={1} disabled={isExporting}/>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                  <Button onClick={handleExportImage} disabled={isExporting}>
+                      {isExporting ? <Loader2 className="animate-spin" /> : <Download />}
+                      Export Image (PNG)
+                  </Button>
+                  <Button onClick={handleExportVideo} disabled={isExporting || !script.trim()}>
+                       {isExporting ? <Loader2 className="animate-spin" /> : <Download />}
+                      Export Video (MP4)
+                  </Button>
+              </div>
+              {isExporting && <p className="text-sm text-muted-foreground text-center">Exporting, please wait...</p>}
+            </div>
+          )}
         </div>
       </CardContent>
       <CardFooter>
@@ -1058,6 +1180,7 @@ export function LivePreview({ character }: LivePreviewProps) {
           variant={isCaptureMode ? "destructive" : "default"}
           className="w-full"
           onClick={() => setIsCaptureMode(!isCaptureMode)}
+          disabled={isExporting}
         >
           <Camera className="mr-2" />
           {isCaptureMode ? "Exit Capture Mode" : "Enter Capture Mode"}
