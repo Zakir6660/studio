@@ -284,6 +284,43 @@ export function CharacterForm() {
     toast({ title: 'Project Duplicated', description: `Now working on "${newProject.name}".`});
   };
 
+  const handleDuplicateAsVariant = (id: string) => {
+    const projectToDuplicate = projects.find(p => p.id === id);
+    if (!projectToDuplicate) return;
+
+    // Find the base name, e.g., "My Project" from "My Project – V2"
+    const baseName = projectToDuplicate.name.replace(/ – V\d+$/, '').trim();
+
+    // Escape special regex characters from baseName to safely use it in a RegExp
+    const escapedBaseName = baseName.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+    const variantRegex = new RegExp(`^${escapedBaseName} – V(\\d+)$`);
+    
+    let maxVersion = 0;
+    projects.forEach(p => {
+        const match = p.name.match(variantRegex);
+        if (match && match[1]) {
+            const version = parseInt(match[1], 10);
+            if (version > maxVersion) {
+                maxVersion = version;
+            }
+        }
+    });
+    
+    const newVersion = maxVersion + 1;
+    const newVariantName = `${baseName} – V${newVersion}`;
+
+    const newProject: Project = {
+        ...projectToDuplicate,
+        id: new Date().toISOString(),
+        name: newVariantName,
+    };
+
+    setProjects(prev => [...prev, newProject]);
+    setActiveProjectId(newProject.id);
+    toast({ title: 'Variant Created', description: `Now working on "${newVariantName}".` });
+  };
+
+
   const handleRenameProject = (id: string, newName: string) => {
     setProjects(prev => prev.map(p => p.id === id ? { ...p, name: newName } : p));
     toast({ title: 'Project Renamed' });
@@ -477,6 +514,7 @@ export function CharacterForm() {
             onSelectProject={setActiveProjectId}
             onNewProject={handleNewProject}
             onDuplicateProject={handleDuplicateProject}
+            onDuplicateAsVariant={handleDuplicateAsVariant}
             onRenameProject={handleRenameProject}
             onDeleteProject={handleDeleteProject}
           />
@@ -580,3 +618,5 @@ export function CharacterForm() {
     </>
   );
 }
+
+    

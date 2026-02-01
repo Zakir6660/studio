@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Project } from "@/lib/types";
@@ -29,11 +30,12 @@ type ProjectManagerProps = {
     onSelectProject: (id: string | null) => void;
     onNewProject: (name: string) => void;
     onDuplicateProject: (id: string) => void;
+    onDuplicateAsVariant: (id: string) => void;
     onRenameProject: (id: string, newName: string) => void;
     onDeleteProject: (id: string) => void;
 };
 
-export function ProjectManager({ projects, activeProjectId, onSelectProject, onNewProject, onDuplicateProject, onRenameProject, onDeleteProject }: ProjectManagerProps) {
+export function ProjectManager({ projects, activeProjectId, onSelectProject, onNewProject, onDuplicateProject, onDuplicateAsVariant, onRenameProject, onDeleteProject }: ProjectManagerProps) {
     const { toast } = useToast();
     const [isCreateOpen, setCreateOpen] = useState(false);
     const [newProjectName, setNewProjectName] = useState('');
@@ -108,6 +110,9 @@ export function ProjectManager({ projects, activeProjectId, onSelectProject, onN
                                 <DropdownMenuItem onClick={() => onDuplicateProject(activeProject.id)}>
                                     <Copy className="mr-2 h-4 w-4" /> Duplicate
                                 </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => onDuplicateAsVariant(activeProject.id)}>
+                                    <Copy className="mr-2 h-4 w-4" /> Duplicate as Variant
+                                </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => onDeleteProject(activeProject.id)} className="text-destructive">
                                     <Trash2 className="mr-2 h-4 w-4" /> Delete
                                 </DropdownMenuItem>
@@ -129,3 +134,5 @@ export function ProjectManager({ projects, activeProjectId, onSelectProject, onN
         </Card>
     );
 }
+
+    
