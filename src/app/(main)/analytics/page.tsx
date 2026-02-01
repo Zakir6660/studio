@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { PageHeader } from "@/components/page-header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from "@/components/ui/card";
 import type { Project, AdTemplate } from "@/lib/types";
 import {
   Layers,
@@ -13,7 +13,6 @@ import {
   FileText,
   Loader2,
 } from "lucide-react";
-import { CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Star } from "lucide-react";
