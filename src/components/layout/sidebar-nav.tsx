@@ -15,6 +15,10 @@ import {
   BarChart3,
   Star,
   Layers,
+  FolderKanban,
+  MessageSquare,
+  Settings,
+  PlusSquare
 } from 'lucide-react';
 
 import {
@@ -25,21 +29,21 @@ import {
   SidebarMenuButton,
   SidebarFooter,
 } from '@/components/ui/sidebar';
-import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
 
 const navItems = [
-  { href: '/character-builder', icon: User, label: 'Character Builder' },
-  { href: '/image-generation', icon: ImageIcon, label: 'Image Generation' },
-  { href: '/video-generation', icon: Clapperboard, label: 'Video Generation' },
-  { href: '/face-swap', icon: Swords, label: 'Face Swap' },
-  { href: '/voice-over', icon: Volume2, label: 'AI Voice Over' },
-  { href: '/brand-ad', icon: BotMessageSquare, label: 'Brand Ad Creator' },
-  { href: '/hybrid-ad', icon: Layers, label: 'Hybrid Ad Mode' },
-  { href: '/my-creations', icon: Palette, label: 'My Creations' },
-  { href: '/analytics', icon: BarChart3, label: 'Analytics' },
-  { href: '/pricing', icon: Star, label: 'Pricing & Upgrade' },
+  { href: '/analytics', icon: BarChart3, label: 'Dashboard' },
+  { href: '/projects', icon: FolderKanban, label: 'Projects' },
+  { href: '/character-builder', icon: PlusSquare, label: 'Create Ad' },
+  { href: '/my-creations', icon: Sparkles, label: 'My Creations' },
+  { href: '/brand-kits', icon: Palette, label: 'Brand Kits' },
+  { href: '/feedback', icon: MessageSquare, label: 'Client Feedback' },
 ];
+
+const bottomNavItems = [
+    { href: '/settings', icon: Settings, label: 'Profile & Settings' },
+    { href: '/pricing', icon: Star, label: 'Pricing & Upgrade' },
+]
 
 export function SidebarNav() {
   const pathname = usePathname();
@@ -72,6 +76,20 @@ export function SidebarNav() {
               </SidebarMenuButton>
             </Link>
           </SidebarMenuItem>
+        ))}
+         <div className="flex-grow" />
+        {bottomNavItems.map((item) => (
+            <SidebarMenuItem key={item.href}>
+                <Link href={item.href}>
+                <SidebarMenuButton
+                    isActive={pathname.startsWith(item.href)}
+                    tooltip={item.label}
+                >
+                    <item.icon />
+                    <span>{item.label}</span>
+                </SidebarMenuButton>
+                </Link>
+            </SidebarMenuItem>
         ))}
       </SidebarMenu>
       <SidebarFooter className="p-2.5">

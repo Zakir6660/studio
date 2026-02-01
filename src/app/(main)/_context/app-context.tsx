@@ -1,0 +1,272 @@
+
+'use client';
+
+import {
+  Character,
+  AdTemplate,
+  LivePreviewSettings,
+  BrandKit,
+  Project,
+  ExportRecord,
+} from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+
+// --- Default States ---
+const initialCharacter: Character = {
+  gender: 'Female',
+  age: 25,
+  height: 170,
+  weight: 60,
+  bodyType: 'Athletic',
+  faceShape: 'Oval',
+  jawline: 'Defined',
+  cheeks: 'High',
+  chin: 'Pointed',
+  nose: 'Straight',
+  lips: 'Full',
+  eyeColor: 'Blue',
+  eyeType: 'Human',
+  specialEyes: 'None',
+  hairType: 'Wavy',
+  hairLength: 'Long',
+  hairColor: 'Blonde',
+  beard: 'None',
+  skinTone: '#F1C4B9',
+  skinMaterial: 'Human',
+  skinConditions: ['None'],
+  surfacePatterns: 'None',
+  ears: 'Human',
+  horns: 'None',
+  teeth: 'Normal',
+  tongue: 'Normal',
+  top: 'T-Shirt',
+  bottom: 'Pants',
+  clothingColor: '#4A90E2',
+  showLogo: false,
+};
+
+const initialSettings: LivePreviewSettings = {
+  animationState: 'idle',
+  expressionState: 'neutral',
+  pose: 'front',
+  cameraView: 'full',
+  background: 'studio',
+  script: '',
+  subtitleStyle: { size: 'medium', background: true, color: '#FFFFFF', position: 'bottom' },
+  brandOverlay: { name: '', logo: null, cta: '' },
+  aspectRatio: '9:16',
+  videoDuration: 5,
+  isCaptureMode: false,
+  watermark: 'VirtuBrand',
+  showWatermarkOnPreview: true,
+};
+
+const defaultProject: Project = {
+  id: 'default-project',
+  name: 'Default Project',
+  character: initialCharacter,
+  settings: initialSettings,
+  activeTemplateId: null,
+  activeBrandKitId: null,
+  exportHistory: [],
+  status: 'Pending',
+  feedbackNotes: '',
+  statusTimestamp: null,
+};
+
+const TIER_LIMITS = {
+  free: { projects: 2, brandKits: 1 },
+  pro: { projects: Infinity, brandKits: 5 },
+  premium: { projects: Infinity, brandKits: Infinity },
+};
+
+
+// --- Context Definition ---
+interface AppDataContextType {
+  isLoading: boolean;
+  projects: Project[];
+  setProjects: React.Dispatch<React.SetStateAction<Project[]>>;
+  activeProjectId: string | null;
+  setActiveProjectId: React.Dispatch<React.SetStateAction<string | null>>;
+  activeProject: Project | undefined;
+  templates: AdTemplate[];
+  setTemplates: React.Dispatch<React.SetStateAction<AdTemplate[]>>;
+  brandKits: BrandKit[];
+  setBrandKits: React.Dispatch<React.SetStateAction<BrandKit[]>>;
+  userTier: 'free' | 'pro' | 'premium';
+  setUserTier: React.Dispatch<React.SetStateAction<'free' | 'pro' | 'premium'>>;
+  tierLimits: { projects: number; brandKits: number };
+  updateProjectState: (getNewState: (project: Project) => Partial<Project>) => void;
+  updateCharacter: (updates: Partial<Character>) => void;
+  updateSettings: (updates: Partial<LivePreviewSettings>) => void;
+  setActiveBrandKitId: (id: string | null) => void;
+  handleExport: (newExportData: Omit<ExportRecord, 'id' | 'version' | 'timestamp'>) => void;
+}
+
+const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
+
+
+// --- Provider Component ---
+export function AppDataProvider({ children }: { children: React.ReactNode }) {
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(true);
+  const [projects, setProjects] = useState<Project[]>([defaultProject]);
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(defaultProject.id);
+  const [templates, setTemplates] = useState<AdTemplate[]>([]);
+  const [brandKits, setBrandKits] = useState<BrandKit[]>([]);
+  const [userTier, setUserTier] = useState<'free' | 'pro' | 'premium'>('free');
+
+  const tierLimits = TIER_LIMITS[userTier];
+  const activeProject = projects.find(p => p.id === activeProjectId);
+
+  // --- Client-side Hydration ---
+  useEffect(() => {
+    try {
+      const savedProjects = localStorage.getItem('virtubrand_projects');
+      if (savedProjects) {
+        const parsedProjects = JSON.parse(savedProjects);
+        if (parsedProjects.length > 0) {
+          setProjects(parsedProjects);
+          setActiveProjectId(parsedProjects[0].id);
+        }
+      }
+
+      const savedTemplates = localStorage.getItem('virtubrand_templates');
+      if (savedTemplates) setTemplates(JSON.parse(savedTemplates));
+
+      const savedBrandKits = localStorage.getItem('virtubrand_brandKits');
+      if (savedBrandKits) setBrandKits(JSON.parse(savedBrandKits));
+
+    } catch (error) {
+      console.error("Failed to load data from localStorage", error);
+      toast({
+        variant: "destructive",
+        title: "Could not load data",
+        description: "There was an issue loading your saved work. Using defaults.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [toast]);
+
+  // --- Data Persistence Effects ---
+  useEffect(() => {
+    if (!isLoading) localStorage.setItem('virtubrand_projects', JSON.stringify(projects));
+  }, [projects, isLoading]);
+
+  useEffect(() => {
+    if (!isLoading) localStorage.setItem('virtubrand_templates', JSON.stringify(templates));
+  }, [templates, isLoading]);
+
+  useEffect(() => {
+    if (!isLoading) localStorage.setItem('virtubrand_brandKits', JSON.stringify(brandKits));
+  }, [brandKits, isLoading]);
+  
+  // --- State Update Functions ---
+  const updateProjectState = useCallback((getNewState: (project: Project) => Partial<Project>) => {
+    if (!activeProjectId) return;
+    setProjects(prevProjects => prevProjects.map(p => {
+        if (p.id === activeProjectId) {
+            return { ...p, ...getNewState(p) };
+        }
+        return p;
+    }));
+  }, [activeProjectId]);
+
+  const updateCharacter = useCallback((updates: Partial<Character>) => {
+    updateProjectState(p => ({ character: { ...p.character, ...updates } }));
+  }, [updateProjectState]);
+
+  const updateSettings = useCallback((updates: Partial<LivePreviewSettings>) => {
+    updateProjectState(p => ({ settings: { ...p.settings, ...updates } }));
+  }, [updateProjectState]);
+
+  const setActiveBrandKitId = useCallback((id: string | null) => {
+    const activeKit = brandKits.find(kit => kit.id === id);
+    if (activeKit) {
+        updateProjectState(p => ({
+            activeBrandKitId: id,
+            character: { ...p.character, clothingColor: activeKit.primaryColor },
+            settings: {
+                ...p.settings,
+                brandOverlay: { ...p.settings.brandOverlay, name: activeKit.name, logo: activeKit.logo },
+                subtitleStyle: activeKit.subtitleStyle,
+                watermark: activeKit.watermarkText,
+            }
+        }));
+        toast({ title: 'Brand Kit Applied', description: `"${activeKit.name}" is now active.`});
+    } else {
+        updateProjectState(p => ({
+            activeBrandKitId: null,
+            character: { ...p.character, clothingColor: initialCharacter.clothingColor },
+            settings: {
+                ...p.settings,
+                brandOverlay: { ...initialSettings.brandOverlay },
+                subtitleStyle: initialSettings.subtitleStyle,
+                watermark: initialSettings.watermark,
+            }
+        }));
+    }
+  }, [brandKits, toast, updateProjectState]);
+
+  const handleExport = useCallback((newExportData: Omit<ExportRecord, 'id' | 'version' | 'timestamp'>) => {
+    if (!activeProjectId) return;
+
+    setProjects(prevProjects => {
+      const newProjects = prevProjects.map(p => {
+        if (p.id === activeProjectId) {
+          const newVersion = (p.exportHistory?.length || 0) + 1;
+          const newExport: ExportRecord = {
+            ...newExportData,
+            id: new Date().toISOString() + Math.random(),
+            timestamp: new Date().toISOString(),
+            version: newVersion,
+          };
+          const updatedHistory = [newExport, ...(p.exportHistory || [])];
+          return { ...p, exportHistory: updatedHistory };
+        }
+        return p;
+      });
+      return newProjects;
+    });
+    toast({ title: 'Export Saved to History', description: 'This export is now saved in your project\'s history.' });
+  }, [activeProjectId, toast]);
+
+  const value = {
+    isLoading,
+    projects,
+    setProjects,
+    activeProjectId,
+    setActiveProjectId,
+    activeProject,
+    templates,
+    setTemplates,
+    brandKits,
+    setBrandKits,
+    userTier,
+    setUserTier,
+    tierLimits,
+    updateProjectState,
+    updateCharacter,
+    updateSettings,
+    setActiveBrandKitId,
+    handleExport,
+  };
+
+  return (
+    <AppDataContext.Provider value={value}>
+        {children}
+    </AppDataContext.Provider>
+  );
+}
+
+
+// --- Hook for consuming context ---
+export function useAppData() {
+  const context = useContext(AppDataContext);
+  if (context === undefined) {
+    throw new Error('useAppData must be used within a AppDataProvider');
+  }
+  return context;
+}

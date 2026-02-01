@@ -1,0 +1,101 @@
+
+'use client';
+
+import { useAppData } from "../_context/app-context";
+import { PageHeader } from "@/components/page-header";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Rocket } from "lucide-react";
+import Link from "next/link";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+
+export default function SettingsPage() {
+    const { userTier } = useAppData();
+
+    const getUsageLimits = () => {
+        switch (userTier) {
+            case 'pro':
+                return "Unlimited Projects / 5 Brand Kits";
+            case 'premium':
+                return "Unlimited Projects / Unlimited Brand Kits";
+            case 'free':
+            default:
+                return "2 Projects / 1 Brand Kit";
+        }
+    }
+
+    return (
+        <div>
+            <PageHeader title="Profile & Settings" description="Manage your account, plan, and application preferences." />
+            <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>My Profile</CardTitle>
+                        <CardDescription>This is your public information.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="space-y-1">
+                            <Label>Name</Label>
+                            <p className="font-medium">Demo User</p>
+                        </div>
+                        <div className="space-y-1">
+                            <Label>Email</Label>
+                            <p className="font-medium">demo@virtubrand.ai</p>
+                        </div>
+                    </CardContent>
+                    <CardFooter>
+                         <Button variant="outline" disabled>Edit Profile (Coming Soon)</Button>
+                    </CardFooter>
+                </Card>
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>My Plan</CardTitle>
+                        <CardDescription>Your current subscription and usage.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="flex justify-between items-center">
+                            <Label>Current Plan</Label>
+                            <Badge variant={userTier === 'free' ? 'secondary' : 'default'} className="capitalize">{userTier}</Badge>
+                        </div>
+                        <div className="space-y-1">
+                            <Label>Usage Limits</Label>
+                            <p className="font-medium text-sm">{getUsageLimits()}</p>
+                        </div>
+                    </CardContent>
+                    <CardFooter>
+                        <Link href="/pricing" className="w-full">
+                            <Button className="w-full"><Rocket className="mr-2"/> Upgrade Plan</Button>
+                        </Link>
+                    </CardFooter>
+                </Card>
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Theme</CardTitle>
+                        <CardDescription>Customize the look and feel of the app.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                       <div className="space-y-1">
+                            <Label>Appearance</Label>
+                             <Select defaultValue="system" disabled>
+                                <SelectTrigger>
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="light">Light</SelectItem>
+                                    <SelectItem value="dark">Dark</SelectItem>
+                                    <SelectItem value="system">System</SelectItem>
+                                </SelectContent>
+                            </Select>
+                       </div>
+                    </CardContent>
+                    <CardFooter>
+                        <p className="text-xs text-muted-foreground">Theme switching coming soon.</p>
+                    </CardFooter>
+                </Card>
+            </div>
+        </div>
+    );
+}
