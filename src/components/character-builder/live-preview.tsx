@@ -10,10 +10,11 @@ import {
   CardFooter,
 } from "../ui/card";
 import { Button } from "../ui/button";
-import { Camera, Play } from "lucide-react";
-import { useState } from "react";
+import { Camera, Play, Pause } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
 import { Label } from "../ui/label";
 import { Badge } from "../ui/badge";
+import { Textarea } from "../ui/textarea";
 
 type IllustratedModelProps = Pick<
   Character,
@@ -701,6 +702,69 @@ export function LivePreview({ character }: LivePreviewProps) {
   const [cameraView, setCameraView] = useState<"full" | "upper">("full");
   const [background, setBackground] = useState<"plain-light" | "plain-dark" | "studio" | "indoor" | "outdoor">('studio');
   const [isCaptureMode, setIsCaptureMode] = useState(false);
+  const [script, setScript] = useState("");
+  const [isTalking, setIsTalking] = useState(false);
+  const talkingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    // Cleanup timeout on component unmount
+    return () => {
+      if (talkingTimeoutRef.current) {
+        clearTimeout(talkingTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    // If capture mode is enabled, stop any ongoing talking preview.
+    if (isCaptureMode && isTalking) {
+      if (talkingTimeoutRef.current) {
+        clearTimeout(talkingTimeoutRef.current);
+        talkingTimeoutRef.current = null;
+      }
+      setIsTalking(false);
+      setExpressionState("neutral");
+    }
+  }, [isCaptureMode]); // isTalking is intentionally omitted
+
+  const handleExpressionChange = (
+    newExpression: "neutral" | "smile" | "serious" | "talking"
+  ) => {
+    // If a different expression is chosen while talking preview is active, stop it.
+    if (isTalking && newExpression !== "talking") {
+      if (talkingTimeoutRef.current) {
+        clearTimeout(talkingTimeoutRef.current);
+        talkingTimeoutRef.current = null;
+      }
+      setIsTalking(false);
+    }
+    setExpressionState(newExpression);
+  };
+
+  const handleToggleTalking = () => {
+    if (isTalking) {
+      // Stop talking
+      if (talkingTimeoutRef.current) {
+        clearTimeout(talkingTimeoutRef.current);
+        talkingTimeoutRef.current = null;
+      }
+      setIsTalking(false);
+      setExpressionState("neutral");
+    } else if (script.trim()) {
+      // Start talking
+      setIsTalking(true);
+      setExpressionState("talking");
+
+      const wordCount = script.trim().split(/\s+/).length;
+      const talkDuration = Math.max(1000, wordCount * 400); // ~0.4s per word
+
+      talkingTimeoutRef.current = setTimeout(() => {
+        setIsTalking(false);
+        setExpressionState("neutral");
+        talkingTimeoutRef.current = null;
+      }, talkDuration);
+    }
+  };
 
 
   return (
@@ -788,7 +852,7 @@ export function LivePreview({ character }: LivePreviewProps) {
               <Button
                 size="sm"
                 variant={expressionState === "neutral" ? "default" : "secondary"}
-                onClick={() => setExpressionState("neutral")}
+                onClick={() => handleExpressionChange("neutral")}
                 disabled={isCaptureMode}
               >
                 Neutral
@@ -796,7 +860,7 @@ export function LivePreview({ character }: LivePreviewProps) {
               <Button
                 size="sm"
                 variant={expressionState === "smile" ? "default" : "secondary"}
-                onClick={() => setExpressionState("smile")}
+                onClick={() => handleExpressionChange("smile")}
                 disabled={isCaptureMode}
               >
                 Smile
@@ -804,20 +868,41 @@ export function LivePreview({ character }: LivePreviewProps) {
               <Button
                 size="sm"
                 variant={expressionState === "serious" ? "default" : "secondary"}
-                onClick={() => setExpressionState("serious")}
+                onClick={() => handleExpressionChange("serious")}
                 disabled={isCaptureMode}
               >
                 Serious
               </Button>
               <Button
                 size="sm"
-                variant={expressionState === "talking" ? "default" : "secondary"}
-                onClick={() => setExpressionState("talking")}
+                variant={expressionState === "talking" && !isTalking ? "default" : "secondary"}
+                onClick={() => handleExpressionChange("talking")}
                 disabled={isCaptureMode}
               >
                 Talking
               </Button>
             </div>
+          </div>
+           <div>
+            <Label className="text-xs text-muted-foreground">Script & Talking Preview</Label>
+            <Textarea
+              className="mt-1"
+              rows={3}
+              placeholder="Enter a short script for the talking animation..."
+              value={script}
+              onChange={(e) => setScript(e.target.value)}
+              disabled={isCaptureMode}
+            />
+            <Button
+              className="mt-2 w-full"
+              size="sm"
+              variant={isTalking ? 'destructive' : 'secondary'}
+              onClick={handleToggleTalking}
+              disabled={isCaptureMode || !script}
+            >
+              {isTalking ? <Pause className="mr-2 h-4 w-4" /> : <Play className="mr-2 h-4 w-4" />}
+              {isTalking ? 'Stop Preview' : 'Play Talking Preview'}
+            </Button>
           </div>
           <div>
             <Label className="text-xs text-muted-foreground">Background</Label>
