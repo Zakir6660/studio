@@ -730,6 +730,9 @@ export function LivePreview({ character }: LivePreviewProps) {
   const [isExporting, setIsExporting] = useState(false);
   const previewRef = useRef<HTMLDivElement>(null);
 
+  const [userTier, setUserTier] = useState<'free' | 'paid'>('free');
+  const [exportsRemaining, setExportsRemaining] = useState(3);
+
   useEffect(() => {
     // Cleanup timeouts on component unmount
     return () => {
@@ -840,6 +843,14 @@ export function LivePreview({ character }: LivePreviewProps) {
   };
 
   const handleExportImage = async () => {
+    if (userTier === 'free' && exportsRemaining <= 0) {
+      toast({
+        variant: 'destructive',
+        title: 'Export Limit Reached',
+        description: 'Upgrade to a paid plan for unlimited exports.',
+      });
+      return;
+    }
     if (!previewRef.current) return;
     setIsExporting(true);
     try {
@@ -853,6 +864,9 @@ export function LivePreview({ character }: LivePreviewProps) {
       link.href = canvas.toDataURL('image/png');
       link.click();
       toast({ title: 'Success!', description: 'Image exported successfully.' });
+      if (userTier === 'free') {
+        setExportsRemaining(prev => prev - 1);
+      }
     } catch (error) {
       console.error(error);
       toast({ variant: 'destructive', title: 'Error', description: 'Failed to export image.' });
@@ -862,6 +876,14 @@ export function LivePreview({ character }: LivePreviewProps) {
   };
 
   const handleExportVideo = async () => {
+    if (userTier === 'free' && exportsRemaining <= 0) {
+      toast({
+        variant: 'destructive',
+        title: 'Export Limit Reached',
+        description: 'Upgrade to a paid plan for unlimited exports.',
+      });
+      return;
+    }
     if (!previewRef.current || !isCaptureMode) {
         toast({ variant: 'destructive', title: 'Error', description: 'Please enter capture mode to export.' });
         return;
@@ -901,6 +923,9 @@ export function LivePreview({ character }: LivePreviewProps) {
             
             setIsExporting(false);
             toast({ title: 'Success!', description: 'Video exported successfully.' });
+             if (userTier === 'free') {
+              setExportsRemaining(prev => prev - 1);
+            }
 
             if (talkingTimeoutRef.current) clearTimeout(talkingTimeoutRef.current);
             if (subtitleIntervalRef.current) clearInterval(subtitleIntervalRef.current);
@@ -986,6 +1011,11 @@ export function LivePreview({ character }: LivePreviewProps) {
                 )}>
                     {subtitle}
                 </p>
+            </div>
+          )}
+           {userTier === 'free' && isCaptureMode && (
+            <div className="absolute bottom-2 right-2 z-20 text-xs text-white bg-black/50 px-2 py-1 rounded font-headline">
+                VirtuBrand
             </div>
           )}
         </div>
@@ -1174,7 +1204,33 @@ export function LivePreview({ character }: LivePreviewProps) {
           )}
         </div>
       </CardContent>
-      <CardFooter>
+      <CardFooter className="flex-col items-stretch gap-4">
+         {userTier === 'free' && (
+            <Card className="bg-secondary/50 border-primary/20">
+                <CardHeader className="p-4">
+                    <CardTitle className="text-base">Free Plan</CardTitle>
+                    <CardDescription className="text-xs">
+                        You have {exportsRemaining} free exports remaining today. A watermark will be added.
+                    </CardDescription>
+                </CardHeader>
+                <CardFooter className="p-4 pt-0">
+                    <Button className="w-full" onClick={() => setUserTier('paid')}>Upgrade to Pro</Button>
+                </CardFooter>
+            </Card>
+        )}
+        {userTier === 'paid' && (
+             <Card className="bg-green-500/10 border-green-500/20 text-green-800">
+                <CardHeader className="p-4">
+                    <CardTitle className="text-base text-green-900">Pro Plan</CardTitle>
+                    <CardDescription className="text-xs text-green-800/80">
+                       You have unlimited exports. The watermark has been removed.
+                    </CardDescription>
+                </CardHeader>
+                 <CardFooter className="p-4 pt-0">
+                    <Button variant="ghost" className="w-full text-green-900 hover:text-green-900" onClick={() => setUserTier('free')}>Downgrade</Button>
+                </CardFooter>
+            </Card>
+        )}
         <Button
           size="lg"
           variant={isCaptureMode ? "destructive" : "default"}
