@@ -52,6 +52,15 @@ const navItems = [
   { href: '/feedback', icon: MessageSquare, label: 'Client Feedback' },
 ];
 
+const aiToolsNavItems = [
+    { href: '/voice-over', icon: Volume2, label: 'AI Voice Over' },
+    { href: '/brand-ad', icon: BotMessageSquare, label: 'Brand Ad' },
+    { href: '/image-generation', icon: ImageIcon, label: 'Image Generation' },
+    { href: '/video-generation', icon: Clapperboard, label: 'Video Generation' },
+    { href: '/face-swap', icon: Swords, label: 'Face Swap' },
+    { href: '/hybrid-ad', icon: Layers, label: 'Hybrid Ad' },
+];
+
 const bottomNavItems = [
     { href: '/settings', icon: Settings, label: 'Profile & Settings' },
     { href: '/pricing', icon: Star, label: 'Pricing & Upgrade' },
@@ -99,6 +108,25 @@ export function SidebarNav() {
           </SidebarMenuItem>
         ))}
          <div className="flex-grow" />
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                 <SidebarMenuButton tooltip="AI Tools">
+                    <BotMessageSquare />
+                    <span>AI Tools</span>
+                </SidebarMenuButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="right" align="start" className="w-56 mb-2">
+                 {aiToolsNavItems.map((item) => (
+                     <Link href={item.href} key={item.href}>
+                        <DropdownMenuItem>
+                            <item.icon className="mr-2" />
+                            <span>{item.label}</span>
+                        </DropdownMenuItem>
+                    </Link>
+                ))}
+            </DropdownMenuContent>
+        </DropdownMenu>
+
         {bottomNavItems.map((item) => (
             <SidebarMenuItem key={item.href}>
                 <Link href={item.href}>

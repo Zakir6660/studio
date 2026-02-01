@@ -190,6 +190,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   // --- State Update Functions ---
   const logout = useCallback(() => {
     localStorage.removeItem('virtubrand_currentUser');
+    localStorage.removeItem('virtubrand_userTier');
     setAuthUser(null);
     toast({ title: 'Logged Out', description: 'You have been successfully logged out.' });
     router.push('/login');
