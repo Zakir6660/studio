@@ -11,7 +11,7 @@ const plans = [
     name: "Free",
     price: "$0",
     priceSub: "/ month",
-    description: "For individuals getting started.",
+    description: "Perfect for trying out VirtuBrand before you scale.",
     features: [
       "Watermarked exports",
       "3 exports per day",
@@ -26,7 +26,7 @@ const plans = [
     name: "Pro",
     price: "$29",
     priceSub: "/ month",
-    description: "For professionals and growing teams.",
+    description: "Best for creators, freelancers, and growing teams.",
     isPopular: true,
     features: [
       "No watermarks",
@@ -39,12 +39,13 @@ const plans = [
     ],
     cta: "Upgrade to Pro",
     disabled: true,
+    note: "Remove the watermark & deliver client-ready ads."
   },
   {
     name: "Premium",
     price: "$79",
     priceSub: "/ month",
-    description: "For agencies and power users.",
+    description: "Built for agencies, brands, and power users.",
     features: [
       "All Pro features",
       "Multiple characters per project (Coming Soon)",
@@ -54,6 +55,7 @@ const plans = [
     ],
     cta: "Upgrade to Premium",
     disabled: true,
+    note: "Get early access to the latest AI features."
   },
 ];
 
@@ -98,6 +100,7 @@ export default function PricingPage() {
                 <span className="text-4xl font-bold">{plan.price}</span>
                 <span className="text-muted-foreground">{plan.priceSub}</span>
               </div>
+              {plan.note && <CardDescription className="!mt-2 text-xs italic">{plan.note}</CardDescription>}
             </CardHeader>
             <CardContent className="flex-grow">
               <ul className="space-y-3">
