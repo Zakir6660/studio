@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -87,18 +88,77 @@ export function CharacterForm() {
   const [character, setCharacter] = useState<Character>(initialCharacter);
   const [settings, setSettings] = useState<LivePreviewSettings>(initialSettings);
   
-  const [projects, setProjects] = useState<Project[]>([defaultProject]);
-  const [activeProjectId, setActiveProjectId] = useState<string | null>(defaultProject.id);
+  const [projects, setProjects] = useState<Project[]>(() => {
+    if (typeof window === 'undefined') return [defaultProject];
+    try {
+        const saved = localStorage.getItem('virtubrand_projects');
+        const initial = saved ? JSON.parse(saved) : [defaultProject];
+        return initial.length > 0 ? initial : [defaultProject];
+    } catch {
+        return [defaultProject];
+    }
+  });
+  
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return defaultProject.id;
+    try {
+        const saved = localStorage.getItem('virtubrand_projects');
+        if (saved) {
+            const initialProjects = JSON.parse(saved);
+            if (initialProjects.length > 0) return initialProjects[0].id;
+        }
+        return defaultProject.id;
+    } catch {
+        return defaultProject.id;
+    }
+  });
 
-  const [templates, setTemplates] = useState<AdTemplate[]>([]);
+  const [templates, setTemplates] = useState<AdTemplate[]>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+        const saved = localStorage.getItem('virtubrand_templates');
+        return saved ? JSON.parse(saved) : [];
+    } catch {
+        return [];
+    }
+  });
+  
   const [editingTemplateId, setEditingTemplateId] = useState<string | null>(null);
   const [editingTemplateName, setEditingTemplateName] = useState('');
   const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
   
-  const [brandKits, setBrandKits] = useState<BrandKit[]>([]);
+  const [brandKits, setBrandKits] = useState<BrandKit[]>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+        const saved = localStorage.getItem('virtubrand_brandKits');
+        return saved ? JSON.parse(saved) : [];
+    } catch {
+        return [];
+    }
+  });
   const [activeBrandKitId, setActiveBrandKitId] = useState<string | null>(null);
 
   const { toast } = useToast();
+
+  // --- Data Persistence Effects ---
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('virtubrand_projects', JSON.stringify(projects));
+    }
+  }, [projects]);
+  
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('virtubrand_templates', JSON.stringify(templates));
+    }
+  }, [templates]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('virtubrand_brandKits', JSON.stringify(brandKits));
+    }
+  }, [brandKits]);
+  // --------------------------------
 
   const updateCharacter = (updates: Partial<Character>) => {
     setCharacter((prev) => ({ ...prev, ...updates }));
@@ -118,7 +178,7 @@ export function CharacterForm() {
         setActiveTemplateId(projectToLoad.activeTemplateId);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeProjectId]);
+  }, [activeProjectId, projects]); // Added projects to dependency array
   
   // This effect synchronizes any changes in local state (character, settings) back to the projects array.
   useEffect(() => {

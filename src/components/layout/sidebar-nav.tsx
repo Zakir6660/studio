@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -11,6 +12,7 @@ import {
   Swords,
   User,
   Volume2,
+  BarChart3,
 } from 'lucide-react';
 
 import {
@@ -32,6 +34,7 @@ const navItems = [
   { href: '/voice-over', icon: Volume2, label: 'AI Voice Over' },
   { href: '/brand-ad', icon: BotMessageSquare, label: 'Brand Ad Creator' },
   { href: '/my-creations', icon: Palette, label: 'My Creations' },
+  { href: '/analytics', icon: BarChart3, label: 'Analytics' },
 ];
 
 export function SidebarNav() {
