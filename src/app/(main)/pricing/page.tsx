@@ -1,7 +1,9 @@
+
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Check } from "lucide-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Check, X, Infinity } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const plans = [
@@ -55,6 +57,29 @@ const plans = [
   },
 ];
 
+const featureComparison = [
+  { feature: "Watermark-Free Exports", free: false, pro: true, premium: true },
+  { feature: "Daily Exports", free: "3", pro: "Unlimited", premium: "Unlimited" },
+  { feature: "Projects", free: "2", pro: "Unlimited", premium: "Unlimited" },
+  { feature: "Brand Kits", free: "1", pro: "5", premium: "Unlimited" },
+  { feature: "Full Template Library", free: false, pro: true, premium: true },
+  { feature: "Client Preview without Watermark", free: false, pro: true, premium: true },
+  { feature: "Export History & Versioning", free: false, pro: true, premium: true },
+  { feature: "Advanced Analytics", free: false, pro: false, premium: true, isComingSoon: true },
+  { feature: "Early Access to New AI Features", free: false, pro: false, premium: true, isComingSoon: true },
+];
+
+const FeatureCell = ({ value }: { value: boolean | string }) => {
+  if (typeof value === 'boolean') {
+    return value ? <Check className="h-5 w-5 text-green-500 mx-auto" /> : <X className="h-5 w-5 text-muted-foreground mx-auto" />;
+  }
+  if (value === "Unlimited") {
+    return <Infinity className="h-5 w-5 mx-auto" />;
+  }
+  return <p className="text-center font-medium">{value}</p>;
+};
+
+
 export default function PricingPage() {
   return (
     <div>
@@ -92,6 +117,47 @@ export default function PricingPage() {
           </Card>
         ))}
       </div>
+
+      <Card className="mt-12">
+        <CardHeader>
+          <CardTitle>Feature Comparison</CardTitle>
+          <CardDescription>A detailed look at what each plan offers.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="w-full overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[35%] md:w-[40%]">Feature</TableHead>
+                  <TableHead className="text-center">Free</TableHead>
+                  <TableHead className="text-center">Pro</TableHead>
+                  <TableHead className="text-center">Premium</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {featureComparison.map((item) => (
+                  <TableRow key={item.feature}>
+                    <TableCell className="font-medium">
+                      {item.feature}
+                      {item.isComingSoon && <span className="ml-2 text-xs text-primary font-normal">(Coming Soon)</span>}
+                    </TableCell>
+                    <TableCell>
+                      <FeatureCell value={item.free} />
+                    </TableCell>
+                    <TableCell>
+                      <FeatureCell value={item.pro} />
+                    </TableCell>
+                    <TableCell>
+                      <FeatureCell value={item.premium} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+
     </div>
   );
 }
