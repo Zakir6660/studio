@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Check, X, Infinity } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const plans = [
   {
@@ -121,6 +122,10 @@ export default function PricingPage() {
         ))}
       </div>
 
+       <div className="mt-8 text-center text-sm text-muted-foreground space-y-1">
+          <p>No lifetime plans. Cancel anytime. No credit card required (for now).</p>
+      </div>
+
       <Card className="mt-12">
         <CardHeader>
           <CardTitle>Feature Comparison</CardTitle>
@@ -158,6 +163,37 @@ export default function PricingPage() {
               </TableBody>
             </Table>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card className="mt-12">
+        <CardHeader>
+          <CardTitle>Frequently Asked Questions</CardTitle>
+          <CardDescription>
+            Have questions? We've got answers.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Accordion type="single" collapsible className="w-full">
+            <AccordionItem value="item-1">
+              <AccordionTrigger>Is there a free plan?</AccordionTrigger>
+              <AccordionContent>
+                Yes! Our Free plan is perfect for trying out VirtuBrand's core features. It includes watermarked exports and has limits on projects and exports, but gives you a great feel for what's possible.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-2">
+              <AccordionTrigger>Can I cancel anytime?</AccordionTrigger>
+              <AccordionContent>
+                Absolutely. You can manage your subscription from your account settings. If you cancel, you'll retain access to your plan's features until the end of your billing cycle.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-3">
+              <AccordionTrigger>Will new AI features cost extra?</AccordionTrigger>
+              <AccordionContent>
+                Our Premium plan includes early access to all new AI features at no extra cost. We're constantly innovating, and our Premium users are the first to experience the future of AI content creation.
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </CardContent>
       </Card>
 
