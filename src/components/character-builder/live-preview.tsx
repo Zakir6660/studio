@@ -38,6 +38,7 @@ type IllustratedModelProps = Pick<
   expressionState: "neutral" | "smile" | "serious" | "talking";
   pose: "front" | "left" | "right";
   cameraView: "full" | "upper";
+  background: "plain-light" | "plain-dark" | "studio" | "indoor" | "outdoor";
 };
 
 const IllustratedModel = ({
@@ -63,6 +64,7 @@ const IllustratedModel = ({
   expressionState,
   pose,
   cameraView,
+  background,
 }: IllustratedModelProps) => {
   // Normalize values to a 0-1 range
   const heightFactor = (height - 140) / (220 - 140);
@@ -469,6 +471,46 @@ const IllustratedModel = ({
     return "none";
   };
 
+  const renderBackground = () => {
+    switch (background) {
+      case 'plain-light':
+        return <rect width={svgWidth} height={svgHeight} fill="#f1f5f9" />;
+      case 'plain-dark':
+        return <rect width={svgWidth} height={svgHeight} fill="#1e293b" />;
+      case 'studio':
+        return (
+          <>
+            <defs>
+              <radialGradient id="studioGradient">
+                <stop offset="0%" stopColor="#e2e8f0" />
+                <stop offset="100%" stopColor="#94a3b8" />
+              </radialGradient>
+            </defs>
+            <rect width={svgWidth} height={svgHeight} fill="url(#studioGradient)" />
+            <ellipse cx={svgWidth / 2} cy={svgHeight - 20} rx={svgWidth / 1.5} ry="30" fill="#000000" opacity="0.1" />
+          </>
+        );
+      case 'indoor':
+        return (
+          <>
+            <rect width={svgWidth} height={svgHeight} fill="#bfdbfe" />
+            <rect y={svgHeight * 0.7} width={svgWidth} height={svgHeight * 0.3} fill="#94a3b8" />
+            <line x1="0" y1={svgHeight * 0.7} x2={svgWidth} y2={svgHeight * 0.7} stroke="#475569" strokeWidth="2" />
+          </>
+        );
+      case 'outdoor':
+        return (
+          <>
+            <rect width={svgWidth} height={svgHeight} fill="#7dd3fc" />
+            <rect y={svgHeight * 0.75} width={svgWidth} height={svgHeight * 0.25} fill="#4ade80" />
+            <circle cx={svgWidth * 0.8} cy="50" r="20" fill="#facc15" />
+          </>
+        );
+      default:
+        return <rect width={svgWidth} height={svgHeight} fill="transparent" />;
+    }
+  };
+
 
   return (
     <svg
@@ -479,6 +521,7 @@ const IllustratedModel = ({
       className={animationState}
     >
       <style>{styles}</style>
+      {renderBackground()}
       <g transform={getPoseTransform()} style={{ transformOrigin: `${centerX}px ${torsoY}px` }}>
         {/* Body - Drawn first, will be covered by clothes */}
         <g stroke="#333333" strokeWidth="1">
@@ -647,6 +690,7 @@ export function LivePreview({ character }: LivePreviewProps) {
   >("neutral");
   const [pose, setPose] = useState<"front" | "left" | "right">("front");
   const [cameraView, setCameraView] = useState<"full" | "upper">("full");
+  const [background, setBackground] = useState<"plain-light" | "plain-dark" | "studio" | "indoor" | "outdoor">('studio');
 
 
   return (
@@ -659,7 +703,7 @@ export function LivePreview({ character }: LivePreviewProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="aspect-square relative flex items-center justify-center overflow-hidden rounded-lg mb-4 bg-muted p-4">
+        <div className="aspect-square relative flex items-center justify-center overflow-hidden rounded-lg mb-4">
           <IllustratedModel
             height={character.height}
             weight={character.weight}
@@ -683,6 +727,7 @@ export function LivePreview({ character }: LivePreviewProps) {
             expressionState={expressionState}
             pose={pose}
             cameraView={cameraView}
+            background={background}
           />
         </div>
         <div className="space-y-4">
@@ -750,6 +795,16 @@ export function LivePreview({ character }: LivePreviewProps) {
               >
                 Talking
               </Button>
+            </div>
+          </div>
+          <div>
+            <Label className="text-xs text-muted-foreground">Background</Label>
+            <div className="grid grid-cols-3 gap-2 mt-1">
+              <Button size="sm" variant={background === 'plain-light' ? 'default' : 'secondary'} onClick={() => setBackground('plain-light')}>Light</Button>
+              <Button size="sm" variant={background === 'plain-dark' ? 'default' : 'secondary'} onClick={() => setBackground('plain-dark')}>Dark</Button>
+              <Button size="sm" variant={background === 'studio' ? 'default' : 'secondary'} onClick={() => setBackground('studio')}>Studio</Button>
+              <Button size="sm" variant={background === 'indoor' ? 'default' : 'secondary'} onClick={() => setBackground('indoor')}>Indoor</Button>
+              <Button size="sm" variant={background === 'outdoor' ? 'default' : 'secondary'} onClick={() => setBackground('outdoor')}>Outdoor</Button>
             </div>
           </div>
         </div>
