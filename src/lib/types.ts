@@ -1,3 +1,4 @@
+
 export type Character = {
   gender: 'Male' | 'Female' | 'Other';
   age: number;
@@ -43,7 +44,7 @@ export type LivePreviewSettings = {
   expressionState: "neutral" | "smile" | "serious" | "talking";
   pose: "front" | "left" | "right";
   cameraView: "full" | "upper";
-  background: "plain-light" | "plain-dark" | "studio" | "indoor" | "outdoor";
+  background: "plain-light" | "plain-dark" | "studio" | "indoor" | "outdoor" | "transparent";
   script: string;
   subtitleStyle: SubtitleStyle;
   brandOverlay: {

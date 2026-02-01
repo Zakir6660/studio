@@ -14,6 +14,7 @@ import {
   Volume2,
   BarChart3,
   Star,
+  Layers,
 } from 'lucide-react';
 
 import {
@@ -34,6 +35,7 @@ const navItems = [
   { href: '/face-swap', icon: Swords, label: 'Face Swap' },
   { href: '/voice-over', icon: Volume2, label: 'AI Voice Over' },
   { href: '/brand-ad', icon: BotMessageSquare, label: 'Brand Ad Creator' },
+  { href: '/hybrid-ad', icon: Layers, label: 'Hybrid Ad Mode' },
   { href: '/my-creations', icon: Palette, label: 'My Creations' },
   { href: '/analytics', icon: BarChart3, label: 'Analytics' },
   { href: '/pricing', icon: Star, label: 'Pricing & Upgrade' },
