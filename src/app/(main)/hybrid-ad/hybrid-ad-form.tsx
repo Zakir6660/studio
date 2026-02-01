@@ -12,13 +12,13 @@ import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { Project, Character } from '@/lib/types';
 import { IllustratedModel } from '@/components/character-builder/illustrated-model';
-import { Loader2, Video, Sparkles } from 'lucide-react';
+import { Loader2, Video, Sparkles, Lock } from 'lucide-react';
 import { FormDescription } from '@/components/ui/form';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 
-export function HybridAdForm() {
+export function HybridAdForm({ userTier }: { userTier: 'free' | 'pro' | 'premium' }) {
   const [videoSrc, setVideoSrc] = useState<string | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
@@ -43,6 +43,14 @@ export function HybridAdForm() {
   ];
 
   const applyPreset = (preset: typeof presets[0]) => {
+    if (userTier !== 'premium') {
+        toast({
+            variant: 'destructive',
+            title: 'Premium Feature',
+            description: 'Quick presets are available on the Premium plan.'
+        });
+        return;
+    }
     setInfluencerPosition(preset.settings.position);
     setInfluencerSize(preset.settings.size);
     setIsTalking(preset.settings.talking);
@@ -171,11 +179,15 @@ export function HybridAdForm() {
               <CardDescription className="!mt-0">Apply a preset to get started quickly.</CardDescription>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2 pt-2">
                   {presets.map(preset => (
-                      <Button key={preset.name} variant="outline" onClick={() => applyPreset(preset)} disabled={!character}>
+                      <Button key={preset.name} variant="outline" onClick={() => applyPreset(preset)} disabled={!character || userTier !== 'premium'}>
+                          {userTier !== 'premium' && <Lock className="mr-2" />}
                           {preset.name}
                       </Button>
                   ))}
               </div>
+                {userTier !== 'premium' && (
+                    <CardDescription className="!mt-2 text-xs text-primary text-center">Quick presets are a Premium feature.</CardDescription>
+                )}
             </div>
 
             <div className="space-y-2">
@@ -223,8 +235,12 @@ export function HybridAdForm() {
 
           </CardContent>
           <CardFooter className="flex-col items-start gap-2">
-            <Button size="lg" disabled><Sparkles className="mr-2"/> Generate Hybrid Ad</Button>
-            <CardDescription className="text-xs">Note: This is a UI demonstration. Full video composition is not implemented.</CardDescription>
+            <Button size="lg" disabled={userTier === 'free'}><Sparkles className="mr-2"/> Generate Hybrid Ad</Button>
+            {userTier === 'free' ? (
+                <CardDescription className="text-xs text-destructive">Hybrid Ads are available on Pro & Premium plans.</CardDescription>
+            ) : (
+                <CardDescription className="text-xs">Note: This is a UI demonstration. Full video composition is not implemented.</CardDescription>
+            )}
           </CardFooter>
         </Card>
       </div>

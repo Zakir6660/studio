@@ -1,8 +1,12 @@
 
+"use client";
+
 import { PageHeader } from "@/components/page-header";
 import { HybridAdForm } from "./hybrid-ad-form";
 import { Upload, User, Layout, Sparkles } from 'lucide-react';
-import { Card } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { useState } from 'react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
 const steps = [
@@ -34,16 +38,41 @@ function HybridAdStepper() {
   );
 }
 
+function TierSelector({ userTier, setUserTier }: { userTier: 'free' | 'pro' | 'premium', setUserTier: (tier: 'free' | 'pro' | 'premium') => void }) {
+    return (
+        <Card className="mb-8">
+            <CardHeader>
+                <CardTitle>Plan Simulator</CardTitle>
+                <CardDescription>Switch between plans to see feature gating in action.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Select value={userTier} onValueChange={(v: 'free'|'pro'|'premium') => setUserTier(v)}>
+                    <SelectTrigger>
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="free">Free Plan</SelectItem>
+                        <SelectItem value="pro">Pro Plan (Most Popular)</SelectItem>
+                        <SelectItem value="premium">Premium Plan</SelectItem>
+                    </SelectContent>
+                </Select>
+            </CardContent>
+        </Card>
+    );
+}
+
 
 export default function HybridAdPage() {
+  const [userTier, setUserTier] = useState<'free' | 'pro' | 'premium'>('free');
   return (
     <div>
       <PageHeader
         title="Hybrid Ad Mode"
         description="Combine real-world footage with your AI influencer for dynamic, engaging ads."
       />
+      <TierSelector userTier={userTier} setUserTier={setUserTier} />
       <HybridAdStepper />
-      <HybridAdForm />
+      <HybridAdForm userTier={userTier} />
     </div>
   );
 }
