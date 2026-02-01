@@ -1,0 +1,127 @@
+'use client';
+
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2, Sparkles } from 'lucide-react';
+
+// NOTE: This is a mock auth implementation. No real auth provider is used.
+const loginSchema = z.object({
+  email: z.string().email('Invalid email address.'),
+  password: z.string().min(6, 'Password must be at least 6 characters.'),
+});
+
+type LoginFormValues = z.infer<typeof loginSchema>;
+
+// Mock login function - in a real app, this would be in a context/provider
+const mockLogin = (data: LoginFormValues): { success: boolean; error?: string } => {
+    const usersJSON = typeof window !== 'undefined' ? localStorage.getItem('virtubrand_users') : null;
+    const users = usersJSON ? JSON.parse(usersJSON) : [];
+    const user = users.find((u: any) => u.email === data.email);
+
+    if (!user || user.password !== data.password) {
+        return { success: false, error: 'Invalid email or password.' };
+    }
+
+    localStorage.setItem('virtubrand_currentUser', JSON.stringify({ name: user.name, email: user.email }));
+    localStorage.setItem('virtubrand_userTier', user.tier || 'free');
+    return { success: true };
+}
+
+
+export default function LoginPage() {
+  const router = useRouter();
+  const { toast } = useToast();
+  const [isPending, setIsPending] = useState(false);
+
+  const form = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: '', password: '' },
+  });
+
+  const onSubmit = (values: LoginFormValues) => {
+    setIsPending(true);
+    // Simulate API call
+    setTimeout(() => {
+        const result = mockLogin(values);
+        if (result.success) {
+            toast({ title: 'Login Successful', description: 'Welcome back!' });
+            router.push('/analytics');
+            router.refresh(); // This is important to re-trigger layout auth checks
+        } else {
+            toast({ variant: 'destructive', title: 'Login Failed', description: result.error });
+            setIsPending(false);
+        }
+    }, 500);
+  };
+
+  return (
+    <div className="flex min-h-screen w-full items-center justify-center bg-muted p-4">
+      <div className="w-full max-w-md space-y-4">
+        <div className="text-center">
+            <Sparkles className="mx-auto h-12 w-12 text-primary" />
+            <h1 className="text-3xl font-bold font-headline mt-2">VirtuBrand</h1>
+            <p className="text-muted-foreground">AI Influencer & Ad Creator</p>
+        </div>
+        <Card>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)}>
+              <CardHeader>
+                <CardTitle>Welcome Back!</CardTitle>
+                <CardDescription>Sign in to continue to your dashboard.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl>
+                        <Input placeholder="name@example.com" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Password</FormLabel>
+                      <FormControl>
+                        <Input type="password" placeholder="••••••••" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </CardContent>
+              <CardFooter className="flex-col gap-4">
+                <Button type="submit" className="w-full" disabled={isPending}>
+                  {isPending && <Loader2 className="mr-2 animate-spin" />}
+                  Log In
+                </Button>
+                <p className="text-sm text-muted-foreground">
+                  Don&apos;t have an account?{' '}
+                  <Link href="/signup" className="font-semibold text-primary hover:underline">
+                    Sign Up
+                  </Link>
+                </p>
+              </CardFooter>
+            </form>
+          </Form>
+        </Card>
+      </div>
+    </div>
+  );
+}

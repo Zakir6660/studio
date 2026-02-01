@@ -7,13 +7,13 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Rocket } from "lucide-react";
+import { Loader2, Rocket } from "lucide-react";
 import Link from "next/link";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
 export default function SettingsPage() {
-    const { userTier } = useAppData();
+    const { userTier, authUser } = useAppData();
 
     const getUsageLimits = () => {
         switch (userTier) {
@@ -25,6 +25,14 @@ export default function SettingsPage() {
             default:
                 return "2 Projects / 1 Brand Kit";
         }
+    }
+
+    if (!authUser) {
+      return (
+        <div className="flex items-center justify-center">
+            <Loader2 className="animate-spin" />
+        </div>
+      );
     }
 
     return (
@@ -39,11 +47,11 @@ export default function SettingsPage() {
                     <CardContent className="space-y-4">
                         <div className="space-y-1">
                             <Label>Name</Label>
-                            <p className="font-medium">Demo User</p>
+                            <p className="font-medium">{authUser.name}</p>
                         </div>
                         <div className="space-y-1">
                             <Label>Email</Label>
-                            <p className="font-medium">demo@virtubrand.ai</p>
+                            <p className="font-medium">{authUser.email}</p>
                         </div>
                     </CardContent>
                     <CardFooter>

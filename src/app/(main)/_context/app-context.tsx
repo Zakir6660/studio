@@ -11,6 +11,12 @@ import {
 } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+
+type AuthUser = {
+  name: string;
+  email: string;
+};
 
 // --- Default States ---
 const initialCharacter: Character = {
@@ -102,6 +108,8 @@ interface AppDataContextType {
   updateSettings: (updates: Partial<LivePreviewSettings>) => void;
   setActiveBrandKitId: (id: string | null) => void;
   handleExport: (newExportData: Omit<ExportRecord, 'id' | 'version' | 'timestamp'>) => void;
+  authUser: AuthUser | null;
+  logout: () => void;
 }
 
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
@@ -110,12 +118,14 @@ const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
 // --- Provider Component ---
 export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
+  const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
   const [projects, setProjects] = useState<Project[]>([defaultProject]);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(defaultProject.id);
   const [templates, setTemplates] = useState<AdTemplate[]>([]);
   const [brandKits, setBrandKits] = useState<BrandKit[]>([]);
   const [userTier, setUserTier] = useState<'free' | 'pro' | 'premium'>('free');
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
 
   const tierLimits = TIER_LIMITS[userTier];
   const activeProject = projects.find(p => p.id === activeProjectId);
@@ -123,6 +133,16 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   // --- Client-side Hydration ---
   useEffect(() => {
     try {
+      const currentUserJSON = localStorage.getItem('virtubrand_currentUser');
+      if (currentUserJSON) {
+        setAuthUser(JSON.parse(currentUserJSON));
+      }
+
+      const savedUserTier = localStorage.getItem('virtubrand_userTier') as 'free' | 'pro' | 'premium' | null;
+      if (savedUserTier) {
+          setUserTier(savedUserTier);
+      }
+
       const savedProjects = localStorage.getItem('virtubrand_projects');
       if (savedProjects) {
         const parsedProjects = JSON.parse(savedProjects);
@@ -163,7 +183,18 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     if (!isLoading) localStorage.setItem('virtubrand_brandKits', JSON.stringify(brandKits));
   }, [brandKits, isLoading]);
   
+  useEffect(() => {
+    if (!isLoading) localStorage.setItem('virtubrand_userTier', userTier);
+  }, [userTier, isLoading]);
+
   // --- State Update Functions ---
+  const logout = useCallback(() => {
+    localStorage.removeItem('virtubrand_currentUser');
+    setAuthUser(null);
+    toast({ title: 'Logged Out', description: 'You have been successfully logged out.' });
+    router.push('/login');
+  }, [router, toast]);
+
   const updateProjectState = useCallback((getNewState: (project: Project) => Partial<Project>) => {
     if (!activeProjectId) return;
     setProjects(prevProjects => prevProjects.map(p => {
@@ -252,6 +283,8 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     updateSettings,
     setActiveBrandKitId,
     handleExport,
+    authUser,
+    logout,
   };
 
   return (
