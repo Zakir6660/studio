@@ -9,6 +9,7 @@ import { FaceCard } from "./face-card";
 import { EyesCard } from "./eyes-card";
 import { HairCard } from "./hair-card";
 import { SkinCard } from "./skin-card";
+import { ClothingCard } from "./clothing-card";
 import { ExtrasCard } from "./extras-card";
 import { Button } from "../ui/button";
 import { Save } from "lucide-react";
@@ -40,6 +41,10 @@ const initialCharacter: Character = {
   horns: "None",
   teeth: "Normal",
   tongue: "Normal",
+  top: "T-Shirt",
+  bottom: "Pants",
+  clothingColor: "#4A90E2",
+  showLogo: false,
 };
 
 export function CharacterForm() {
@@ -58,6 +63,7 @@ export function CharacterForm() {
           <EyesCard character={character} updateCharacter={updateCharacter} />
           <HairCard character={character} updateCharacter={updateCharacter} />
           <SkinCard character={character} updateCharacter={updateCharacter} />
+          <ClothingCard character={character} updateCharacter={updateCharacter} />
           <ExtrasCard character={character} updateCharacter={updateCharacter} />
         </Accordion>
         <Button size="lg" className="w-full md:w-auto">

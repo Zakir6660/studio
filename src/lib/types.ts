@@ -25,4 +25,8 @@ export type Character = {
   horns: string;
   teeth: string;
   tongue: string;
+  top: 'T-Shirt' | 'Shirt' | 'Jacket';
+  bottom: 'Pants' | 'Jeans';
+  clothingColor: string;
+  showLogo: boolean;
 };

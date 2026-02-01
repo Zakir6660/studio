@@ -19,6 +19,8 @@ export const characterOptions = {
   horns: ['None', 'Small', 'Large', 'Antlers'],
   teeth: ['Normal', 'Sharp', 'Missing', 'Gold'],
   tongue: ['Normal', 'Forked', 'Double'],
+  top: ['T-Shirt', 'Shirt', 'Jacket'],
+  bottom: ['Pants', 'Jeans'],
 };
 
 export const adScriptTemplates = [

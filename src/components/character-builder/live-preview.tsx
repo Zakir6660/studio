@@ -28,6 +28,10 @@ type IllustratedModelProps = Pick<
   | "hairType"
   | "hairLength"
   | "hairColor"
+  | "top"
+  | "bottom"
+  | "clothingColor"
+  | "showLogo"
 > & {
   animationState: "idle" | "walk";
   expressionState: "neutral" | "smile" | "serious" | "talking";
@@ -48,6 +52,10 @@ const IllustratedModel = ({
   hairType,
   hairLength,
   hairColor,
+  top,
+  bottom,
+  clothingColor,
+  showLogo,
   animationState,
   expressionState,
 }: IllustratedModelProps) => {
@@ -292,6 +300,112 @@ const IllustratedModel = ({
       } ${centerX - lipsWidth / 2},${lipsY}`;
   }
 
+  // Clothing rendering
+  let topElement = null;
+  let bottomElement = null;
+  let logoElement = null;
+
+  const clothingFill = clothingColor;
+  const clothingStroke = "#222";
+
+  // Bottoms
+  if (bottom === 'Pants' || bottom === 'Jeans') {
+      const pantLegWidth = legWidth + 4; // Slightly wider than legs
+      bottomElement = (
+          <g stroke={clothingStroke} strokeWidth="1" fill={clothingFill}>
+              <rect
+                  className="left-leg"
+                  x={centerX - torsoWidth / 2 + 3}
+                  y={legsY}
+                  width={pantLegWidth}
+                  height={legHeight}
+                  rx="5"
+              />
+              <rect
+                  className="right-leg"
+                  x={centerX + torsoWidth / 2 - pantLegWidth - 3}
+                  y={legsY}
+                  width={pantLegWidth}
+                  height={legHeight}
+                  rx="5"
+              />
+          </g>
+      );
+  }
+  
+  // Tops
+  if (top === 'T-Shirt') {
+      const sleeveHeight = armHeight * 0.4;
+      topElement = (
+          <g fill={clothingFill} stroke={clothingStroke} strokeWidth="1">
+              <rect // Torso part
+                  className="torso"
+                  x={centerX - torsoWidth / 2 - 2}
+                  y={torsoY}
+                  width={torsoWidth + 4}
+                  height={torsoHeight}
+                  rx="10"
+              />
+              <rect // Left Sleeve
+                  className="left-arm"
+                  x={centerX - torsoWidth / 2 - armWidth - 7}
+                  y={torsoY + 10}
+                  width={armWidth + 2}
+                  height={sleeveHeight}
+                  rx="5"
+              />
+              <rect // Right Sleeve
+                  className="right-arm"
+                  x={centerX + torsoWidth / 2 + 5}
+                  y={torsoY + 10}
+                  width={armWidth + 2}
+                  height={sleeveHeight}
+                  rx="5"
+              />
+          </g>
+      );
+  } else if (top === 'Shirt' || top === 'Jacket') {
+      const sleeveHeight = armHeight + 5; // Long sleeves
+      topElement = (
+           <g fill={clothingFill} stroke={clothingStroke} strokeWidth="1">
+              <rect // Torso part
+                  className="torso"
+                  x={centerX - torsoWidth / 2 - 2}
+                  y={torsoY}
+                  width={torsoWidth + 4}
+                  height={torsoHeight}
+                  rx="10"
+              />
+              <rect // Left Sleeve
+                  className="left-arm"
+                  x={centerX - torsoWidth / 2 - armWidth - 7}
+                  y={torsoY + 10}
+                  width={armWidth + 2}
+                  height={sleeveHeight}
+                  rx="5"
+              />
+              <rect // Right Sleeve
+                  className="right-arm"
+                  x={centerX + torsoWidth / 2 + 5}
+                  y={torsoY + 10}
+                  width={armWidth + 2}
+                  height={sleeveHeight}
+                  rx="5"
+              />
+              {top === 'Jacket' && <path d={`M ${centerX} ${torsoY} V ${torsoY + torsoHeight}`} stroke="#111" strokeWidth="2" />}
+          </g>
+      );
+  }
+
+  // Logo
+  if (showLogo) {
+      logoElement = (
+          <text x={centerX} y={torsoY + 40} textAnchor="middle" fontSize="24" fill="#fff" fontWeight="bold" className="torso" style={{paintOrder: "stroke", stroke: "#000", strokeWidth: "2px", strokeLinejoin: "round"}}>
+              V
+          </text>
+      );
+  }
+
   const styles = `
     .idle .torso {
         animation: idle-breath 3s ease-in-out infinite;
@@ -343,9 +457,10 @@ const IllustratedModel = ({
       className={animationState}
     >
       <style>{styles}</style>
-      {hairStyle}
+      
+      {/* Body - Drawn first, will be covered by clothes */}
       <g stroke="#333333" strokeWidth="1">
-        {/* Body */}
+        
         <g fill={skinTone}>
           {/* Neck */}
           <rect
@@ -398,9 +513,18 @@ const IllustratedModel = ({
             rx="5"
           />
         </g>
+      </g>
+      
+      {/* CLOTHING */}
+      {bottomElement}
+      {topElement}
 
-        {/* Head */}
-        <g>
+      {/* HAIR AND HEAD are drawn on top of clothing */}
+      {hairStyle}
+
+      {/* Head */}
+      <g>
+        <g stroke="#333333" strokeWidth="1">
           <ellipse
             cx={centerX}
             cy={headY}
@@ -410,77 +534,79 @@ const IllustratedModel = ({
           />
           <path d={chinPath} stroke={skinTone} strokeWidth="2" fill={skinTone} />
         </g>
-      </g>
 
-      {/* Face Features */}
-      <g fill="#333" stroke="none">
-        {/* Eyes */}
-        <g>
-          <ellipse
-            cx={centerX - eyeOffsetX}
-            cy={eyesY}
-            rx="4"
-            ry="3"
-            fill="white"
-            stroke="#333"
-            strokeWidth="0.5"
-          />
-          {eyeType === "Reptile" ? (
-            <rect
-              x={centerX - eyeOffsetX - 0.5}
-              y={eyesY - 2}
-              width="1"
-              height="4"
-              fill={eyeColor.toLowerCase()}
-            />
-          ) : (
-            <circle
+        {/* Face Features */}
+        <g fill="#333" stroke="none">
+          {/* Eyes */}
+          <g>
+            <ellipse
               cx={centerX - eyeOffsetX}
               cy={eyesY}
-              r="1.5"
-              fill={eyeColor.toLowerCase()}
+              rx="4"
+              ry="3"
+              fill="white"
+              stroke="#333"
+              strokeWidth="0.5"
             />
-          )}
+            {eyeType === "Reptile" ? (
+              <rect
+                x={centerX - eyeOffsetX - 0.5}
+                y={eyesY - 2}
+                width="1"
+                height="4"
+                fill={eyeColor.toLowerCase()}
+              />
+            ) : (
+              <circle
+                cx={centerX - eyeOffsetX}
+                cy={eyesY}
+                r="1.5"
+                fill={eyeColor.toLowerCase()}
+              />
+            )}
 
-          <ellipse
-            cx={centerX + eyeOffsetX}
-            cy={eyesY}
-            rx="4"
-            ry="3"
-            fill="white"
-            stroke="#333"
-            strokeWidth="0.5"
-          />
-          {eyeType === "Reptile" ? (
-            <rect
-              x={centerX + eyeOffsetX - 0.5}
-              y={eyesY - 2}
-              width="1"
-              height="4"
-              fill={eyeColor.toLowerCase()}
-            />
-          ) : (
-            <circle
+            <ellipse
               cx={centerX + eyeOffsetX}
               cy={eyesY}
-              r="1.5"
-              fill={eyeColor.toLowerCase()}
+              rx="4"
+              ry="3"
+              fill="white"
+              stroke="#333"
+              strokeWidth="0.5"
             />
-          )}
-        </g>
-        {/* Nose */}
-        <path
-          d={`M ${centerX} ${eyesY + 5} L ${centerX - noseWidth / 2} ${
-            eyesY + 5 + noseHeight
-          } L ${centerX + noseWidth / 2} ${eyesY + 5 + noseHeight}`}
-          fill="none"
-          stroke="#333"
-          strokeWidth="1"
-        />
+            {eyeType === "Reptile" ? (
+              <rect
+                x={centerX + eyeOffsetX - 0.5}
+                y={eyesY - 2}
+                width="1"
+                height="4"
+                fill={eyeColor.toLowerCase()}
+              />
+            ) : (
+              <circle
+                cx={centerX + eyeOffsetX}
+                cy={eyesY}
+                r="1.5"
+                fill={eyeColor.toLowerCase()}
+              />
+            )}
+          </g>
+          {/* Nose */}
+          <path
+            d={`M ${centerX} ${eyesY + 5} L ${centerX - noseWidth / 2} ${
+              eyesY + 5 + noseHeight
+            } L ${centerX + noseWidth / 2} ${eyesY + 5 + noseHeight}`}
+            fill="none"
+            stroke="#333"
+            strokeWidth="1"
+          />
 
-        {/* Lips */}
-        <path d={lipsPath} {...lipsProps} />
+          {/* Lips */}
+          <path d={lipsPath} {...lipsProps} />
+        </g>
       </g>
+      {/* LOGO on top of everything */}
+      {logoElement}
     </svg>
   );
 };
@@ -523,6 +649,10 @@ export function LivePreview({ character }: LivePreviewProps) {
             hairType={character.hairType}
             hairLength={character.hairLength}
             hairColor={character.hairColor}
+            top={character.top}
+            bottom={character.bottom}
+            clothingColor={character.clothingColor}
+            showLogo={character.showLogo}
             animationState={animationState}
             expressionState={expressionState}
           />
