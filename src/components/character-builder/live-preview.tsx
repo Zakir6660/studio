@@ -956,6 +956,38 @@ export function LivePreview({ character }: LivePreviewProps) {
     }
   };
 
+  const applyPreset = (preset: 'reel' | 'promo' | 'talking') => {
+    setBackground('studio');
+    let description = '';
+
+    switch (preset) {
+      case 'reel':
+        setAspectRatio('9:16');
+        setCameraView('full');
+        description = 'Instagram Reel preset applied (9:16, full body).';
+        break;
+      case 'promo':
+        setAspectRatio('1:1');
+        setCameraView('full');
+        description = 'Product Promo preset applied (1:1, full body).';
+        break;
+      case 'talking':
+        setAspectRatio('9:16');
+        setCameraView('upper');
+        description = 'Talking Head preset applied (9:16, upper body).';
+        break;
+    }
+
+    toast({
+      title: 'Preset Applied!',
+      description,
+    });
+  };
+
+  const isReelPresetActive = aspectRatio === '9:16' && cameraView === 'full' && background === 'studio';
+  const isPromoPresetActive = aspectRatio === '1:1' && cameraView === 'full' && background === 'studio';
+  const isTalkingHeadPresetActive = aspectRatio === '9:16' && cameraView === 'upper' && background === 'studio';
+
 
   return (
     <Card className="sticky top-20">
@@ -1177,6 +1209,14 @@ export function LivePreview({ character }: LivePreviewProps) {
           {isCaptureMode && (
             <div className="space-y-4 border-t pt-4 mt-4">
               <h3 className="font-semibold text-foreground">Image &amp; Video Export</h3>
+              <div className="space-y-2">
+                <Label>Ad Presets</Label>
+                <div className="grid grid-cols-3 gap-2">
+                  <Button size="sm" variant={isReelPresetActive ? 'default' : 'secondary'} onClick={() => applyPreset('reel')} disabled={isExporting}>Instagram Reel</Button>
+                  <Button size="sm" variant={isPromoPresetActive ? 'default' : 'secondary'} onClick={() => applyPreset('promo')} disabled={isExporting}>Product Promo</Button>
+                  <Button size="sm" variant={isTalkingHeadPresetActive ? 'default' : 'secondary'} onClick={() => applyPreset('talking')} disabled={isExporting}>Talking Head</Button>
+                </div>
+              </div>
               <div className="space-y-2">
                 <Label>Aspect Ratio</Label>
                 <div className="grid grid-cols-3 gap-2">
