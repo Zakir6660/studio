@@ -1,0 +1,257 @@
+"use client";
+
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useState } from "react";
+import { handleGenerateVoiceOver } from "@/app/actions";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2, Volume2 } from "lucide-react";
+
+const voiceOverSchema = z.object({
+  text: z.string().min(10, "Please enter at least 10 characters.").max(500),
+  voice: z.enum(["Male", "Female", "Neutral"]),
+  language: z.enum(["English", "Hindi", "Hinglish"]),
+  speed: z.number().min(0.5).max(2),
+  pitch: z.number().min(-5).max(5),
+  emotion: z.enum(["Confident", "Friendly", "Excited"]),
+});
+
+type VoiceOverFormValues = z.infer<typeof voiceOverSchema>;
+
+export function VoiceOverForm() {
+  const [audioData, setAudioData] = useState<string | null>(null);
+  const [isPending, setIsPending] = useState(false);
+  const { toast } = useToast();
+
+  const form = useForm<VoiceOverFormValues>({
+    resolver: zodResolver(voiceOverSchema),
+    defaultValues: {
+      text: "",
+      voice: "Female",
+      language: "English",
+      speed: 1,
+      pitch: 0,
+      emotion: "Friendly",
+    },
+  });
+
+  const onSubmit = async (values: VoiceOverFormValues) => {
+    setIsPending(true);
+    setAudioData(null);
+    const result = await handleGenerateVoiceOver(values);
+    setIsPending(false);
+
+    if (result.success && result.data?.media) {
+      setAudioData(result.data.media);
+      toast({
+        title: "Success!",
+        description: "Your voice over has been generated.",
+      });
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: result.error || "Failed to generate voice over.",
+      });
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <Card className="lg:col-span-2">
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <CardHeader>
+              <CardTitle>Voice Over Settings</CardTitle>
+              <CardDescription>
+                Craft the perfect voice for your content.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <FormField
+                control={form.control}
+                name="text"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Text to Convert</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Enter the script for the voice over..."
+                        rows={6}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <FormField
+                  control={form.control}
+                  name="voice"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Voice</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a voice" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Male">Male</SelectItem>
+                          <SelectItem value="Female">Female</SelectItem>
+                          <SelectItem value="Neutral">Neutral</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="language"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Language</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a language" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="English">English</SelectItem>
+                          <SelectItem value="Hindi">Hindi</SelectItem>
+                          <SelectItem value="Hinglish">Hinglish</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="emotion"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Emotion</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select an emotion" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Confident">Confident</SelectItem>
+                          <SelectItem value="Friendly">Friendly</SelectItem>
+                          <SelectItem value="Excited">Excited</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                 <FormField
+                  control={form.control}
+                  name="speed"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Speed: {field.value}</FormLabel>
+                      <FormControl>
+                        <Slider
+                            min={0.5} max={2} step={0.1}
+                            value={[field.value]}
+                            onValueChange={(vals) => field.onChange(vals[0])}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="pitch"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Pitch: {field.value}</FormLabel>
+                      <FormControl>
+                        <Slider
+                            min={-5} max={5} step={0.5}
+                            value={[field.value]}
+                            onValueChange={(vals) => field.onChange(vals[0])}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+               </div>
+            </CardContent>
+            <CardFooter>
+              <Button size="lg" type="submit" disabled={isPending}>
+                {isPending ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Volume2 className="mr-2 h-4 w-4" />
+                )}
+                Generate Voice Over
+              </Button>
+            </CardFooter>
+          </form>
+        </Form>
+      </Card>
+      <Card>
+          <CardHeader>
+            <CardTitle>Output</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="aspect-square bg-muted rounded-lg flex items-center justify-center p-4">
+                {audioData ? (
+                    <audio controls src={audioData} className="w-full" />
+                ) : (
+                    <p className="text-muted-foreground text-center">Your generated audio will appear here.</p>
+                )}
+            </div>
+          </CardContent>
+        </Card>
+    </div>
+  );
+}

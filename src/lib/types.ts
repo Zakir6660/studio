@@ -1,0 +1,28 @@
+export type Character = {
+  gender: 'Male' | 'Female' | 'Other';
+  age: number;
+  height: number;
+  weight: number;
+  bodyType: 'Slim' | 'Athletic' | 'Heavy' | 'Bulky';
+  faceShape: string;
+  jawline: string;
+  cheeks: string;
+  chin: string;
+  nose: string;
+  lips: string;
+  eyeColor: string;
+  eyeType: string;
+  specialEyes: string;
+  hairType: string;
+  hairLength: string;
+  hairColor: string;
+  beard: string;
+  skinTone: string;
+  skinMaterial: string;
+  skinConditions: string[];
+  surfacePatterns: string;
+  ears: string;
+  horns: string;
+  teeth: string;
+  tongue: string;
+};

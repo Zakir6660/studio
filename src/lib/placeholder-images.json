@@ -1,3 +1,64 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "char-preview",
+      "description": "Default character preview",
+      "imageUrl": "https://images.unsplash.com/photo-1562572159-4efc207f5aff?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxmYXNoaW9uJTIwbW9kZWx8ZW58MHx8fHwxNzY5ODM1NDExfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fashion model"
+    },
+    {
+      "id": "creation-1",
+      "description": "Generated image of a character",
+      "imageUrl": "https://images.unsplash.com/photo-1596373911533-0568815ce3a9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwb3J0cmFpdCUyMGZ1dHVyaXN0aWN8ZW58MHx8fHwxNzY5ODk0ODgzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "portrait futuristic"
+    },
+    {
+      "id": "creation-2",
+      "description": "Generated image of a character",
+      "imageUrl": "https://images.unsplash.com/photo-1646577482825-3fb6ff560de6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxmYW50YXN5JTIwd2FycmlvcnxlbnwwfHx8fDE3Njk4NTg4MjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fantasy warrior"
+    },
+    {
+      "id": "creation-3",
+      "description": "Generated image of a character",
+      "imageUrl": "https://images.unsplash.com/photo-1669605140640-d5908ffe8524?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjeWJlcnB1bmslMjBjaGFyYWN0ZXJ8ZW58MHx8fHwxNzY5ODY5MDA5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cyberpunk character"
+    },
+    {
+      "id": "creation-4",
+      "description": "Generated video of a character",
+      "imageUrl": "https://images.unsplash.com/photo-1759335858774-efa2e81e466c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YW5pbWF0ZWQlMjBjaGFyYWN0ZXJ8ZW58MHx8fHwxNzY5ODk2NjM1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "animated character"
+    },
+    {
+      "id": "creation-5",
+      "description": "Generated ad with a character",
+      "imageUrl": "https://images.unsplash.com/photo-1711779187543-9192605059e4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwcm9kdWN0JTIwYWR2ZXJ0aXNlbWVudHxlbnwwfHx8fDE3Njk4NzA3MjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "product advertisement"
+    },
+    {
+      "id": "creation-6",
+      "description": "Generated face swap",
+      "imageUrl": "https://images.unsplash.com/photo-1641984790242-d8aa477d306c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxkaWdpdGFsJTIwYXJ0fGVufDB8fHx8MTc2OTg2MjA0Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "digital art"
+    },
+    {
+      "id": "face-swap-before",
+      "description": "Before face swap image",
+      "imageUrl": "https://images.unsplash.com/photo-1521119989659-a83eee488004?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3Njk4OTY1NzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "face-swap-after",
+      "description": "After face swap image",
+      "imageUrl": "https://images.unsplash.com/flagged/photo-1697059171452-f74cb27b03af?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjaGFyYWN0ZXIlMjBwb3J0cmFpdHxlbnwwfHx8fDE3Njk5NDQyMzl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "character portrait"
+    },
+    {
+      "id": "product-image",
+      "description": "Placeholder product image",
+      "imageUrl": "https://images.unsplash.com/photo-1608611518492-dbf85f5bbcb8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwcm9kdWN0JTIwcGhvdG98ZW58MHx8fHwxNzY5ODcxNjUzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "product photo"
+    }
+  ]
 }
