@@ -5,9 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui
 import { Button } from "../ui/button";
 import { Play } from "lucide-react";
 
-type IllustratedModelProps = Pick<Character, 'height' | 'weight' | 'bodyType' | 'skinTone'>;
+type IllustratedModelProps = Pick<Character, 'height' | 'weight' | 'bodyType' | 'skinTone' | 'faceShape' | 'jawline' | 'chin' | 'nose' | 'lips' | 'eyeColor' >;
 
-const IllustratedModel = ({ height, weight, bodyType, skinTone }: IllustratedModelProps) => {
+const IllustratedModel = ({ height, weight, bodyType, skinTone, faceShape, jawline, chin, nose, lips, eyeColor }: IllustratedModelProps) => {
   // Normalize values to a 0-1 range
   const heightFactor = (height - 140) / (220 - 140);
   const weightFactor = (weight - 40) / (150 - 40);
@@ -33,7 +33,19 @@ const IllustratedModel = ({ height, weight, bodyType, skinTone }: IllustratedMod
   const totalHeight = 200 + heightFactor * 100;
   const torsoWidth = (40 + weightFactor * 40) * bodyTypeMultiplier;
   
-  const headRadius = 25;
+  let headRadiusX = 25;
+  let headRadiusY = 25;
+
+  switch(faceShape) {
+    case 'Square': headRadiusX *= 1.1; headRadiusY *= 1.05; break;
+    case 'Round': headRadiusX *= 1.1; headRadiusY *= 1.1; break;
+    case 'Heart': headRadiusX *= 1.1; headRadiusY *= 1; break; // Wider at top
+    case 'Long': headRadiusX *= 0.9; headRadiusY *= 1.15; break;
+    case 'Oval':
+    default:
+        headRadiusX *= 1; headRadiusY *= 1.1;
+  }
+  
   const neckHeight = 10;
   const neckWidth = 15;
   const torsoHeight = totalHeight * 0.4;
@@ -42,30 +54,99 @@ const IllustratedModel = ({ height, weight, bodyType, skinTone }: IllustratedMod
   const armHeight = torsoHeight * 0.8;
   const armWidth = torsoWidth * 0.25;
 
-  const svgHeight = totalHeight + headRadius * 2 + 20;
-  const svgWidth = torsoWidth + armWidth * 2 + 40; // a bit more padding
+  const svgHeight = totalHeight + headRadiusY * 2 + 20;
+  const svgWidth = Math.max(torsoWidth + armWidth * 2 + 40, headRadiusX * 2 + 20);
   const centerX = svgWidth / 2;
 
-  const headY = 10 + headRadius;
-  const neckY = headY + headRadius;
+  const headY = 10 + headRadiusY;
+  const neckY = headY + headRadiusY;
   const torsoY = neckY + neckHeight;
   const legsY = torsoY + torsoHeight;
 
+  // Face attribute calculations
+  let jawWidth = headRadiusX * 0.8;
+  switch(jawline) {
+      case 'Defined': jawWidth = headRadiusX * 0.7; break;
+      case 'Soft': jawWidth = headRadiusX * 0.85; break;
+      case 'Square': jawWidth = headRadiusX * 0.9; break;
+      case 'Rounded': jawWidth = headRadiusX * 0.8; break;
+  }
+
+  let chinLength = 5;
+  let chinPath;
+  switch(chin) {
+      case 'Prominent': chinLength = 10; break;
+      case 'Recessed': chinLength = 2; break;
+      case 'Pointed': chinLength = 8; break;
+  }
+  
+  if (chin === 'Pointed') {
+      chinPath = `M ${centerX - jawWidth * 0.5} ${headY + headRadiusY - 2} L ${centerX} ${headY + headRadiusY + chinLength} L ${centerX + jawWidth * 0.5} ${headY + headRadiusY - 2}`
+  } else {
+      chinPath = `M ${centerX - jawWidth * 0.6} ${headY + headRadiusY} C ${centerX - jawWidth * 0.5},${headY + headRadiusY + chinLength} ${centerX + jawWidth * 0.5},${headY + headRadiusY + chinLength} ${centerX + jawWidth * 0.6},${headY + headRadiusY}`
+  }
+
+
+  let noseWidth = 4;
+  let noseHeight = 10;
+  switch(nose) {
+      case 'Roman': noseHeight = 14; break;
+      case 'Upturned': noseHeight = 8; break;
+      case 'Button': noseWidth = 6; noseHeight = 6; break;
+  }
+
+  let lipsWidth = 20;
+  let lipsHeight = 4;
+  switch(lips){
+      case 'Full': lipsHeight = 6; break;
+      case 'Thin': lipsHeight = 2; break;
+      case 'Bow-shaped': lipsWidth = 18; break;
+      case 'Wide': lipsWidth = 24; break;
+  }
+  const lipsY = headY + headRadiusY * 0.5;
+
+  const eyesY = headY - headRadiusY * 0.1;
+  const eyeOffsetX = headRadiusX * 0.4;
+
   return (
     <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} width="100%" height="100%" preserveAspectRatio="xMidYMax meet">
-      <g fill={skinTone} stroke="#333333" strokeWidth="1">
+      <g stroke="#333333" strokeWidth="1">
+        {/* Body */}
+        <g fill={skinTone}>
+            {/* Neck */}
+            <rect x={centerX - neckWidth/2} y={neckY} width={neckWidth} height={neckHeight} />
+            {/* Torso */}
+            <rect x={centerX - torsoWidth/2} y={torsoY} width={torsoWidth} height={torsoHeight} rx="10" />
+            {/* Legs */}
+            <rect x={centerX - torsoWidth/2 + 5} y={legsY} width={legWidth} height={legHeight} rx="5" />
+            <rect x={centerX + torsoWidth/2 - legWidth - 5} y={legsY} width={legWidth} height={legHeight} rx="5" />
+            {/* Arms */}
+            <rect x={centerX - torsoWidth/2 - armWidth - 5} y={torsoY + 10} width={armWidth} height={armHeight} rx="5" />
+            <rect x={centerX + torsoWidth/2 + 5} y={torsoY + 10} width={armWidth} height={armHeight} rx="5" />
+        </g>
+        
         {/* Head */}
-        <circle cx={centerX} cy={headY} r={headRadius} />
-        {/* Neck */}
-        <rect x={centerX - neckWidth/2} y={neckY} width={neckWidth} height={neckHeight} />
-        {/* Torso */}
-        <rect x={centerX - torsoWidth/2} y={torsoY} width={torsoWidth} height={torsoHeight} rx="10" />
-        {/* Legs */}
-        <rect x={centerX - torsoWidth/2 + 5} y={legsY} width={legWidth} height={legHeight} rx="5" />
-        <rect x={centerX + torsoWidth/2 - legWidth - 5} y={legsY} width={legWidth} height={legHeight} rx="5" />
-        {/* Arms */}
-        <rect x={centerX - torsoWidth/2 - armWidth - 5} y={torsoY + 10} width={armWidth} height={armHeight} rx="5" />
-        <rect x={centerX + torsoWidth/2 + 5} y={torsoY + 10} width={armWidth} height={armHeight} rx="5" />
+        <g>
+            <ellipse cx={centerX} cy={headY} rx={headRadiusX} ry={headRadiusY} fill={skinTone} />
+            <path d={chinPath} stroke={skinTone} strokeWidth="2" fill={skinTone} />
+        </g>
+
+         {/* Face Features */}
+         <g fill="#333" stroke="none">
+             {/* Eyes */}
+             <g>
+                <ellipse cx={centerX - eyeOffsetX} cy={eyesY} rx="4" ry="3" fill="white" stroke="#333" strokeWidth="0.5"/>
+                <circle cx={centerX - eyeOffsetX} cy={eyesY} r="1.5" fill={eyeColor.toLowerCase()} />
+
+                <ellipse cx={centerX + eyeOffsetX} cy={eyesY} rx="4" ry="3" fill="white" stroke="#333" strokeWidth="0.5"/>
+                <circle cx={centerX + eyeOffsetX} cy={eyesY} r="1.5" fill={eyeColor.toLowerCase()} />
+             </g>
+            {/* Nose */}
+            <path d={`M ${centerX} ${eyesY + 5} L ${centerX - noseWidth/2} ${eyesY + 5 + noseHeight} L ${centerX + noseWidth/2} ${eyesY + 5 + noseHeight}`} fill="none" stroke="#333" strokeWidth="1" />
+
+            {/* Lips */}
+            <path d={`M ${centerX - lipsWidth/2},${lipsY} Q ${centerX},${lipsY + lipsHeight} ${centerX + lipsWidth/2},${lipsY} Q ${centerX},${lipsY + lipsHeight/2} ${centerX - lipsWidth/2},${lipsY}`} fill="#D68A8A"/>
+        </g>
       </g>
     </svg>
   );
@@ -93,6 +174,12 @@ export function LivePreview({ character }: LivePreviewProps) {
             weight={character.weight} 
             bodyType={character.bodyType}
             skinTone={character.skinTone}
+            faceShape={character.faceShape}
+            jawline={character.jawline}
+            chin={character.chin}
+            nose={character.nose}
+            lips={character.lips}
+            eyeColor={character.eyeColor}
           />
         </div>
         <div className="flex gap-2">
