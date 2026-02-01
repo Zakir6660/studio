@@ -14,6 +14,9 @@ import { Project, Character } from '@/lib/types';
 import { IllustratedModel } from '@/components/character-builder/illustrated-model';
 import { Loader2, Video, Sparkles } from 'lucide-react';
 import { FormDescription } from '@/components/ui/form';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import Link from 'next/link';
+import { Badge } from '@/components/ui/badge';
 
 export function HybridAdForm() {
   const [videoSrc, setVideoSrc] = useState<string | null>(null);
@@ -24,7 +27,7 @@ export function HybridAdForm() {
 
   const [influencerPosition, setInfluencerPosition] = useState('bottom-right');
   const [influencerSize, setInfluencerSize] = useState(30); // percentage of container width
-  const [influencerBgTransparency, setInfluencerBgTransparency] = useState(0);
+  const [influencerBgOpacity, setInfluencerBgOpacity] = useState(0);
   const [isTalking, setIsTalking] = useState(false);
 
   const [isLoading, setIsLoading] = useState(true);
@@ -98,22 +101,51 @@ export function HybridAdForm() {
             <div className="space-y-2">
                 <Label htmlFor="video-upload">Background Video</Label>
                 <Input id="video-upload" type="file" accept="video/*" onChange={handleVideoUpload} />
-                <FormDescription>Upload your real-world footage.</FormDescription>
+                <FormDescription>Upload your real-world footage to serve as the background.</FormDescription>
             </div>
             
             <div className="space-y-2">
                 <Label>Select AI Influencer</Label>
-                {isLoading ? <Loader2 className="animate-spin" /> : (
-                <Select value={selectedProjectId || ''} onValueChange={handleProjectChange} disabled={projects.length === 0}>
-                    <SelectTrigger>
-                        <SelectValue placeholder="Select a character from a project..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {projects.length > 0 ? projects.map(p => (
-                            <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-                        )) : <SelectItem value="none" disabled>No projects found. Create one in the Character Builder.</SelectItem>}
-                    </SelectContent>
-                </Select>
+                <CardDescription className="!mt-0">Choose a character you've already created.</CardDescription>
+                {isLoading ? <Loader2 className="animate-spin mt-2" /> : (
+                    projects.length > 0 ? (
+                        <Select value={selectedProjectId || ''} onValueChange={handleProjectChange}>
+                            <SelectTrigger className="mt-2">
+                                <SelectValue placeholder="Select a character from a project..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {projects.map(p => (
+                                    <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    ) : (
+                         <Alert className="mt-2">
+                            <AlertTitle>No Influencers Found</AlertTitle>
+                            <AlertDescription>
+                                You need to create a character first. Go to the <Link href="/character-builder" className="font-bold underline text-primary">Character Builder</Link> to get started.
+                            </AlertDescription>
+                        </Alert>
+                    )
+                )}
+                 {character && (
+                    <div className="mt-4 flex items-center gap-4 rounded-lg border p-3 bg-muted">
+                        <div className="h-16 w-16 rounded-full overflow-hidden bg-background shadow-inner border">
+                            <IllustratedModel 
+                                {...character}
+                                animationState="idle"
+                                expressionState={'neutral'}
+                                pose="front"
+                                cameraView="upper"
+                                background="transparent"
+                                isCaptureMode={true}
+                            />
+                        </div>
+                        <div>
+                          <p className="font-semibold">{projects.find(p => p.id === selectedProjectId)?.name}</p>
+                          <Badge variant="secondary">Selected Influencer</Badge>
+                        </div>
+                    </div>
                 )}
             </div>
 
@@ -129,21 +161,27 @@ export function HybridAdForm() {
                         <SelectItem value="intro">Intro Only (5s)</SelectItem>
                     </SelectContent>
                 </Select>
+                 <FormDescription>Where the influencer appears on screen.</FormDescription>
             </div>
             
              <div className="space-y-2">
               <Label>Influencer Size: {influencerSize}%</Label>
               <Slider value={[influencerSize]} onValueChange={([val]) => setInfluencerSize(val)} min={10} max={80} step={1}/>
+               <FormDescription>How large the influencer overlay is, as a percentage of the video width.</FormDescription>
             </div>
             
             <div className="space-y-2">
-              <Label>Background Transparency: {Math.round((1 - influencerBgTransparency) * 100)}%</Label>
-              <Slider value={[influencerBgTransparency]} onValueChange={([val]) => setInfluencerBgTransparency(val)} min={0} max={1} step={0.1}/>
+              <Label>Background Opacity: {Math.round(influencerBgOpacity * 100)}%</Label>
+              <Slider value={[influencerBgOpacity]} onValueChange={([val]) => setInfluencerBgOpacity(val)} min={0} max={1} step={0.1}/>
+               <FormDescription>Controls the visibility of the influencer's background frame. 0% is fully transparent.</FormDescription>
             </div>
             
-            <div className="flex items-center space-x-2">
-                <Switch id="talking-anim" checked={isTalking} onCheckedChange={setIsTalking}/>
-                <Label htmlFor="talking-anim">Talking Animation</Label>
+            <div className="space-y-2">
+              <div className="flex items-center space-x-2">
+                  <Switch id="talking-anim" checked={isTalking} onCheckedChange={setIsTalking}/>
+                  <Label htmlFor="talking-anim">Talking Animation</Label>
+              </div>
+              <FormDescription className="pl-8">Simulates a talking motion. An actual voice-over can be added later.</FormDescription>
             </div>
 
           </CardContent>
@@ -170,7 +208,8 @@ export function HybridAdForm() {
                 ) : (
                     <div className="text-center text-muted-foreground p-4">
                         <Video className="mx-auto h-12 w-12" />
-                        <p>Your video will play here</p>
+                        <p className="mt-2 font-semibold">Upload Your Footage</p>
+                        <p className="text-xs">Your video will appear here for preview.</p>
                     </div>
                 )}
 
@@ -180,7 +219,7 @@ export function HybridAdForm() {
                         style={{ 
                             width: `${influencerSize}%`, 
                             height: 'auto', 
-                            backgroundColor: `rgba(100, 100, 100, ${influencerBgTransparency})`,
+                            backgroundColor: `rgba(100, 100, 100, ${influencerBgOpacity})`,
                             borderRadius: '8px',
                             overflow: 'hidden'
                         }}
@@ -201,7 +240,7 @@ export function HybridAdForm() {
                  {character && videoSrc && influencerPosition === 'intro' && currentTime < 5 && (
                     <div 
                         className={`absolute inset-0 flex items-center justify-center`}
-                        style={{ backgroundColor: `rgba(0, 0, 0, ${influencerBgTransparency + 0.2})` }}
+                        style={{ backgroundColor: `rgba(0, 0, 0, ${influencerBgOpacity + 0.2})` }}
                     >
                          <div style={{width: `${influencerSize}%`}}>
                             <IllustratedModel 
