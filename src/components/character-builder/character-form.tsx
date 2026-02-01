@@ -444,6 +444,9 @@ export function CharacterForm() {
                             <FilePlus className="mr-2 h-4 w-4"/>
                             Save as Template
                         </Button>
+                        <p className="mt-4 text-xs text-muted-foreground">
+                            VirtuBrand: Create virtual influencers & brand videos
+                        </p>
                     </div>
                 ) : (
                     <div className="space-y-2">
@@ -469,6 +472,10 @@ export function CharacterForm() {
                                 </div>
                             </div>
                         ))}
+                         <Button className="mt-4 w-full" onClick={handleSaveTemplate}>
+                            <FilePlus className="mr-2 h-4 w-4"/>
+                            Save Current as New Template
+                        </Button>
                     </div>
                 )}
             </CardContent>

@@ -189,6 +189,9 @@ export function BrandKitManager({ brandKits, setBrandKits, activeBrandKitId, set
                             <DialogTrigger asChild>
                                 <Button><FilePlus className="mr-2" /> Create New Kit</Button>
                             </DialogTrigger>
+                             <p className="mt-4 text-xs text-muted-foreground">
+                                VirtuBrand: Create virtual influencers & brand videos
+                            </p>
                         </div>
                     ) : (
                         <div className="space-y-2">

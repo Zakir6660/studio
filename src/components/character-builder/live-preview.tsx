@@ -885,7 +885,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
       link.download = 'character-image.png';
       link.href = canvas.toDataURL('image/png');
       link.click();
-      toast({ title: 'Success!', description: 'Image exported successfully.' });
+      toast({ title: 'Image Exported!', description: 'Your VirtuBrand creation has started downloading.' });
       if (userTier === 'free') {
         setExportsRemaining(prev => prev - 1);
       }
@@ -955,7 +955,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
             URL.revokeObjectURL(url);
             
             setIsExporting(false);
-            toast({ title: 'Success!', description: 'Video exported successfully.' });
+            toast({ title: 'Video Exported!', description: 'Your VirtuBrand creation has started downloading.' });
              if (userTier === 'free') {
               setExportsRemaining(prev => prev - 1);
             }

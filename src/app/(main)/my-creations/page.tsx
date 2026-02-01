@@ -85,6 +85,9 @@ export default function MyCreationsPage() {
                             Create a new {tab.label.slice(0, -1).toLowerCase()}
                         </Button>
                     </Link>
+                    <p className="mt-6 text-xs text-muted-foreground">
+                        VirtuBrand: Create virtual influencers & brand videos
+                    </p>
                 </div>
              )}
           </TabsContent>

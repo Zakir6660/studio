@@ -36,6 +36,9 @@ export function ExportHistoryManager({ history, onRestore, onDuplicate }: Export
                         <p className="mt-1 text-sm text-muted-foreground">
                             Your exported images and videos for this project will appear here.
                         </p>
+                        <p className="mt-4 text-xs text-muted-foreground">
+                            VirtuBrand: Create virtual influencers & brand videos
+                        </p>
                     </div>
                 ) : (
                     <div className="space-y-4 max-h-96 overflow-y-auto pr-2">

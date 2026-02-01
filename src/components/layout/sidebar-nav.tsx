@@ -42,12 +42,17 @@ export function SidebarNav() {
 
   return (
     <Sidebar collapsible="icon" className="group-data-[collapsible=icon]:w-14">
-      <SidebarHeader className="h-14 p-2.5 flex items-center">
+      <SidebarHeader className="h-20 p-2.5 flex items-center">
         <Link href="/" className="flex items-center gap-2">
           <Sparkles className="w-8 h-8 text-primary" />
-          <h1 className="text-xl font-headline font-semibold text-primary group-data-[collapsible=icon]:hidden">
-            VirtuBrand
-          </h1>
+          <div className="group-data-[collapsible=icon]:hidden">
+            <h1 className="text-xl font-headline font-semibold text-primary">
+              VirtuBrand
+            </h1>
+            <p className="text-[11px] text-muted-foreground -mt-1 max-w-[150px] leading-tight">
+              Create virtual influencers & brand videos
+            </p>
+          </div>
         </Link>
       </SidebarHeader>
       <SidebarMenu className="flex-1 p-2.5">
