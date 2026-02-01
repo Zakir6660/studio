@@ -10,7 +10,7 @@ import {
   CardFooter,
 } from "../ui/card";
 import { Button } from "../ui/button";
-import { Camera, Play, Pause, Download, Loader2 } from "lucide-react";
+import { Camera, Play, Pause, Download, Loader2, Lock } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { Label } from "../ui/label";
 import { Badge } from "../ui/badge";
@@ -730,7 +730,7 @@ export function LivePreview({ character }: LivePreviewProps) {
   const [isExporting, setIsExporting] = useState(false);
   const previewRef = useRef<HTMLDivElement>(null);
 
-  const [userTier, setUserTier] = useState<'free' | 'paid'>('free');
+  const userTier = 'free';
   const [exportsRemaining, setExportsRemaining] = useState(3);
 
   useEffect(() => {
@@ -847,7 +847,7 @@ export function LivePreview({ character }: LivePreviewProps) {
       toast({
         variant: 'destructive',
         title: 'Export Limit Reached',
-        description: 'Upgrade to a paid plan for unlimited exports.',
+        description: 'Upgrade to Pro for unlimited exports.',
       });
       return;
     }
@@ -880,7 +880,7 @@ export function LivePreview({ character }: LivePreviewProps) {
       toast({
         variant: 'destructive',
         title: 'Export Limit Reached',
-        description: 'Upgrade to a paid plan for unlimited exports.',
+        description: 'Upgrade to Pro for unlimited exports.',
       });
       return;
     }
@@ -1205,32 +1205,20 @@ export function LivePreview({ character }: LivePreviewProps) {
         </div>
       </CardContent>
       <CardFooter className="flex-col items-stretch gap-4">
-         {userTier === 'free' && (
-            <Card className="bg-secondary/50 border-primary/20">
-                <CardHeader className="p-4">
-                    <CardTitle className="text-base">Free Plan</CardTitle>
-                    <CardDescription className="text-xs">
-                        You have {exportsRemaining} free exports remaining today. A watermark will be added.
-                    </CardDescription>
-                </CardHeader>
-                <CardFooter className="p-4 pt-0">
-                    <Button className="w-full" onClick={() => setUserTier('paid')}>Upgrade to Pro</Button>
-                </CardFooter>
-            </Card>
-        )}
-        {userTier === 'paid' && (
-             <Card className="bg-green-500/10 border-green-500/20 text-green-800">
-                <CardHeader className="p-4">
-                    <CardTitle className="text-base text-green-900">Pro Plan</CardTitle>
-                    <CardDescription className="text-xs text-green-800/80">
-                       You have unlimited exports. The watermark has been removed.
-                    </CardDescription>
-                </CardHeader>
-                 <CardFooter className="p-4 pt-0">
-                    <Button variant="ghost" className="w-full text-green-900 hover:text-green-900" onClick={() => setUserTier('free')}>Downgrade</Button>
-                </CardFooter>
-            </Card>
-        )}
+          <Card className="bg-secondary/50 border-primary/20">
+              <CardHeader className="p-4">
+                  <CardTitle className="text-base">Free Plan</CardTitle>
+                  <CardDescription className="text-xs">
+                      You have {exportsRemaining} free exports remaining. Upgrade to Pro to remove the watermark and get unlimited exports.
+                  </CardDescription>
+              </CardHeader>
+              <CardFooter className="p-4 pt-0">
+                  <Button className="w-full" disabled>
+                    <Lock className="mr-2 h-4 w-4" />
+                    Upgrade to Pro (Coming Soon)
+                  </Button>
+              </CardFooter>
+          </Card>
         <Button
           size="lg"
           variant={isCaptureMode ? "destructive" : "default"}
