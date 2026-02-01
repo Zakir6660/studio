@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Character, LivePreviewSettings, ExportRecord, Project } from "@/lib/types";
@@ -28,6 +29,7 @@ import { Input } from "../ui/input";
 import { useToast } from "@/hooks/use-toast";
 import html2canvas from "html2canvas";
 import { Slider } from "../ui/slider";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 
 type IllustratedModelProps = Pick<
   Character,
@@ -734,6 +736,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
   const subtitleIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const [isExporting, setIsExporting] = useState(false);
+  const [exportConfirmation, setExportConfirmation] = useState<'image' | 'video' | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
 
   const userTier = 'free';
@@ -894,6 +897,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
       toast({ variant: 'destructive', title: 'Error', description: 'Failed to export image.' });
     } finally {
       setIsExporting(false);
+      setExportConfirmation(null);
     }
   };
 
@@ -955,6 +959,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
             URL.revokeObjectURL(url);
             
             setIsExporting(false);
+            setExportConfirmation(null);
             toast({ title: 'Video Exported', description: 'Your video has started downloading.' });
              if (userTier === 'free') {
               setExportsRemaining(prev => prev - 1);
@@ -971,6 +976,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
             console.error('MediaRecorder error:', e);
             toast({ variant: 'destructive', title: 'Error', description: 'Failed to record video.' });
             setIsExporting(false);
+            setExportConfirmation(null);
         }
 
         handleToggleTalking(videoDuration * 1000);
@@ -986,6 +992,15 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
         console.error(error);
         toast({ variant: 'destructive', title: 'Error', description: 'Could not start video export.' });
         setIsExporting(false);
+        setExportConfirmation(null);
+    }
+  };
+
+  const handleConfirmExport = () => {
+    if (exportConfirmation === 'image') {
+        handleExportImage();
+    } else if (exportConfirmation === 'video') {
+        handleExportVideo();
     }
   };
 
@@ -1318,12 +1333,12 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
                 <Slider id="duration" value={[videoDuration]} onValueChange={([val]) => updateSettings({videoDuration: val})} min={5} max={15} step={1} disabled={isExporting}/>
               </div>
               <div className="grid grid-cols-2 gap-2">
-                  <Button onClick={handleExportImage} disabled={isExporting}>
-                      {isExporting ? <Loader2 className="animate-spin" /> : <Download />}
+                  <Button onClick={() => setExportConfirmation('image')} disabled={isExporting}>
+                      <Download />
                       Export Image (PNG)
                   </Button>
-                  <Button onClick={handleExportVideo} disabled={isExporting || !script.trim()}>
-                       {isExporting ? <Loader2 className="animate-spin" /> : <Download />}
+                  <Button onClick={() => setExportConfirmation('video')} disabled={isExporting || !script.trim()}>
+                       <Download />
                       Export Video (MP4)
                   </Button>
               </div>
@@ -1332,6 +1347,45 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
           )}
         </div>
       </CardContent>
+      <Dialog open={!!exportConfirmation} onOpenChange={(isOpen) => !isOpen && !isExporting && setExportConfirmation(null)}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Confirm Your Export</DialogTitle>
+                <DialogDescription>
+                    Please review the settings below before finalizing your export.
+                </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-3 py-4">
+                <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">Project:</span>
+                    <span className="font-medium">{project?.name || 'N/A'}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">Export Type:</span>
+                    <span className="font-medium capitalize">{exportConfirmation}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">Aspect Ratio:</span>
+                    <Badge variant="secondary">{aspectRatio}</Badge>
+                </div>
+                <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">Watermark:</span>
+                    <Badge variant={userTier === 'free' && watermark ? 'default' : 'secondary'}>
+                        {userTier === 'free' && watermark ? 'On' : 'Off'}
+                    </Badge>
+                </div>
+            </div>
+            <DialogFooter>
+                <Button variant="outline" onClick={() => setExportConfirmation(null)} disabled={isExporting}>
+                    Back to Edit
+                </Button>
+                <Button onClick={handleConfirmExport} disabled={isExporting}>
+                    {isExporting ? <Loader2 className="animate-spin" /> : <Download />}
+                    Confirm Export
+                </Button>
+            </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <CardFooter id="export-controls-card" className="flex-col items-stretch gap-4">
           <Card className="bg-secondary/50 border-primary/20">
               <CardHeader className="p-4">
@@ -1361,3 +1415,4 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
     </Card>
   );
 }
+
