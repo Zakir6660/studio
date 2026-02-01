@@ -19,6 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BrandKitManager } from "./brand-kit-manager";
 import { ProjectManager } from "./project-manager";
 import { ExportHistoryManager } from "./export-history-manager";
+import { FeedbackManager } from "./feedback-manager";
 
 const initialCharacter: Character = {
   gender: "Female",
@@ -77,6 +78,9 @@ const defaultProject: Project = {
   activeTemplateId: null,
   activeBrandKitId: null,
   exportHistory: [],
+  status: 'Pending',
+  feedbackNotes: '',
+  statusTimestamp: null,
 }
 
 export function CharacterForm() {
@@ -114,17 +118,34 @@ export function CharacterForm() {
         setActiveTemplateId(projectToLoad.activeTemplateId);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeProjectId, projects]);
+  }, [activeProjectId]);
+  
+  // This effect synchronizes any changes in local state (character, settings) back to the projects array.
+  useEffect(() => {
+    if (!activeProjectId) return;
+    setProjects(prevProjects => prevProjects.map(p => {
+        if (p.id === activeProjectId) {
+            // Only update if there's a difference to prevent infinite loops
+            if (p.character !== character || p.settings !== settings || p.activeBrandKitId !== activeBrandKitId || p.activeTemplateId !== activeTemplateId) {
+                return {
+                    ...p,
+                    character,
+                    settings,
+                    activeBrandKitId,
+                    activeTemplateId,
+                };
+            }
+        }
+        return p;
+    }));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [character, settings, activeBrandKitId, activeTemplateId, activeProjectId]);
+
 
   const handleSaveProject = () => {
     if (!activeProjectId) return;
-    setProjects(prev => prev.map(p => p.id === activeProjectId ? {
-      ...p,
-      character,
-      settings,
-      activeTemplateId,
-      activeBrandKitId
-    } : p));
+    // The state is already being synced by the useEffect above.
+    // This button gives the user a sense of manual control and confirmation.
     toast({ title: 'Project Saved!', description: `Your changes to the current project have been saved.` });
   };
 
@@ -137,6 +158,9 @@ export function CharacterForm() {
       activeTemplateId: null,
       activeBrandKitId: null,
       exportHistory: [],
+      status: 'Pending',
+      feedbackNotes: '',
+      statusTimestamp: null,
     };
     setProjects(prev => [...prev, newProject]);
     setActiveProjectId(newProject.id);
@@ -174,6 +198,23 @@ export function CharacterForm() {
     }
     toast({ variant: 'destructive', title: 'Project Deleted!', description: `"${projectToDelete.name}" was deleted.` });
   };
+  
+  const updateProjectFeedback = (updates: { status: Project['status']; feedbackNotes: string }) => {
+    if (!activeProjectId) return;
+    
+    setProjects(prevProjects => prevProjects.map(p => 
+      p.id === activeProjectId 
+        ? { 
+            ...p, 
+            status: updates.status,
+            feedbackNotes: updates.feedbackNotes,
+            statusTimestamp: new Date().toISOString()
+          } 
+        : p
+    ));
+    toast({ title: 'Feedback Updated' });
+  };
+
 
   useEffect(() => {
     if (activeBrandKitId) {
@@ -181,6 +222,7 @@ export function CharacterForm() {
         if (activeKit) {
             updateCharacter({ clothingColor: activeKit.primaryColor });
             updateSettings(prevSettings => ({
+                ...prevSettings,
                 brandOverlay: { ...prevSettings.brandOverlay, name: activeKit.name, logo: activeKit.logo },
                 subtitleStyle: activeKit.subtitleStyle,
                 watermark: activeKit.watermarkText,
@@ -191,13 +233,14 @@ export function CharacterForm() {
         // Revert to defaults when no kit is active
         updateCharacter({ clothingColor: initialCharacter.clothingColor });
         updateSettings(prevSettings => ({
-            brandOverlay: { ...prevSettings.brandOverlay, name: initialSettings.brandOverlay.name, logo: initialSettings.brandOverlay.logo },
+            ...prevSettings,
+            brandOverlay: { ...initialSettings.brandOverlay, name: initialSettings.brandOverlay.name, logo: initialSettings.brandOverlay.logo },
             subtitleStyle: initialSettings.subtitleStyle,
             watermark: initialSettings.watermark,
         }));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeBrandKitId, brandKits]);
+  }, [activeBrandKitId]);
 
   const handleSaveTemplate = () => {
     const newTemplate: AdTemplate = {
@@ -276,12 +319,16 @@ export function CharacterForm() {
       activeTemplateId: null,
       activeBrandKitId: null,
       exportHistory: [],
+      status: 'Pending',
+      feedbackNotes: '',
+      statusTimestamp: null,
     };
     setProjects(prev => [...prev, newProject]);
     setActiveProjectId(newProject.id);
     toast({ title: 'Project Duplicated from History!', description: `Switched to new project "${newProject.name}".` });
   };
-
+  
+  const activeProject = projects.find(p => p.id === activeProjectId);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -304,6 +351,10 @@ export function CharacterForm() {
           <ClothingCard character={character} updateCharacter={updateCharacter} />
           <ExtrasCard character={character} updateCharacter={updateCharacter} />
         </Accordion>
+        <FeedbackManager
+            project={activeProject}
+            onUpdate={updateProjectFeedback}
+        />
          <BrandKitManager
             brandKits={brandKits}
             setBrandKits={setBrandKits}
@@ -363,6 +414,7 @@ export function CharacterForm() {
       </div>
       <div className="lg:col-span-1">
         <LivePreview 
+            project={activeProject}
             character={character} 
             settings={settings} 
             updateSettings={updateSettings}

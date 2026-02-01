@@ -2,10 +2,13 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState, useEffect, useRef, Suspense } from "react";
-import type { Character, LivePreviewSettings } from "@/lib/types";
+import type { Character, LivePreviewSettings, Project } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { Loader2 } from "lucide-react";
+import { Loader2, CheckCircle, AlertCircle, Clock } from "lucide-react";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { format } from 'date-fns';
+
 
 type IllustratedModelProps = Pick<
   Character,
@@ -685,6 +688,12 @@ function PreviewPageClient() {
   const [settings, setSettings] = useState<LivePreviewSettings | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const [feedbackData, setFeedbackData] = useState<{
+    status: Project['status'];
+    feedbackNotes: string;
+    statusTimestamp: string | null;
+  } | null>(null);
+
   const [isTalking, setIsTalking] = useState(false);
   const [subtitle, setSubtitle] = useState('');
   const talkingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -699,6 +708,13 @@ function PreviewPageClient() {
         if (parsedData.character && parsedData.settings) {
           setCharacter(parsedData.character);
           setSettings(parsedData.settings);
+           if (parsedData.status) {
+            setFeedbackData({
+              status: parsedData.status,
+              feedbackNotes: parsedData.feedbackNotes,
+              statusTimestamp: parsedData.statusTimestamp,
+            });
+          }
         } else {
           throw new Error("Invalid data structure in URL");
         }
@@ -768,9 +784,24 @@ function PreviewPageClient() {
 
   const userTier = 'free';
 
+  const getStatusBadge = (status: Project['status']) => {
+        switch (status) {
+            case 'Approved':
+                return <Badge variant="default" className="bg-green-500 hover:bg-green-600"><CheckCircle className="mr-1 h-3 w-3" /> Approved</Badge>;
+            case 'Needs Changes':
+                return <Badge variant="destructive"><AlertCircle className="mr-1 h-3 w-3" /> Needs Changes</Badge>;
+            case 'Pending':
+            default:
+                return <Badge variant="secondary"><Clock className="mr-1 h-3 w-3" /> Pending</Badge>;
+        }
+    };
+
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen bg-muted p-4">
-        <Badge variant="default" className="absolute top-4 right-4 z-20">Client Preview Mode</Badge>
+    <main className="flex flex-col items-center justify-center min-h-screen bg-muted p-4 space-y-4">
+        <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+            {feedbackData && getStatusBadge(feedbackData.status)}
+            <Badge variant="default">Client Preview Mode</Badge>
+        </div>
         <div
             className={cn(
                 "relative flex w-full max-w-md items-center justify-center overflow-hidden rounded-lg bg-card shadow-lg",
@@ -823,6 +854,26 @@ function PreviewPageClient() {
                 </div>
             )}
         </div>
+         {feedbackData && (
+            <Card className="w-full max-w-md">
+                <CardHeader>
+                    <CardTitle>Feedback</CardTitle>
+                    <CardDescription>
+                        {feedbackData.statusTimestamp ? `Last updated: ${format(new Date(feedbackData.statusTimestamp), "MMM d, yyyy h:mm a")}` : 'No updates yet.'}
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {feedbackData.feedbackNotes ? (
+                        <p className="text-sm text-muted-foreground p-4 bg-background rounded-md border">{feedbackData.feedbackNotes}</p>
+                    ) : (
+                        <p className="text-sm text-muted-foreground text-center py-4">No feedback notes provided.</p>
+                    )}
+                </CardContent>
+                 <CardFooter>
+                    <p className="text-xs text-muted-foreground text-center w-full">To provide feedback, please contact the project owner directly.</p>
+                </CardFooter>
+            </Card>
+        )}
     </main>
   );
 }

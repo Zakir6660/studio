@@ -94,4 +94,7 @@ export type Project = {
   activeTemplateId: string | null;
   activeBrandKitId: string | null;
   exportHistory: ExportRecord[];
+  status: 'Pending' | 'Approved' | 'Needs Changes';
+  feedbackNotes: string;
+  statusTimestamp: string | null;
 };

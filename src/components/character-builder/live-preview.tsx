@@ -1,6 +1,6 @@
 "use client";
 
-import { Character, LivePreviewSettings, ExportRecord } from "@/lib/types";
+import { Character, LivePreviewSettings, ExportRecord, Project } from "@/lib/types";
 import {
   Card,
   CardContent,
@@ -701,13 +701,14 @@ const IllustratedModel = ({
 };
 
 type LivePreviewProps = {
+  project: Project | undefined;
   character: Character;
   settings: LivePreviewSettings;
   updateSettings: (updates: Partial<LivePreviewSettings>) => void;
   onExport: (newExport: Omit<ExportRecord, 'id' | 'version' | 'timestamp'>) => void;
 };
 
-export function LivePreview({ character, settings, updateSettings, onExport }: LivePreviewProps) {
+export function LivePreview({ project, character, settings, updateSettings, onExport }: LivePreviewProps) {
   const { toast } = useToast();
   const {
     animationState,
@@ -1018,8 +1019,18 @@ export function LivePreview({ character, settings, updateSettings, onExport }: L
   };
 
   const handleGeneratePreviewLink = () => {
+    if (!project) {
+        toast({ variant: 'destructive', title: 'Error', description: 'No active project selected.' });
+        return;
+    }
     try {
-        const data = { character, settings };
+        const data = { 
+            character, 
+            settings,
+            status: project.status,
+            feedbackNotes: project.feedbackNotes,
+            statusTimestamp: project.statusTimestamp,
+        };
         const jsonString = JSON.stringify(data);
         const base64String = btoa(unescape(encodeURIComponent(jsonString)));
         const url = `${window.location.origin}/preview?data=${base64String}`;
