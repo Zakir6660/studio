@@ -7,11 +7,13 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
+  CardFooter,
 } from "../ui/card";
 import { Button } from "../ui/button";
-import { Play } from "lucide-react";
+import { Camera, Play } from "lucide-react";
 import { useState } from "react";
 import { Label } from "../ui/label";
+import { Badge } from "../ui/badge";
 
 type IllustratedModelProps = Pick<
   Character,
@@ -39,6 +41,7 @@ type IllustratedModelProps = Pick<
   pose: "front" | "left" | "right";
   cameraView: "full" | "upper";
   background: "plain-light" | "plain-dark" | "studio" | "indoor" | "outdoor";
+  isCaptureMode: boolean;
 };
 
 const IllustratedModel = ({
@@ -65,6 +68,7 @@ const IllustratedModel = ({
   pose,
   cameraView,
   background,
+  isCaptureMode,
 }: IllustratedModelProps) => {
   // Normalize values to a 0-1 range
   const heightFactor = (height - 140) / (220 - 140);
@@ -296,7 +300,9 @@ const IllustratedModel = ({
       lipsPath = `M ${centerX - lipsWidth / 2},${lipsY} Q ${centerX},${
         lipsY + lipsHeight
       } ${centerX + lipsWidth / 2},${lipsY} Z`;
-      lipsProps.className = "talking-mouth";
+      if (!isCaptureMode) {
+        lipsProps.className = "talking-mouth";
+      }
       break;
     case "neutral":
     default:
@@ -414,6 +420,9 @@ const IllustratedModel = ({
   }
 
   const styles = `
+    .capture-mode * {
+      animation-play-state: paused !important;
+    }
     .idle .torso {
         animation: idle-breath 3s ease-in-out infinite;
     }
@@ -518,7 +527,7 @@ const IllustratedModel = ({
       width="100%"
       height="100%"
       preserveAspectRatio="xMidYMax meet"
-      className={animationState}
+      className={`${animationState} ${isCaptureMode ? 'capture-mode' : ''}`}
     >
       <style>{styles}</style>
       {renderBackground()}
@@ -691,6 +700,7 @@ export function LivePreview({ character }: LivePreviewProps) {
   const [pose, setPose] = useState<"front" | "left" | "right">("front");
   const [cameraView, setCameraView] = useState<"full" | "upper">("full");
   const [background, setBackground] = useState<"plain-light" | "plain-dark" | "studio" | "indoor" | "outdoor">('studio');
+  const [isCaptureMode, setIsCaptureMode] = useState(false);
 
 
   return (
@@ -704,6 +714,11 @@ export function LivePreview({ character }: LivePreviewProps) {
       </CardHeader>
       <CardContent>
         <div className="aspect-square relative flex items-center justify-center overflow-hidden rounded-lg mb-4">
+          {isCaptureMode && (
+            <Badge variant="default" className="absolute top-2 right-2 z-10 bg-green-500 text-white">
+              Ready for Export
+            </Badge>
+          )}
           <IllustratedModel
             height={character.height}
             weight={character.weight}
@@ -728,19 +743,20 @@ export function LivePreview({ character }: LivePreviewProps) {
             pose={pose}
             cameraView={cameraView}
             background={background}
+            isCaptureMode={isCaptureMode}
           />
         </div>
         <div className="space-y-4">
           <div>
             <Label className="text-xs text-muted-foreground">Camera & Pose</Label>
             <div className="grid grid-cols-3 gap-2 mt-1">
-              <Button size="sm" variant={pose === 'left' ? 'default' : 'secondary'} onClick={() => setPose('left')}>Left</Button>
-              <Button size="sm" variant={pose === 'front' ? 'default' : 'secondary'} onClick={() => setPose('front')}>Front</Button>
-              <Button size="sm" variant={pose === 'right' ? 'default' : 'secondary'} onClick={() => setPose('right')}>Right</Button>
+              <Button size="sm" variant={pose === 'left' ? 'default' : 'secondary'} onClick={() => setPose('left')} disabled={isCaptureMode}>Left</Button>
+              <Button size="sm" variant={pose === 'front' ? 'default' : 'secondary'} onClick={() => setPose('front')} disabled={isCaptureMode}>Front</Button>
+              <Button size="sm" variant={pose === 'right' ? 'default' : 'secondary'} onClick={() => setPose('right')} disabled={isCaptureMode}>Right</Button>
             </div>
             <div className="grid grid-cols-2 gap-2 mt-2">
-              <Button size="sm" variant={cameraView === 'full' ? 'default' : 'secondary'} onClick={() => setCameraView('full')}>Full Body</Button>
-              <Button size="sm" variant={cameraView === 'upper' ? 'default' : 'secondary'} onClick={() => setCameraView('upper')}>Upper Body</Button>
+              <Button size="sm" variant={cameraView === 'full' ? 'default' : 'secondary'} onClick={() => setCameraView('full')} disabled={isCaptureMode}>Full Body</Button>
+              <Button size="sm" variant={cameraView === 'upper' ? 'default' : 'secondary'} onClick={() => setCameraView('upper')} disabled={isCaptureMode}>Upper Body</Button>
             </div>
           </div>
 
@@ -751,6 +767,7 @@ export function LivePreview({ character }: LivePreviewProps) {
                 size="sm"
                 variant={animationState === "idle" ? "default" : "secondary"}
                 onClick={() => setAnimationState("idle")}
+                disabled={isCaptureMode}
               >
                 Idle
               </Button>
@@ -758,6 +775,7 @@ export function LivePreview({ character }: LivePreviewProps) {
                 size="sm"
                 variant={animationState === "walk" ? "default" : "secondary"}
                 onClick={() => setAnimationState("walk")}
+                disabled={isCaptureMode}
               >
                 <Play className="mr-2 h-4 w-4" /> Walk
               </Button>
@@ -771,6 +789,7 @@ export function LivePreview({ character }: LivePreviewProps) {
                 size="sm"
                 variant={expressionState === "neutral" ? "default" : "secondary"}
                 onClick={() => setExpressionState("neutral")}
+                disabled={isCaptureMode}
               >
                 Neutral
               </Button>
@@ -778,6 +797,7 @@ export function LivePreview({ character }: LivePreviewProps) {
                 size="sm"
                 variant={expressionState === "smile" ? "default" : "secondary"}
                 onClick={() => setExpressionState("smile")}
+                disabled={isCaptureMode}
               >
                 Smile
               </Button>
@@ -785,6 +805,7 @@ export function LivePreview({ character }: LivePreviewProps) {
                 size="sm"
                 variant={expressionState === "serious" ? "default" : "secondary"}
                 onClick={() => setExpressionState("serious")}
+                disabled={isCaptureMode}
               >
                 Serious
               </Button>
@@ -792,6 +813,7 @@ export function LivePreview({ character }: LivePreviewProps) {
                 size="sm"
                 variant={expressionState === "talking" ? "default" : "secondary"}
                 onClick={() => setExpressionState("talking")}
+                disabled={isCaptureMode}
               >
                 Talking
               </Button>
@@ -800,15 +822,26 @@ export function LivePreview({ character }: LivePreviewProps) {
           <div>
             <Label className="text-xs text-muted-foreground">Background</Label>
             <div className="grid grid-cols-3 gap-2 mt-1">
-              <Button size="sm" variant={background === 'plain-light' ? 'default' : 'secondary'} onClick={() => setBackground('plain-light')}>Light</Button>
-              <Button size="sm" variant={background === 'plain-dark' ? 'default' : 'secondary'} onClick={() => setBackground('plain-dark')}>Dark</Button>
-              <Button size="sm" variant={background === 'studio' ? 'default' : 'secondary'} onClick={() => setBackground('studio')}>Studio</Button>
-              <Button size="sm" variant={background === 'indoor' ? 'default' : 'secondary'} onClick={() => setBackground('indoor')}>Indoor</Button>
-              <Button size="sm" variant={background === 'outdoor' ? 'default' : 'secondary'} onClick={() => setBackground('outdoor')}>Outdoor</Button>
+              <Button size="sm" variant={background === 'plain-light' ? 'default' : 'secondary'} onClick={() => setBackground('plain-light')} disabled={isCaptureMode}>Light</Button>
+              <Button size="sm" variant={background === 'plain-dark' ? 'default' : 'secondary'} onClick={() => setBackground('plain-dark')} disabled={isCaptureMode}>Dark</Button>
+              <Button size="sm" variant={background === 'studio' ? 'default' : 'secondary'} onClick={() => setBackground('studio')} disabled={isCaptureMode}>Studio</Button>
+              <Button size="sm" variant={background === 'indoor' ? 'default' : 'secondary'} onClick={() => setBackground('indoor')} disabled={isCaptureMode}>Indoor</Button>
+              <Button size="sm" variant={background === 'outdoor' ? 'default' : 'secondary'} onClick={() => setBackground('outdoor')} disabled={isCaptureMode}>Outdoor</Button>
             </div>
           </div>
         </div>
       </CardContent>
+      <CardFooter>
+        <Button
+          size="lg"
+          variant={isCaptureMode ? "destructive" : "default"}
+          className="w-full"
+          onClick={() => setIsCaptureMode(!isCaptureMode)}
+        >
+          <Camera className="mr-2" />
+          {isCaptureMode ? "Exit Capture Mode" : "Enter Capture Mode"}
+        </Button>
+      </CardFooter>
     </Card>
   );
 }
