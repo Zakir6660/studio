@@ -10,7 +10,7 @@ import {
   CardFooter,
 } from "../ui/card";
 import { Button } from "../ui/button";
-import { Camera, Play, Pause, Download, Loader2, Lock } from "lucide-react";
+import { Camera, Play, Pause, Download, Loader2, Lock, Share2, Clipboard } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { Label } from "../ui/label";
 import { Badge } from "../ui/badge";
@@ -722,6 +722,7 @@ export function LivePreview({ character, settings, updateSettings, onExport }: L
     aspectRatio,
     videoDuration,
     watermark,
+    showWatermarkOnPreview,
   } = settings;
 
   const [isTalking, setIsTalking] = useState(false);
@@ -736,6 +737,7 @@ export function LivePreview({ character, settings, updateSettings, onExport }: L
 
   const userTier = 'free';
   const [exportsRemaining, setExportsRemaining] = useState(3);
+  const [isPreviewLinkCopied, setIsPreviewLinkCopied] = useState(false);
 
   useEffect(() => {
     // Cleanup timeouts on component unmount
@@ -1015,6 +1017,24 @@ export function LivePreview({ character, settings, updateSettings, onExport }: L
     });
   };
 
+  const handleGeneratePreviewLink = () => {
+    try {
+        const data = { character, settings };
+        const jsonString = JSON.stringify(data);
+        const base64String = btoa(unescape(encodeURIComponent(jsonString)));
+        const url = `${window.location.origin}/preview?data=${base64String}`;
+        
+        navigator.clipboard.writeText(url);
+        
+        setIsPreviewLinkCopied(true);
+        toast({ title: 'Success!', description: 'Preview link copied to clipboard.' });
+        setTimeout(() => setIsPreviewLinkCopied(false), 2000);
+    } catch (error) {
+        console.error("Failed to generate preview link:", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not generate or copy preview link.' });
+    }
+  };
+
   const isReelPresetActive = aspectRatio === '9:16' && cameraView === 'full' && background === 'studio';
   const isPromoPresetActive = aspectRatio === '1:1' && cameraView === 'full' && background === 'studio';
   const isTalkingHeadPresetActive = aspectRatio === '9:16' && cameraView === 'upper' && background === 'studio';
@@ -1241,6 +1261,27 @@ export function LivePreview({ character, settings, updateSettings, onExport }: L
               <Button size="sm" variant={background === 'outdoor' ? 'default' : 'secondary'} onClick={() => updateSettings({background: 'outdoor'})} disabled={isCaptureMode || isExporting}>Outdoor</Button>
             </div>
           </div>
+
+          <div>
+            <Label className="text-xs text-muted-foreground">Client Preview & Share</Label>
+            <div className="space-y-2 mt-1">
+                <div className="flex items-center justify-between rounded-lg border p-3">
+                    <div className="space-y-0.5">
+                        <Label>Show watermark on preview</Label>
+                        <p className="text-xs text-muted-foreground">Applies to the shared client preview link.</p>
+                    </div>
+                    <Switch
+                        checked={showWatermarkOnPreview}
+                        onCheckedChange={(checked) => updateSettings({ showWatermarkOnPreview: checked })}
+                        disabled={isCaptureMode || isExporting}
+                    />
+                </div>
+                <Button onClick={handleGeneratePreviewLink} className="w-full" variant="outline" disabled={isCaptureMode || isExporting}>
+                    {isPreviewLinkCopied ? <Clipboard className="mr-2" /> : <Share2 className="mr-2" />}
+                    {isPreviewLinkCopied ? 'Link Copied!' : 'Generate & Copy Preview Link'}
+                </Button>
+            </div>
+        </div>
           
           {isCaptureMode && (
             <div className="space-y-4 border-t pt-4 mt-4">

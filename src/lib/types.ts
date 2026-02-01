@@ -55,6 +55,7 @@ export type LivePreviewSettings = {
   videoDuration: number;
   isCaptureMode: boolean;
   watermark: string;
+  showWatermarkOnPreview: boolean;
 };
 
 export type AdTemplate = {

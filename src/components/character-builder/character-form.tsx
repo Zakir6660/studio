@@ -66,6 +66,7 @@ const initialSettings: LivePreviewSettings = {
     videoDuration: 5,
     isCaptureMode: false,
     watermark: 'VirtuBrand',
+    showWatermarkOnPreview: true,
 };
 
 const defaultProject: Project = {
