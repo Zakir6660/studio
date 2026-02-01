@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Accordion } from "@/components/ui/accordion";
 import { LivePreview } from "./live-preview";
-import { Character, AdTemplate, LivePreviewSettings } from "@/lib/types";
+import { Character, AdTemplate, LivePreviewSettings, BrandKit } from "@/lib/types";
 import { BodyCard } from "./body-card";
 import { FaceCard } from "./face-card";
 import { EyesCard } from "./eyes-card";
@@ -16,6 +16,7 @@ import { Save, Trash2, Edit, Check, FilePlus } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Input } from "../ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { BrandKitManager } from "./brand-kit-manager";
 
 const initialCharacter: Character = {
   gender: "Female",
@@ -57,11 +58,12 @@ const initialSettings: LivePreviewSettings = {
     cameraView: "full",
     background: 'studio',
     script: "",
-    subtitleStyle: { size: 'medium', background: true },
+    subtitleStyle: { size: 'medium', background: true, color: '#FFFFFF', position: 'bottom' },
     brandOverlay: { name: '', logo: null, cta: '' },
     aspectRatio: '9:16',
     videoDuration: 5,
     isCaptureMode: false,
+    watermark: 'VirtuBrand',
 };
 
 
@@ -71,6 +73,8 @@ export function CharacterForm() {
   const [templates, setTemplates] = useState<AdTemplate[]>([]);
   const [editingTemplateId, setEditingTemplateId] = useState<string | null>(null);
   const [editingTemplateName, setEditingTemplateName] = useState('');
+  const [brandKits, setBrandKits] = useState<BrandKit[]>([]);
+  const [activeBrandKitId, setActiveBrandKitId] = useState<string | null>(null);
   const { toast } = useToast();
 
   const updateCharacter = (updates: Partial<Character>) => {
@@ -80,6 +84,30 @@ export function CharacterForm() {
   const updateSettings = (updates: Partial<LivePreviewSettings>) => {
     setSettings((prev) => ({ ...prev, ...updates }));
   };
+  
+  useEffect(() => {
+    if (activeBrandKitId) {
+        const activeKit = brandKits.find(kit => kit.id === activeBrandKitId);
+        if (activeKit) {
+            updateCharacter({ clothingColor: activeKit.primaryColor });
+            updateSettings(prevSettings => ({
+                brandOverlay: { ...prevSettings.brandOverlay, name: activeKit.name, logo: activeKit.logo },
+                subtitleStyle: activeKit.subtitleStyle,
+                watermark: activeKit.watermarkText,
+            }));
+            toast({ title: 'Brand Kit Applied!', description: `"${activeKit.name}" is now active.`});
+        }
+    } else {
+        // Revert to defaults when no kit is active
+        updateCharacter({ clothingColor: initialCharacter.clothingColor });
+        updateSettings(prevSettings => ({
+            brandOverlay: { ...prevSettings.brandOverlay, name: initialSettings.brandOverlay.name, logo: initialSettings.brandOverlay.logo },
+            subtitleStyle: initialSettings.subtitleStyle,
+            watermark: initialSettings.watermark,
+        }));
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeBrandKitId, brandKits]);
 
   const handleSaveTemplate = () => {
     const newTemplate: AdTemplate = {
@@ -127,6 +155,12 @@ export function CharacterForm() {
           <ClothingCard character={character} updateCharacter={updateCharacter} />
           <ExtrasCard character={character} updateCharacter={updateCharacter} />
         </Accordion>
+         <BrandKitManager
+            brandKits={brandKits}
+            setBrandKits={setBrandKits}
+            activeBrandKitId={activeBrandKitId}
+            setActiveBrandKitId={setActiveBrandKitId}
+        />
          <Card>
             <CardHeader>
                 <CardTitle>My Templates</CardTitle>

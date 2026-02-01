@@ -720,6 +720,7 @@ export function LivePreview({ character, settings, updateSettings }: LivePreview
     brandOverlay,
     aspectRatio,
     videoDuration,
+    watermark,
   } = settings;
 
   const [isTalking, setIsTalking] = useState(false);
@@ -1040,21 +1041,26 @@ export function LivePreview({ character, settings, updateSettings }: LivePreview
           )}
 
           {isTalking && subtitle && (
-            <div className="absolute bottom-4 left-4 right-4 z-10 text-center">
+            <div className={cn(
+              "absolute left-4 right-4 z-10 text-center",
+              subtitleStyle.position === 'top' ? 'top-4' : 'bottom-4'
+            )}>
                 <p className={cn(
-                    "inline-block text-white font-semibold",
+                    "inline-block font-semibold",
                     subtitleStyle.size === 'small' && 'text-sm',
                     subtitleStyle.size === 'medium' && 'text-lg',
                     subtitleStyle.size === 'large' && 'text-xl',
                     subtitleStyle.background && 'bg-black/50 px-3 py-1 rounded-md'
-                )}>
+                )}
+                style={{ color: subtitleStyle.color }}
+                >
                     {subtitle}
                 </p>
             </div>
           )}
-           {userTier === 'free' && isCaptureMode && (
+           {userTier === 'free' && isCaptureMode && watermark && (
             <div className="absolute bottom-2 right-2 z-20 text-xs text-white bg-black/50 px-2 py-1 rounded font-headline">
-                VirtuBrand
+                {watermark}
             </div>
           )}
         </div>

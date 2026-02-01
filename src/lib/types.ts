@@ -31,6 +31,13 @@ export type Character = {
   showLogo: boolean;
 };
 
+export type SubtitleStyle = {
+  size: 'small' | 'medium' | 'large';
+  background: boolean;
+  color: string;
+  position: 'bottom' | 'top';
+};
+
 export type LivePreviewSettings = {
   animationState: "idle" | "walk";
   expressionState: "neutral" | "smile" | "serious" | "talking";
@@ -38,10 +45,7 @@ export type LivePreviewSettings = {
   cameraView: "full" | "upper";
   background: "plain-light" | "plain-dark" | "studio" | "indoor" | "outdoor";
   script: string;
-  subtitleStyle: {
-    size: 'small' | 'medium' | 'large';
-    background: boolean;
-  };
+  subtitleStyle: SubtitleStyle;
   brandOverlay: {
     name: string;
     logo: string | null;
@@ -50,6 +54,7 @@ export type LivePreviewSettings = {
   aspectRatio: '9:16' | '1:1' | '16:9';
   videoDuration: number;
   isCaptureMode: boolean;
+  watermark: string;
 };
 
 export type AdTemplate = {
@@ -57,4 +62,14 @@ export type AdTemplate = {
   name: string;
   character: Character;
   settings: LivePreviewSettings;
+};
+
+export type BrandKit = {
+  id: string;
+  name: string;
+  logo: string | null;
+  primaryColor: string;
+  secondaryColor: string;
+  subtitleStyle: SubtitleStyle;
+  watermarkText: string;
 };
