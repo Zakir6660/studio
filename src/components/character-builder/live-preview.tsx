@@ -15,6 +15,16 @@ import { useState, useRef, useEffect } from "react";
 import { Label } from "../ui/label";
 import { Badge } from "../ui/badge";
 import { Textarea } from "../ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import { cn } from "@/lib/utils";
+import { Switch } from "../ui/switch";
+import { Input } from "../ui/input";
 
 type IllustratedModelProps = Pick<
   Character,
@@ -705,12 +715,20 @@ export function LivePreview({ character }: LivePreviewProps) {
   const [script, setScript] = useState("");
   const [isTalking, setIsTalking] = useState(false);
   const talkingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  
+  const [subtitleStyle, setSubtitleStyle] = useState({ size: 'medium' as 'small' | 'medium' | 'large', background: true });
+  const [brandOverlay, setBrandOverlay] = useState({ name: '', logo: null as string | null, cta: '' });
+  const [subtitle, setSubtitle] = useState('');
+  const subtitleIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    // Cleanup timeout on component unmount
+    // Cleanup timeouts on component unmount
     return () => {
       if (talkingTimeoutRef.current) {
         clearTimeout(talkingTimeoutRef.current);
+      }
+      if (subtitleIntervalRef.current) {
+        clearInterval(subtitleIntervalRef.current);
       }
     };
   }, []);
@@ -736,7 +754,12 @@ export function LivePreview({ character }: LivePreviewProps) {
         clearTimeout(talkingTimeoutRef.current);
         talkingTimeoutRef.current = null;
       }
+      if (subtitleIntervalRef.current) {
+        clearInterval(subtitleIntervalRef.current);
+        subtitleIntervalRef.current = null;
+      }
       setIsTalking(false);
+      setSubtitle('');
     }
     setExpressionState(newExpression);
   };
@@ -748,21 +771,61 @@ export function LivePreview({ character }: LivePreviewProps) {
         clearTimeout(talkingTimeoutRef.current);
         talkingTimeoutRef.current = null;
       }
+      if (subtitleIntervalRef.current) {
+        clearInterval(subtitleIntervalRef.current);
+        subtitleIntervalRef.current = null;
+      }
       setIsTalking(false);
       setExpressionState("neutral");
+      setSubtitle('');
     } else if (script.trim()) {
       // Start talking
       setIsTalking(true);
       setExpressionState("talking");
 
-      const wordCount = script.trim().split(/\s+/).length;
+      const words = script.trim().split(/\s+/);
+      const wordCount = words.length;
       const talkDuration = Math.max(1000, wordCount * 400); // ~0.4s per word
+      const wordsPerSubtitle = 5; // Show 5 words at a time
+      const subtitleChunks: string[] = [];
+      for (let i = 0; i < words.length; i += wordsPerSubtitle) {
+          subtitleChunks.push(words.slice(i, i + wordsPerSubtitle).join(' '));
+      }
+
+      let currentChunkIndex = 0;
+      const subtitleDuration = talkDuration / subtitleChunks.length;
+      
+      setSubtitle(subtitleChunks[0]);
+      if (subtitleChunks.length > 1) {
+        subtitleIntervalRef.current = setInterval(() => {
+            currentChunkIndex++;
+            if (currentChunkIndex < subtitleChunks.length) {
+                setSubtitle(subtitleChunks[currentChunkIndex]);
+            }
+        }, subtitleDuration);
+      }
 
       talkingTimeoutRef.current = setTimeout(() => {
         setIsTalking(false);
         setExpressionState("neutral");
+        if (subtitleIntervalRef.current) {
+          clearInterval(subtitleIntervalRef.current);
+          subtitleIntervalRef.current = null;
+        }
+        setSubtitle('');
         talkingTimeoutRef.current = null;
       }, talkDuration);
+    }
+  };
+  
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            setBrandOverlay(prev => ({...prev, logo: event.target?.result as string}));
+        };
+        reader.readAsDataURL(file);
     }
   };
 
@@ -809,6 +872,29 @@ export function LivePreview({ character }: LivePreviewProps) {
             background={background}
             isCaptureMode={isCaptureMode}
           />
+           {(brandOverlay.name || brandOverlay.logo || brandOverlay.cta) && (
+            <div className="absolute top-4 left-4 z-10 text-white p-2 rounded-md bg-black/30 text-left space-y-1">
+              <div className="flex items-center gap-2">
+                {brandOverlay.logo && <img src={brandOverlay.logo} alt="Brand Logo" className="h-8 w-8 object-contain rounded" />}
+                {brandOverlay.name && <p className="font-bold text-lg">{brandOverlay.name}</p>}
+              </div>
+              {brandOverlay.cta && <p className="text-sm bg-primary text-primary-foreground px-2 py-1 rounded text-center">{brandOverlay.cta}</p>}
+            </div>
+          )}
+
+          {isTalking && subtitle && (
+            <div className="absolute bottom-4 left-4 right-4 z-10 text-center">
+                <p className={cn(
+                    "inline-block text-white font-semibold",
+                    subtitleStyle.size === 'small' && 'text-sm',
+                    subtitleStyle.size === 'medium' && 'text-lg',
+                    subtitleStyle.size === 'large' && 'text-xl',
+                    subtitleStyle.background && 'bg-black/50 px-3 py-1 rounded-md'
+                )}>
+                    {subtitle}
+                </p>
+            </div>
+          )}
         </div>
         <div className="space-y-4">
           <div>
@@ -903,6 +989,56 @@ export function LivePreview({ character }: LivePreviewProps) {
               {isTalking ? <Pause className="mr-2 h-4 w-4" /> : <Play className="mr-2 h-4 w-4" />}
               {isTalking ? 'Stop Preview' : 'Play Talking Preview'}
             </Button>
+          </div>
+           <div>
+            <Label className="text-xs text-muted-foreground">Subtitles</Label>
+            <div className="grid grid-cols-2 gap-2 mt-1">
+                <Select
+                    value={subtitleStyle.size}
+                    onValueChange={(value: 'small' | 'medium' | 'large') => setSubtitleStyle(prev => ({...prev, size: value}))}
+                    disabled={isCaptureMode}
+                >
+                    <SelectTrigger><SelectValue/></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="small">Small</SelectItem>
+                        <SelectItem value="medium">Medium</SelectItem>
+                        <SelectItem value="large">Large</SelectItem>
+                    </SelectContent>
+                </Select>
+                <div className="flex items-center space-x-2">
+                    <Switch 
+                        id="subtitle-bg" 
+                        checked={subtitleStyle.background} 
+                        onCheckedChange={(checked) => setSubtitleStyle(prev => ({...prev, background: checked}))}
+                        disabled={isCaptureMode}
+                    />
+                    <Label htmlFor="subtitle-bg">Background</Label>
+                </div>
+            </div>
+          </div>
+           <div>
+              <Label className="text-xs text-muted-foreground">Brand Overlay</Label>
+              <div className="space-y-2 mt-1">
+                  <Input 
+                      placeholder="Brand Name"
+                      value={brandOverlay.name}
+                      onChange={(e) => setBrandOverlay(prev => ({...prev, name: e.target.value}))}
+                      disabled={isCaptureMode}
+                  />
+                  <Input 
+                      placeholder="CTA Text (e.g., Buy Now)"
+                      value={brandOverlay.cta}
+                      onChange={(e) => setBrandOverlay(prev => ({...prev, cta: e.target.value}))}
+                      disabled={isCaptureMode}
+                  />
+                  <Input 
+                      type="file"
+                      accept="image/png, image/jpeg"
+                      onChange={handleLogoUpload}
+                      disabled={isCaptureMode}
+                      className="text-xs"
+                  />
+              </div>
           </div>
           <div>
             <Label className="text-xs text-muted-foreground">Background</Label>
