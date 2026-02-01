@@ -29,10 +29,27 @@ export function HybridAdForm() {
   const [influencerSize, setInfluencerSize] = useState(30); // percentage of container width
   const [influencerBgOpacity, setInfluencerBgOpacity] = useState(0);
   const [isTalking, setIsTalking] = useState(false);
+  const [isInfluencerVisible, setIsInfluencerVisible] = useState(true);
 
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  const presets = [
+    { name: "Shop Promo", settings: { position: 'bottom-right', size: 25, talking: true, visible: true, opacity: 0.2 } },
+    { name: "Product Explainer", settings: { position: 'bottom-left', size: 35, talking: true, visible: true, opacity: 0 } },
+    { name: "Offer Announcement", settings: { position: 'intro', size: 50, talking: true, visible: true, opacity: 0.5 } },
+    { name: "Silent Showcase", settings: { position: 'bottom-right', size: 30, talking: false, visible: false, opacity: 0 } },
+  ];
+
+  const applyPreset = (preset: typeof presets[0]) => {
+    setInfluencerPosition(preset.settings.position);
+    setInfluencerSize(preset.settings.size);
+    setIsTalking(preset.settings.talking);
+    setIsInfluencerVisible(preset.settings.visible);
+    setInfluencerBgOpacity(preset.settings.opacity);
+    toast({ title: 'Preset Applied', description: `"${preset.name}" settings have been applied.` });
+  };
 
   useEffect(() => {
     try {
@@ -150,6 +167,26 @@ export function HybridAdForm() {
             </div>
 
             <div className="space-y-2">
+              <Label>Quick Presets</Label>
+              <CardDescription className="!mt-0">Apply a preset to get started quickly.</CardDescription>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 pt-2">
+                  {presets.map(preset => (
+                      <Button key={preset.name} variant="outline" onClick={() => applyPreset(preset)} disabled={!character}>
+                          {preset.name}
+                      </Button>
+                  ))}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+                <div className="flex items-center space-x-2">
+                    <Switch id="influencer-visible" checked={isInfluencerVisible} onCheckedChange={setIsInfluencerVisible}/>
+                    <Label htmlFor="influencer-visible">Show Influencer</Label>
+                </div>
+                <FormDescription className="pl-8">Toggle the visibility of the AI influencer overlay.</FormDescription>
+            </div>
+
+            <div className="space-y-2">
                 <Label>Influencer Position</Label>
                 <Select value={influencerPosition} onValueChange={setInfluencerPosition}>
                     <SelectTrigger><SelectValue/></SelectTrigger>
@@ -213,7 +250,7 @@ export function HybridAdForm() {
                     </div>
                 )}
 
-                {character && videoSrc && influencerPosition !== 'intro' && (
+                {character && videoSrc && isInfluencerVisible && influencerPosition !== 'intro' && (
                     <div 
                         className={`absolute ${getPositionClasses()}`}
                         style={{ 
@@ -237,7 +274,7 @@ export function HybridAdForm() {
                         </div>
                     </div>
                 )}
-                 {character && videoSrc && influencerPosition === 'intro' && currentTime < 5 && (
+                 {character && videoSrc && isInfluencerVisible && influencerPosition === 'intro' && currentTime < 5 && (
                     <div 
                         className={`absolute inset-0 flex items-center justify-center`}
                         style={{ backgroundColor: `rgba(0, 0, 0, ${influencerBgOpacity + 0.2})` }}
