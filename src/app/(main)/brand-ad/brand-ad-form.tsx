@@ -34,9 +34,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, BotMessageSquare } from "lucide-react";
-import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { adScriptTemplates } from "@/lib/data";
+import { Label } from "@/components/ui/label";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
@@ -89,12 +89,12 @@ export function BrandAdForm() {
 
       if (result.success && result.data?.adVideoDataUri) {
         setOutputMedia(result.data.adVideoDataUri);
-        toast({ title: "Success!", description: "Your brand ad has been generated." });
+        toast({ title: "Success!", description: "Your brand ad audio is ready." });
       } else {
-        throw new Error(result.error || "Failed to generate brand ad.");
+        throw new Error(result.error || "There was an issue generating your brand ad audio.");
       }
     } catch (error) {
-      toast({ variant: "destructive", title: "Error", description: (error as Error).message });
+      toast({ variant: "destructive", title: "Uh oh!", description: (error as Error).message });
     } finally {
       setIsPending(false);
     }
@@ -210,7 +210,7 @@ export function BrandAdForm() {
                 {outputMedia ? (
                     <audio controls src={outputMedia} className="w-full" />
                 ) : (
-                    <p className="text-muted-foreground text-center">Your generated ad will appear here.</p>
+                    <p className="text-muted-foreground text-center">Your generated ad audio will appear here.</p>
                 )}
             </div>
              <CardDescription className="mt-4 text-center">Note: Video generation is mocked. This output is the generated audio.</CardDescription>

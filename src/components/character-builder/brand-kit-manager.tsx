@@ -56,7 +56,7 @@ function BrandKitForm({ onSave, existingKit }: { onSave: (kit: BrandKit) => void
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!name) {
-            toast({ variant: 'destructive', title: 'Error', description: 'Brand Kit name is required.' });
+            toast({ variant: 'destructive', title: 'Error', description: 'Every Brand Kit needs a name.' });
             return;
         }
         onSave({
@@ -146,14 +146,14 @@ export function BrandKitManager({ brandKits, setBrandKits, activeBrandKitId, set
 
     const handleSaveNew = (kit: BrandKit) => {
         setBrandKits(prev => [...prev, kit]);
-        toast({ title: 'Brand Kit Saved!', description: `"${kit.name}" has been created.` });
+        toast({ title: 'Brand Kit Saved', description: `"${kit.name}" has been created.` });
         setCreateOpen(false);
         setActiveBrandKitId(kit.id);
     };
     
     const handleSaveEdit = (kit: BrandKit) => {
         setBrandKits(prev => prev.map(k => k.id === kit.id ? kit : k));
-        toast({ title: 'Brand Kit Updated!', description: `"${kit.name}" has been updated.` });
+        toast({ title: 'Brand Kit Updated', description: `"${kit.name}" has been updated.` });
         setEditingKit(undefined);
     };
 
@@ -162,7 +162,7 @@ export function BrandKitManager({ brandKits, setBrandKits, activeBrandKitId, set
             setActiveBrandKitId(null);
         }
         setBrandKits(prev => prev.filter(k => k.id !== kitId));
-        toast({ variant: 'destructive', title: 'Brand Kit Deleted!' });
+        toast({ variant: 'destructive', title: 'Brand Kit Deleted' });
     };
 
     return (
@@ -182,9 +182,9 @@ export function BrandKitManager({ brandKits, setBrandKits, activeBrandKitId, set
                 <CardContent>
                     {brandKits.length === 0 ? (
                         <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 text-center">
-                            <h3 className="text-lg font-semibold">No Brand Kits Yet</h3>
+                            <h3 className="text-lg font-semibold">Create Your First Brand Kit</h3>
                             <p className="mt-1 mb-4 text-sm text-muted-foreground">
-                                Get started by creating your first brand kit.
+                                Save your logos, colors, and styles to ensure every creation is on-brand.
                             </p>
                             <DialogTrigger asChild>
                                 <Button><FilePlus className="mr-2" /> Create New Kit</Button>

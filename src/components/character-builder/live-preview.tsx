@@ -858,7 +858,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
       toast({
         variant: 'destructive',
         title: 'Export Limit Reached',
-        description: 'Upgrade to Pro for unlimited exports.',
+        description: 'Upgrade to a Pro plan for unlimited exports.',
       });
       return;
     }
@@ -885,7 +885,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
       link.download = 'character-image.png';
       link.href = canvas.toDataURL('image/png');
       link.click();
-      toast({ title: 'Image Exported!', description: 'Your VirtuBrand creation has started downloading.' });
+      toast({ title: 'Image Exported', description: 'Your image has started downloading.' });
       if (userTier === 'free') {
         setExportsRemaining(prev => prev - 1);
       }
@@ -902,7 +902,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
       toast({
         variant: 'destructive',
         title: 'Export Limit Reached',
-        description: 'Upgrade to Pro for unlimited exports.',
+        description: 'Upgrade to a Pro plan for unlimited exports.',
       });
       return;
     }
@@ -955,7 +955,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
             URL.revokeObjectURL(url);
             
             setIsExporting(false);
-            toast({ title: 'Video Exported!', description: 'Your VirtuBrand creation has started downloading.' });
+            toast({ title: 'Video Exported', description: 'Your video has started downloading.' });
              if (userTier === 'free') {
               setExportsRemaining(prev => prev - 1);
             }
@@ -1013,7 +1013,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
     updateSettings(newSettings);
 
     toast({
-      title: 'Preset Applied!',
+      title: 'Preset Applied',
       description,
     });
   };
@@ -1038,11 +1038,11 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
         navigator.clipboard.writeText(url);
         
         setIsPreviewLinkCopied(true);
-        toast({ title: 'Success!', description: 'Preview link copied to clipboard.' });
+        toast({ title: 'Success!', description: 'Client preview link copied to your clipboard.' });
         setTimeout(() => setIsPreviewLinkCopied(false), 2000);
     } catch (error) {
         console.error("Failed to generate preview link:", error);
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not generate or copy preview link.' });
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not generate the preview link. Please try again.' });
     }
   };
 
@@ -1056,7 +1056,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
       <CardHeader>
         <CardTitle>Live Character Preview</CardTitle>
         <CardDescription>
-          This is a real-time preview of your character. Changes will be reflected here instantly.
+          A real-time preview of your character. Every change is reflected instantly.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -1335,9 +1335,9 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
       <CardFooter id="export-controls-card" className="flex-col items-stretch gap-4">
           <Card className="bg-secondary/50 border-primary/20">
               <CardHeader className="p-4">
-                  <CardTitle className="text-base">Free Plan</CardTitle>
+                  <CardTitle className="text-base">You're on the Free Plan</CardTitle>
                   <CardDescription className="text-xs">
-                      You have {exportsRemaining} free exports remaining. Upgrade to Pro to remove the watermark and get unlimited exports.
+                      You have {exportsRemaining} free exports left. Upgrade to Pro for unlimited, watermark-free exports.
                   </CardDescription>
               </CardHeader>
               <CardFooter className="p-4 pt-0">
@@ -1355,7 +1355,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
           disabled={isExporting}
         >
           <Camera className="mr-2" />
-          {isCaptureMode ? "Exit Capture Mode" : "Enter Capture Mode"}
+          {isCaptureMode ? "Back to Editor" : "Prepare for Export"}
         </Button>
       </CardFooter>
     </Card>

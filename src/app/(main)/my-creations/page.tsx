@@ -75,9 +75,9 @@ export default function MyCreationsPage() {
                     <div className="mb-4 rounded-full border border-dashed p-4">
                         <Palette className="h-8 w-8 text-muted-foreground" />
                     </div>
-                    <h3 className="text-xl font-semibold">No {tab.label} Yet</h3>
+                    <h3 className="text-xl font-semibold">Ready to create your first {tab.label.slice(0, -1).toLowerCase()}?</h3>
                     <p className="mt-2 mb-6 text-muted-foreground">
-                        Creations you make will appear in this gallery.
+                        Creations you make will appear in your gallery.
                     </p>
                     <Link href={getCreationLink(tab.value)}>
                         <Button size="lg">

@@ -24,14 +24,14 @@ export default function Error({
                 <div className="mx-auto bg-destructive/10 p-3 rounded-full">
                     <AlertTriangle className="h-8 w-8 text-destructive" />
                 </div>
-                <CardTitle className="mt-4">Oops! Something went wrong.</CardTitle>
+                <CardTitle className="mt-4">Something went wrong</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
                 <p className="text-muted-foreground">
-                    An unexpected error occurred. You can try to recover by clicking the button below.
+                    We've hit a snag. Please try again. If the problem persists, refreshing the page might help.
                 </p>
                 <details className="text-left bg-muted p-2 rounded-md text-xs">
-                    <summary>Error Details</summary>
+                    <summary>Show Error Details</summary>
                     <pre className="mt-2 whitespace-pre-wrap text-left">
                         {error.message}
                     </pre>

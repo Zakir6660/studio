@@ -73,13 +73,13 @@ export function VoiceOverForm() {
       setAudioData(result.data.media);
       toast({
         title: "Success!",
-        description: "Your voice over has been generated.",
+        description: "Your AI voice over is ready.",
       });
     } else {
       toast({
         variant: "destructive",
-        title: "Error",
-        description: result.error || "Failed to generate voice over.",
+        title: "Uh oh!",
+        description: result.error || "There was a problem generating your voice over.",
       });
     }
   };
@@ -247,7 +247,7 @@ export function VoiceOverForm() {
                 {audioData ? (
                     <audio controls src={audioData} className="w-full" />
                 ) : (
-                    <p className="text-muted-foreground text-center">Your generated audio will appear here.</p>
+                    <p className="text-muted-foreground text-center">Your generated voice over will appear here.</p>
                 )}
             </div>
           </CardContent>

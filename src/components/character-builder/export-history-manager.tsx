@@ -23,7 +23,7 @@ export function ExportHistoryManager({ history, onRestore, onDuplicate }: Export
                     Export History
                 </CardTitle>
                 <CardDescription>
-                    Review, restore, or duplicate previous exports from this project.
+                    Review, restore, or duplicate any previous export from this project.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -32,9 +32,9 @@ export function ExportHistoryManager({ history, onRestore, onDuplicate }: Export
                         <div className="mb-4 rounded-full border border-dashed p-3">
                             <History className="h-6 w-6 text-muted-foreground" />
                         </div>
-                        <h3 className="text-lg font-semibold">No Export History</h3>
+                        <h3 className="text-lg font-semibold">No Exports Yet</h3>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Your exported images and videos for this project will appear here.
+                            When you export an image or video, it will appear here for future use.
                         </p>
                         <p className="mt-4 text-xs text-muted-foreground">
                             VirtuBrand: Create virtual influencers & brand videos

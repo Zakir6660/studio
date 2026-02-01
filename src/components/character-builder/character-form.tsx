@@ -175,7 +175,7 @@ export function CharacterForm() {
       localStorage.setItem('virtubrand_onboarding_completed', 'true');
     }
     setShowOnboarding(false);
-    toast({ title: "You're all set!", description: "You can now start creating." });
+    toast({ title: "You're all set!", description: "Let the creation begin!" });
   };
   // -------------------------
 
@@ -217,7 +217,7 @@ export function CharacterForm() {
                 watermark: activeKit.watermarkText,
             }
         }));
-        toast({ title: 'Brand Kit Applied!', description: `"${activeKit.name}" is now active.`});
+        toast({ title: 'Brand Kit Applied', description: `"${activeKit.name}" is now active.`});
     } else {
         updateProjectState(p => ({
             activeBrandKitId: null,
@@ -235,7 +235,7 @@ export function CharacterForm() {
   const handleSaveProject = () => {
     if (!activeProjectId) return;
     // The state is always being synced. This button is for user confirmation.
-    toast({ title: 'Project Saved!', description: `Your changes to the current project have been saved.` });
+    toast({ title: 'Project Saved', description: `Your project progress has been saved.` });
   };
 
   const handleNewProject = (name: string) => {
@@ -265,17 +265,17 @@ export function CharacterForm() {
     };
     setProjects(prev => [...prev, newProject]);
     setActiveProjectId(newProject.id);
-    toast({ title: 'Project Duplicated!', description: `Switched to "${newProject.name}".`});
+    toast({ title: 'Project Duplicated', description: `Now working on "${newProject.name}".`});
   };
 
   const handleRenameProject = (id: string, newName: string) => {
     setProjects(prev => prev.map(p => p.id === id ? { ...p, name: newName } : p));
-    toast({ title: 'Project Renamed!' });
+    toast({ title: 'Project Renamed' });
   };
   
   const handleDeleteProject = (id: string) => {
     if (projects.length === 1) {
-        toast({ variant: 'destructive', title: 'Cannot Delete', description: 'You must have at least one project.' });
+        toast({ variant: 'destructive', title: 'Action Not Allowed', description: 'You need at least one project to work on.' });
         return;
     }
     const projectToDelete = projects.find(p => p.id === id);
@@ -285,7 +285,7 @@ export function CharacterForm() {
     if (activeProjectId === id) {
         setActiveProjectId(projects.find(p => p.id !== id)?.id || null);
     }
-    toast({ variant: 'destructive', title: 'Project Deleted!', description: `"${projectToDelete.name}" was deleted.` });
+    toast({ variant: 'destructive', title: 'Project Deleted', description: `"${projectToDelete.name}" was deleted.` });
   };
   
   const updateProjectFeedback = (updates: { status: Project['status']; feedbackNotes: string }) => {
@@ -313,7 +313,7 @@ export function CharacterForm() {
     };
     setTemplates(prev => [...prev, newTemplate]);
     setActiveTemplateId(newTemplate.id);
-    toast({ title: 'Template Saved!', description: `"${newTemplate.name}" has been saved.` });
+    toast({ title: 'Template Saved', description: `Your new template "${newTemplate.name}" is ready.` });
   };
 
   const handleLoadTemplate = (template: AdTemplate) => {
@@ -322,7 +322,7 @@ export function CharacterForm() {
       settings: template.settings,
       activeTemplateId: template.id
     }));
-    toast({ title: 'Template Loaded!', description: `"${template.name}" has been loaded.` });
+    toast({ title: 'Template Loaded', description: `The "${template.name}" template has been applied.` });
   };
 
   const handleDeleteTemplate = (templateId: string) => {
@@ -330,7 +330,7 @@ export function CharacterForm() {
     if (activeTemplateId === templateId) {
         setActiveTemplateId(null);
     }
-    toast({ variant: 'destructive', title: 'Template Deleted!' });
+    toast({ variant: 'destructive', title: 'Template Deleted' });
   };
 
   const handleStartRename = (template: AdTemplate) => {
@@ -342,7 +342,7 @@ export function CharacterForm() {
     setTemplates(prev => prev.map(t => t.id === templateId ? { ...t, name: editingTemplateName } : t));
     setEditingTemplateId(null);
     setEditingTemplateName('');
-    toast({ title: 'Template Renamed!' });
+    toast({ title: 'Template Renamed' });
   };
 
   const handleExport = (newExportData: Omit<ExportRecord, 'id' | 'version' | 'timestamp'>) => {
@@ -365,7 +365,7 @@ export function CharacterForm() {
       });
       return newProjects;
     });
-    toast({ title: 'Export Added to History', description: 'Your export has been logged in the project history.' });
+    toast({ title: 'Export Saved to History', description: 'This export is now saved in your project\'s history.' });
   };
 
   const handleRestoreVersion = (record: ExportRecord) => {
@@ -373,7 +373,7 @@ export function CharacterForm() {
       character: record.character,
       settings: record.settings,
     }));
-    toast({ title: 'Version Restored', description: `Restored to V${record.version} from project history.` });
+    toast({ title: 'Version Restored', description: `You are now editing V${record.version} from your history.` });
   };
 
   const handleDuplicateFromHistory = (record: ExportRecord) => {
@@ -391,7 +391,7 @@ export function CharacterForm() {
     };
     setProjects(prev => [...prev, newProject]);
     setActiveProjectId(newProject.id);
-    toast({ title: 'Project Duplicated from History!', description: `Switched to new project "${newProject.name}".` });
+    toast({ title: 'Project Duplicated from History', description: `A new project has been created from history: "${newProject.name}".` });
   };
 
   return (
@@ -436,9 +436,9 @@ export function CharacterForm() {
             <CardContent>
                 {templates.length === 0 ? (
                      <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 text-center">
-                        <h3 className="text-lg font-semibold">No Templates Yet</h3>
+                        <h3 className="text-lg font-semibold">Save Your First Template</h3>
                         <p className="mt-1 mb-4 text-sm text-muted-foreground">
-                            Save your current character and settings as a template for quick reuse.
+                            Happy with your current setup? Save it as a template for easy reuse later.
                         </p>
                         <Button onClick={handleSaveTemplate}>
                             <FilePlus className="mr-2 h-4 w-4"/>

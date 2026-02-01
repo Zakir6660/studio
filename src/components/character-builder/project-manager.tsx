@@ -44,11 +44,11 @@ export function ProjectManager({ projects, activeProjectId, onSelectProject, onN
 
     const handleCreateProject = () => {
         if (!newProjectName.trim()) {
-            toast({ variant: 'destructive', title: 'Error', description: 'Project name is required.' });
+            toast({ variant: 'destructive', title: 'Error', description: 'Every project needs a name.' });
             return;
         }
         onNewProject(newProjectName);
-        toast({ title: 'Project Created!', description: `Switched to new project: "${newProjectName}".` });
+        toast({ title: 'Project Created', description: `Now working on your new project: "${newProjectName}".` });
         setCreateOpen(false);
         setNewProjectName('');
     };

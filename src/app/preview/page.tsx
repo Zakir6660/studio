@@ -720,10 +720,10 @@ function PreviewPageClient() {
         }
       } catch (e) {
         console.error("Failed to parse preview data:", e);
-        setError("Could not load preview. The link may be corrupted.");
+        setError("Oops! We couldn't load this preview. The link might be invalid or expired.");
       }
     } else {
-        setError("No preview data found in the link.");
+        setError("No preview data found. Please check the link and try again.");
     }
   }, [searchParams]);
 
@@ -777,7 +777,7 @@ function PreviewPageClient() {
     return (
       <div className="flex items-center justify-center h-screen bg-background text-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <p className="ml-4">Loading Preview...</p>
+        <p className="ml-4">Loading your preview...</p>
       </div>
     );
   }

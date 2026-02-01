@@ -59,7 +59,7 @@ export function FeedbackManager({ project, onUpdate }: FeedbackManagerProps) {
                             <MessageSquare /> Client Feedback
                         </CardTitle>
                         <CardDescription>
-                            Track project approval status and notes from your client.
+                            Manage project status and keep track of client feedback.
                         </CardDescription>
                     </div>
                     {getStatusBadge()}
@@ -90,7 +90,7 @@ export function FeedbackManager({ project, onUpdate }: FeedbackManagerProps) {
                 <div>
                      <p className="text-sm font-medium mb-2">Feedback Notes</p>
                      <Textarea
-                        placeholder="Log client feedback here..."
+                        placeholder="Add client notes or feedback here..."
                         value={project.feedbackNotes}
                         onChange={handleNotesChange}
                         maxLength={300}

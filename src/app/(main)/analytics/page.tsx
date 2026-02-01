@@ -13,6 +13,7 @@ import {
   FileText,
   Loader2,
 } from "lucide-react";
+import { CardDescription } from "@/components/ui/card";
 
 type AnalyticsData = {
   totalProjects: number;
@@ -111,25 +112,25 @@ export default function AnalyticsPage() {
       <div>
         <PageHeader
           title="Usage Analytics"
-          description="An overview of your creative activities and project statuses."
+          description="Get a clear overview of your creative activities and project statuses."
         />
         <div className="flex items-center gap-2 text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin" />
-          <p>Loading analytics...</p>
+          <p>Crunching the numbers...</p>
         </div>
       </div>
     );
   }
 
-  if (!analytics) {
+  if (!analytics || analytics.totalProjects === 0) {
     return (
       <div>
         <PageHeader
           title="Usage Analytics"
-          description="An overview of your creative activities and project statuses."
+          description="Get a clear overview of your creative activities and project statuses."
         />
         <p className="text-muted-foreground">
-          No analytics data available. Start by creating a project!
+          No analytics data yet. Let's get creating and see your progress here!
         </p>
       </div>
     );
@@ -139,7 +140,7 @@ export default function AnalyticsPage() {
     <div>
       <PageHeader
         title="Usage Analytics"
-        description="An overview of your creative activities and project statuses."
+        description="Get a clear overview of your creative activities and project statuses."
       />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Card>
