@@ -1,4 +1,5 @@
 
+      
 "use client";
 
 import { useState, useEffect } from "react";
@@ -13,7 +14,7 @@ import { SkinCard } from "./skin-card";
 import { ClothingCard } from "./clothing-card";
 import { ExtrasCard } from "./extras-card";
 import { Button } from "../ui/button";
-import { Save, Trash2, Edit, Check, FilePlus, Copy, ChevronDown, Download } from "lucide-react";
+import { Loader2, Save, Trash2, Edit, Check, FilePlus, Copy, ChevronDown, Download } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
@@ -89,91 +90,72 @@ const defaultProject: Project = {
 }
 
 export function CharacterForm() {
-  const [projects, setProjects] = useState<Project[]>(() => {
-    if (typeof window === 'undefined') return [defaultProject];
-    try {
-        const saved = localStorage.getItem('virtubrand_projects');
-        const initial = saved ? JSON.parse(saved) : [defaultProject];
-        return initial.length > 0 ? initial : [defaultProject];
-    } catch {
-        return [defaultProject];
-    }
-  });
-  
-  const [activeProjectId, setActiveProjectId] = useState<string | null>(() => {
-    if (typeof window === 'undefined') return defaultProject.id;
-    try {
-        const saved = localStorage.getItem('virtubrand_projects');
-        if (saved) {
-            const initialProjects = JSON.parse(saved);
-            if (initialProjects.length > 0) return initialProjects[0].id;
-        }
-        return defaultProject.id;
-    } catch {
-        return defaultProject.id;
-    }
-  });
-
-  const [templates, setTemplates] = useState<AdTemplate[]>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-        const saved = localStorage.getItem('virtubrand_templates');
-        return saved ? JSON.parse(saved) : [];
-    } catch {
-        return [];
-    }
-  });
-  
+  const [isLoading, setIsLoading] = useState(true);
+  const [projects, setProjects] = useState<Project[]>([defaultProject]);
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(defaultProject.id);
+  const [templates, setTemplates] = useState<AdTemplate[]>([]);
   const [editingTemplateId, setEditingTemplateId] = useState<string | null>(null);
   const [editingTemplateName, setEditingTemplateName] = useState('');
-  
-  const [brandKits, setBrandKits] = useState<BrandKit[]>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-        const saved = localStorage.getItem('virtubrand_brandKits');
-        return saved ? JSON.parse(saved) : [];
-    } catch {
-        return [];
-    }
-  });
-  
+  const [brandKits, setBrandKits] = useState<BrandKit[]>([]);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [isNewProjectDialogOpen, setNewProjectDialogOpen] = useState(false);
   const [newProjectNameForAction, setNewProjectNameForAction] = useState('');
-
   const { toast } = useToast();
+
+  // --- Client-side Hydration ---
+  useEffect(() => {
+    try {
+      const savedProjects = localStorage.getItem('virtubrand_projects');
+      if (savedProjects) {
+        const parsedProjects = JSON.parse(savedProjects);
+        if (parsedProjects.length > 0) {
+          setProjects(parsedProjects);
+          setActiveProjectId(parsedProjects[0].id);
+        }
+      }
+
+      const savedTemplates = localStorage.getItem('virtubrand_templates');
+      if(savedTemplates) setTemplates(JSON.parse(savedTemplates));
+
+      const savedBrandKits = localStorage.getItem('virtubrand_brandKits');
+      if(savedBrandKits) setBrandKits(JSON.parse(savedBrandKits));
+      
+      const onboardingCompleted = localStorage.getItem('virtubrand_onboarding_completed');
+      if (onboardingCompleted !== 'true') {
+        setTimeout(() => setShowOnboarding(true), 500);
+      }
+
+    } catch (error) {
+      console.error("Failed to load data from localStorage", error);
+      toast({
+        variant: "destructive",
+        title: "Could not load data",
+        description: "There was an issue loading your saved work. Using defaults.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }, []); // Empty dependency array ensures this runs once on mount on the client.
 
   // --- Data Persistence Effects ---
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (!isLoading) {
       localStorage.setItem('virtubrand_projects', JSON.stringify(projects));
     }
-  }, [projects]);
+  }, [projects, isLoading]);
   
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (!isLoading) {
       localStorage.setItem('virtubrand_templates', JSON.stringify(templates));
     }
-  }, [templates]);
+  }, [templates, isLoading]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (!isLoading) {
       localStorage.setItem('virtubrand_brandKits', JSON.stringify(brandKits));
     }
-  }, [brandKits]);
+  }, [brandKits, isLoading]);
   // --------------------------------
-  
-  // --- Onboarding Effect ---
-  useEffect(() => {
-    // This effect runs only on the client.
-    if (typeof window !== 'undefined') {
-      const onboardingCompleted = localStorage.getItem('virtubrand_onboarding_completed');
-      if (onboardingCompleted !== 'true') {
-        // Use a timeout to ensure the rest of the UI has mounted
-        setTimeout(() => setShowOnboarding(true), 500);
-      }
-    }
-  }, []);
 
   const handleOnboardingComplete = () => {
     if (typeof window !== 'undefined') {
@@ -447,6 +429,15 @@ export function CharacterForm() {
     toast({ title: 'Project Duplicated from History', description: `A new project has been created from history: "${newProject.name}".` });
   };
 
+  if (isLoading) {
+    return (
+        <div className="flex w-full h-[60vh] items-center justify-center gap-4 text-muted-foreground">
+            <Loader2 className="h-8 w-8 animate-spin" />
+            <p className="text-lg">Loading your workspace...</p>
+        </div>
+    );
+  }
+
   return (
     <>
     {showOnboarding && <OnboardingGuide onComplete={handleOnboardingComplete} />}
@@ -618,5 +609,7 @@ export function CharacterForm() {
     </>
   );
 }
+
+    
 
     
