@@ -73,3 +73,12 @@ export type BrandKit = {
   subtitleStyle: SubtitleStyle;
   watermarkText: string;
 };
+
+export type Project = {
+  id: string;
+  name: string;
+  character: Character;
+  settings: LivePreviewSettings;
+  activeTemplateId: string | null;
+  activeBrandKitId: string | null;
+};

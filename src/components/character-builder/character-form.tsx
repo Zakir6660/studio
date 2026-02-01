@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Accordion } from "@/components/ui/accordion";
 import { LivePreview } from "./live-preview";
-import { Character, AdTemplate, LivePreviewSettings, BrandKit } from "@/lib/types";
+import { Character, AdTemplate, LivePreviewSettings, BrandKit, Project } from "@/lib/types";
 import { BodyCard } from "./body-card";
 import { FaceCard } from "./face-card";
 import { EyesCard } from "./eyes-card";
@@ -17,6 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Input } from "../ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { BrandKitManager } from "./brand-kit-manager";
+import { ProjectManager } from "./project-manager";
 
 const initialCharacter: Character = {
   gender: "Female",
@@ -66,15 +67,30 @@ const initialSettings: LivePreviewSettings = {
     watermark: 'VirtuBrand',
 };
 
+const defaultProject: Project = {
+  id: 'default-project',
+  name: 'Default Project',
+  character: initialCharacter,
+  settings: initialSettings,
+  activeTemplateId: null,
+  activeBrandKitId: null,
+}
 
 export function CharacterForm() {
   const [character, setCharacter] = useState<Character>(initialCharacter);
   const [settings, setSettings] = useState<LivePreviewSettings>(initialSettings);
+  
+  const [projects, setProjects] = useState<Project[]>([defaultProject]);
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(defaultProject.id);
+
   const [templates, setTemplates] = useState<AdTemplate[]>([]);
   const [editingTemplateId, setEditingTemplateId] = useState<string | null>(null);
   const [editingTemplateName, setEditingTemplateName] = useState('');
+  const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
+  
   const [brandKits, setBrandKits] = useState<BrandKit[]>([]);
   const [activeBrandKitId, setActiveBrandKitId] = useState<string | null>(null);
+
   const { toast } = useToast();
 
   const updateCharacter = (updates: Partial<Character>) => {
@@ -85,6 +101,76 @@ export function CharacterForm() {
     setSettings((prev) => ({ ...prev, ...updates }));
   };
   
+  // Load project state when activeProjectId changes
+  useEffect(() => {
+    const projectToLoad = projects.find(p => p.id === activeProjectId);
+    if (projectToLoad) {
+        setCharacter(projectToLoad.character);
+        setSettings(projectToLoad.settings);
+        setActiveBrandKitId(projectToLoad.activeBrandKitId);
+        setActiveTemplateId(projectToLoad.activeTemplateId);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeProjectId, projects]);
+
+  const handleSaveProject = () => {
+    if (!activeProjectId) return;
+    setProjects(prev => prev.map(p => p.id === activeProjectId ? {
+      ...p,
+      character,
+      settings,
+      activeTemplateId,
+      activeBrandKitId
+    } : p));
+    toast({ title: 'Project Saved!', description: `Your changes to the current project have been saved.` });
+  };
+
+  const handleNewProject = (name: string) => {
+    const newProject: Project = {
+      id: new Date().toISOString(),
+      name: name || `Project ${projects.length + 1}`,
+      character: initialCharacter,
+      settings: initialSettings,
+      activeTemplateId: null,
+      activeBrandKitId: null,
+    };
+    setProjects(prev => [...prev, newProject]);
+    setActiveProjectId(newProject.id);
+  };
+
+  const handleDuplicateProject = (id: string) => {
+    const projectToDuplicate = projects.find(p => p.id === id);
+    if (!projectToDuplicate) return;
+    const newProject: Project = {
+        ...projectToDuplicate,
+        id: new Date().toISOString(),
+        name: `${projectToDuplicate.name} (Copy)`,
+    };
+    setProjects(prev => [...prev, newProject]);
+    setActiveProjectId(newProject.id);
+    toast({ title: 'Project Duplicated!', description: `Switched to "${newProject.name}".`});
+  };
+
+  const handleRenameProject = (id: string, newName: string) => {
+    setProjects(prev => prev.map(p => p.id === id ? { ...p, name: newName } : p));
+    toast({ title: 'Project Renamed!' });
+  };
+  
+  const handleDeleteProject = (id: string) => {
+    if (projects.length === 1) {
+        toast({ variant: 'destructive', title: 'Cannot Delete', description: 'You must have at least one project.' });
+        return;
+    }
+    const projectToDelete = projects.find(p => p.id === id);
+    if (!projectToDelete) return;
+    
+    setProjects(prev => prev.filter(p => p.id !== id));
+    if (activeProjectId === id) {
+        setActiveProjectId(projects.find(p => p.id !== id)?.id || null);
+    }
+    toast({ variant: 'destructive', title: 'Project Deleted!', description: `"${projectToDelete.name}" was deleted.` });
+  };
+
   useEffect(() => {
     if (activeBrandKitId) {
         const activeKit = brandKits.find(kit => kit.id === activeBrandKitId);
@@ -117,17 +203,22 @@ export function CharacterForm() {
       settings: { ...settings },
     };
     setTemplates(prev => [...prev, newTemplate]);
+    setActiveTemplateId(newTemplate.id);
     toast({ title: 'Template Saved!', description: `"${newTemplate.name}" has been saved.` });
   };
 
   const handleLoadTemplate = (template: AdTemplate) => {
     setCharacter(template.character);
     setSettings(template.settings);
+    setActiveTemplateId(template.id);
     toast({ title: 'Template Loaded!', description: `"${template.name}" has been loaded.` });
   };
 
   const handleDeleteTemplate = (templateId: string) => {
     setTemplates(prev => prev.filter(t => t.id !== templateId));
+    if (activeTemplateId === templateId) {
+        setActiveTemplateId(null);
+    }
     toast({ variant: 'destructive', title: 'Template Deleted!' });
   };
 
@@ -146,6 +237,15 @@ export function CharacterForm() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <div className="lg:col-span-2 space-y-4">
+        <ProjectManager
+          projects={projects}
+          activeProjectId={activeProjectId}
+          onSelectProject={setActiveProjectId}
+          onNewProject={handleNewProject}
+          onDuplicateProject={handleDuplicateProject}
+          onRenameProject={handleRenameProject}
+          onDeleteProject={handleDeleteProject}
+        />
         <Accordion type="multiple" defaultValue={["body", "face"]} className="w-full">
           <BodyCard character={character} updateCharacter={updateCharacter} />
           <FaceCard character={character} updateCharacter={updateCharacter} />
@@ -188,7 +288,7 @@ export function CharacterForm() {
                                         <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleStartRename(template)}><Edit className="h-4 w-4" /></Button>
                                     )}
                                     <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleDeleteTemplate(template.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
-                                    <Button size="sm" onClick={() => handleLoadTemplate(template)}>Load</Button>
+                                    <Button size="sm" variant={activeTemplateId === template.id ? 'secondary' : 'default'} onClick={() => handleLoadTemplate(template)}>Load</Button>
                                 </div>
                             </div>
                         ))}
@@ -197,13 +297,13 @@ export function CharacterForm() {
             </CardContent>
         </Card>
         <div className="flex gap-4">
-            <Button size="lg" className="w-full md:w-auto" onClick={handleSaveTemplate}>
+            <Button size="lg" className="w-full" onClick={handleSaveProject}>
+                <Save className="mr-2 h-4 w-4"/>
+                Save Project
+            </Button>
+            <Button size="lg" className="w-full md:w-auto" variant="outline" onClick={handleSaveTemplate}>
                 <FilePlus className="mr-2 h-4 w-4"/>
                 Save as Template
-            </Button>
-             <Button size="lg" className="w-full md:w-auto" variant="outline">
-                <Save />
-                Save Character
             </Button>
         </div>
       </div>
