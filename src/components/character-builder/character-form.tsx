@@ -21,6 +21,7 @@ import { BrandKitManager } from "./brand-kit-manager";
 import { ProjectManager } from "./project-manager";
 import { ExportHistoryManager } from "./export-history-manager";
 import { FeedbackManager } from "./feedback-manager";
+import { OnboardingGuide } from "./onboarding-guide";
 
 const initialCharacter: Character = {
   gender: "Female",
@@ -132,6 +133,8 @@ export function CharacterForm() {
         return [];
     }
   });
+  
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
   const { toast } = useToast();
 
@@ -155,6 +158,23 @@ export function CharacterForm() {
   }, [brandKits]);
   // --------------------------------
   
+  // --- Onboarding Effect ---
+  useEffect(() => {
+    // This effect runs only on the client.
+    const onboardingCompleted = localStorage.getItem('virtubrand_onboarding_completed');
+    if (onboardingCompleted !== 'true') {
+      // Use a timeout to ensure the rest of the UI has mounted
+      setTimeout(() => setShowOnboarding(true), 500);
+    }
+  }, []);
+
+  const handleOnboardingComplete = () => {
+    localStorage.setItem('virtubrand_onboarding_completed', 'true');
+    setShowOnboarding(false);
+    toast({ title: "You're all set!", description: "You can now start creating." });
+  };
+  // -------------------------
+
   const activeProject = projects.find(p => p.id === activeProjectId) || projects[0] || defaultProject;
   const { character, settings, activeBrandKitId, activeTemplateId } = activeProject;
 
@@ -371,18 +391,22 @@ export function CharacterForm() {
   };
 
   return (
+    <>
+    {showOnboarding && <OnboardingGuide onComplete={handleOnboardingComplete} />}
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <div className="lg:col-span-2 space-y-4">
-        <ProjectManager
-          projects={projects}
-          activeProjectId={activeProjectId}
-          onSelectProject={setActiveProjectId}
-          onNewProject={handleNewProject}
-          onDuplicateProject={handleDuplicateProject}
-          onRenameProject={handleRenameProject}
-          onDeleteProject={handleDeleteProject}
-        />
-        <Accordion type="multiple" defaultValue={["body", "face"]} className="w-full">
+        <div id="project-manager-card">
+          <ProjectManager
+            projects={projects}
+            activeProjectId={activeProjectId}
+            onSelectProject={setActiveProjectId}
+            onNewProject={handleNewProject}
+            onDuplicateProject={handleDuplicateProject}
+            onRenameProject={handleRenameProject}
+            onDeleteProject={handleDeleteProject}
+          />
+        </div>
+        <Accordion id="character-builder-accordion" type="multiple" defaultValue={["body", "face"]} className="w-full">
           <BodyCard character={character} updateCharacter={updateCharacter} />
           <FaceCard character={character} updateCharacter={updateCharacter} />
           <EyesCard character={character} updateCharacter={updateCharacter} />
@@ -462,5 +486,6 @@ export function CharacterForm() {
         />
       </div>
     </div>
+    </>
   );
 }

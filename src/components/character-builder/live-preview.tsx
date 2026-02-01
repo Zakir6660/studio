@@ -1052,7 +1052,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
 
 
   return (
-    <Card className="sticky top-20">
+    <Card className="sticky top-20" id="live-preview-card">
       <CardHeader>
         <CardTitle>Live Character Preview</CardTitle>
         <CardDescription>
@@ -1332,7 +1332,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
           )}
         </div>
       </CardContent>
-      <CardFooter className="flex-col items-stretch gap-4">
+      <CardFooter id="export-controls-card" className="flex-col items-stretch gap-4">
           <Card className="bg-secondary/50 border-primary/20">
               <CardHeader className="p-4">
                   <CardTitle className="text-base">Free Plan</CardTitle>
