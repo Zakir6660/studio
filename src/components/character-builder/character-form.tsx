@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Accordion } from "@/components/ui/accordion";
 import { LivePreview } from "./live-preview";
-import { Character } from "@/lib/types";
+import { Character, AdTemplate, LivePreviewSettings } from "@/lib/types";
 import { BodyCard } from "./body-card";
 import { FaceCard } from "./face-card";
 import { EyesCard } from "./eyes-card";
@@ -12,7 +12,10 @@ import { SkinCard } from "./skin-card";
 import { ClothingCard } from "./clothing-card";
 import { ExtrasCard } from "./extras-card";
 import { Button } from "../ui/button";
-import { Save } from "lucide-react";
+import { Save, Trash2, Edit, Check, FilePlus } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
+import { Input } from "../ui/input";
+import { useToast } from "@/hooks/use-toast";
 
 const initialCharacter: Character = {
   gender: "Female",
@@ -47,11 +50,69 @@ const initialCharacter: Character = {
   showLogo: false,
 };
 
+const initialSettings: LivePreviewSettings = {
+    animationState: "idle",
+    expressionState: "neutral",
+    pose: "front",
+    cameraView: "full",
+    background: 'studio',
+    script: "",
+    subtitleStyle: { size: 'medium', background: true },
+    brandOverlay: { name: '', logo: null, cta: '' },
+    aspectRatio: '9:16',
+    videoDuration: 5,
+    isCaptureMode: false,
+};
+
+
 export function CharacterForm() {
   const [character, setCharacter] = useState<Character>(initialCharacter);
+  const [settings, setSettings] = useState<LivePreviewSettings>(initialSettings);
+  const [templates, setTemplates] = useState<AdTemplate[]>([]);
+  const [editingTemplateId, setEditingTemplateId] = useState<string | null>(null);
+  const [editingTemplateName, setEditingTemplateName] = useState('');
+  const { toast } = useToast();
 
   const updateCharacter = (updates: Partial<Character>) => {
     setCharacter((prev) => ({ ...prev, ...updates }));
+  };
+
+  const updateSettings = (updates: Partial<LivePreviewSettings>) => {
+    setSettings((prev) => ({ ...prev, ...updates }));
+  };
+
+  const handleSaveTemplate = () => {
+    const newTemplate: AdTemplate = {
+      id: new Date().toISOString(),
+      name: `Template ${templates.length + 1}`,
+      character: { ...character },
+      settings: { ...settings },
+    };
+    setTemplates(prev => [...prev, newTemplate]);
+    toast({ title: 'Template Saved!', description: `"${newTemplate.name}" has been saved.` });
+  };
+
+  const handleLoadTemplate = (template: AdTemplate) => {
+    setCharacter(template.character);
+    setSettings(template.settings);
+    toast({ title: 'Template Loaded!', description: `"${template.name}" has been loaded.` });
+  };
+
+  const handleDeleteTemplate = (templateId: string) => {
+    setTemplates(prev => prev.filter(t => t.id !== templateId));
+    toast({ variant: 'destructive', title: 'Template Deleted!' });
+  };
+
+  const handleStartRename = (template: AdTemplate) => {
+    setEditingTemplateId(template.id);
+    setEditingTemplateName(template.name);
+  };
+
+  const handleConfirmRename = (templateId: string) => {
+    setTemplates(prev => prev.map(t => t.id === templateId ? { ...t, name: editingTemplateName } : t));
+    setEditingTemplateId(null);
+    setEditingTemplateName('');
+    toast({ title: 'Template Renamed!' });
   };
 
   return (
@@ -66,13 +127,54 @@ export function CharacterForm() {
           <ClothingCard character={character} updateCharacter={updateCharacter} />
           <ExtrasCard character={character} updateCharacter={updateCharacter} />
         </Accordion>
-        <Button size="lg" className="w-full md:w-auto">
-          <Save />
-          Save Character
-        </Button>
+         <Card>
+            <CardHeader>
+                <CardTitle>My Templates</CardTitle>
+            </CardHeader>
+            <CardContent>
+                {templates.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No templates saved yet. Save your current configuration as a new template!</p>
+                ) : (
+                    <div className="space-y-2">
+                        {templates.map(template => (
+                            <div key={template.id} className="flex items-center justify-between gap-2 p-2 rounded-md border">
+                                {editingTemplateId === template.id ? (
+                                    <Input 
+                                        value={editingTemplateName}
+                                        onChange={(e) => setEditingTemplateName(e.target.value)}
+                                        className="h-8"
+                                    />
+                                ) : (
+                                    <p className="font-medium">{template.name}</p>
+                                )}
+                                <div className="flex gap-1">
+                                    {editingTemplateId === template.id ? (
+                                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleConfirmRename(template.id)}><Check className="h-4 w-4" /></Button>
+                                    ) : (
+                                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleStartRename(template)}><Edit className="h-4 w-4" /></Button>
+                                    )}
+                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleDeleteTemplate(template.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                                    <Button size="sm" onClick={() => handleLoadTemplate(template)}>Load</Button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </CardContent>
+        </Card>
+        <div className="flex gap-4">
+            <Button size="lg" className="w-full md:w-auto" onClick={handleSaveTemplate}>
+                <FilePlus className="mr-2 h-4 w-4"/>
+                Save as Template
+            </Button>
+             <Button size="lg" className="w-full md:w-auto" variant="outline">
+                <Save />
+                Save Character
+            </Button>
+        </div>
       </div>
       <div className="lg:col-span-1">
-        <LivePreview character={character} />
+        <LivePreview character={character} settings={settings} updateSettings={updateSettings} />
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { Character } from "@/lib/types";
+import { Character, LivePreviewSettings } from "@/lib/types";
 import {
   Card,
   CardContent,
@@ -702,31 +702,33 @@ const IllustratedModel = ({
 
 type LivePreviewProps = {
   character: Character;
+  settings: LivePreviewSettings;
+  updateSettings: (updates: Partial<LivePreviewSettings>) => void;
 };
 
-export function LivePreview({ character }: LivePreviewProps) {
+export function LivePreview({ character, settings, updateSettings }: LivePreviewProps) {
   const { toast } = useToast();
-  const [animationState, setAnimationState] = useState<"idle" | "walk">(
-    "idle"
-  );
-  const [expressionState, setExpressionState] = useState<
-    "neutral" | "smile" | "serious" | "talking"
-  >("neutral");
-  const [pose, setPose] = useState<"front" | "left" | "right">("front");
-  const [cameraView, setCameraView] = useState<"full" | "upper">("full");
-  const [background, setBackground] = useState<"plain-light" | "plain-dark" | "studio" | "indoor" | "outdoor">('studio');
-  const [isCaptureMode, setIsCaptureMode] = useState(false);
-  const [script, setScript] = useState("");
+  const {
+    animationState,
+    expressionState,
+    pose,
+    cameraView,
+    background,
+    isCaptureMode,
+    script,
+    subtitleStyle,
+    brandOverlay,
+    aspectRatio,
+    videoDuration,
+  } = settings;
+
   const [isTalking, setIsTalking] = useState(false);
+  const [tempExpression, setTempExpression] = useState(expressionState);
   const talkingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   
-  const [subtitleStyle, setSubtitleStyle] = useState({ size: 'medium' as 'small' | 'medium' | 'large', background: true });
-  const [brandOverlay, setBrandOverlay] = useState({ name: '', logo: null as string | null, cta: '' });
   const [subtitle, setSubtitle] = useState('');
   const subtitleIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  const [aspectRatio, setAspectRatio] = useState<'9:16' | '1:1' | '16:9'>('9:16');
-  const [videoDuration, setVideoDuration] = useState(5);
   const [isExporting, setIsExporting] = useState(false);
   const previewRef = useRef<HTMLDivElement>(null);
 
@@ -746,6 +748,12 @@ export function LivePreview({ character }: LivePreviewProps) {
   }, []);
 
   useEffect(() => {
+    if (expressionState !== 'talking') {
+      setTempExpression(expressionState);
+    }
+  }, [expressionState]);
+
+  useEffect(() => {
     // If capture mode is enabled, stop any ongoing talking preview.
     if (isCaptureMode && isTalking) {
       if (talkingTimeoutRef.current) {
@@ -753,14 +761,13 @@ export function LivePreview({ character }: LivePreviewProps) {
         talkingTimeoutRef.current = null;
       }
       setIsTalking(false);
-      setExpressionState("neutral");
+      updateSettings({ expressionState: tempExpression });
     }
-  }, [isCaptureMode, isTalking]);
+  }, [isCaptureMode, isTalking, updateSettings, tempExpression]);
 
   const handleExpressionChange = (
     newExpression: "neutral" | "smile" | "serious" | "talking"
   ) => {
-    // If a different expression is chosen while talking preview is active, stop it.
     if (isTalking && newExpression !== "talking") {
       if (talkingTimeoutRef.current) {
         clearTimeout(talkingTimeoutRef.current);
@@ -771,10 +778,9 @@ export function LivePreview({ character }: LivePreviewProps) {
         subtitleIntervalRef.current = null;
       }
       setIsTalking(false);
-      setExpressionState("neutral");
       setSubtitle('');
     }
-    setExpressionState(newExpression);
+    updateSettings({ expressionState: newExpression });
   };
 
   const handleToggleTalking = (overrideDuration?: number) => {
@@ -789,12 +795,12 @@ export function LivePreview({ character }: LivePreviewProps) {
         subtitleIntervalRef.current = null;
       }
       setIsTalking(false);
-      setExpressionState("neutral");
+      updateSettings({ expressionState: tempExpression });
       setSubtitle('');
     } else if (script.trim()) {
       // Start talking
       setIsTalking(true);
-      setExpressionState("talking");
+      updateSettings({ expressionState: "talking" });
 
       const words = script.trim().split(/\s+/);
       const wordCount = words.length;
@@ -820,7 +826,7 @@ export function LivePreview({ character }: LivePreviewProps) {
 
       talkingTimeoutRef.current = setTimeout(() => {
         setIsTalking(false);
-        setExpressionState("neutral");
+        updateSettings({ expressionState: tempExpression });
         if (subtitleIntervalRef.current) {
           clearInterval(subtitleIntervalRef.current);
           subtitleIntervalRef.current = null;
@@ -836,7 +842,7 @@ export function LivePreview({ character }: LivePreviewProps) {
     if (file) {
         const reader = new FileReader();
         reader.onload = (event) => {
-            setBrandOverlay(prev => ({...prev, logo: event.target?.result as string}));
+            updateSettings({ brandOverlay: {...brandOverlay, logo: event.target?.result as string} });
         };
         reader.readAsDataURL(file);
     }
@@ -930,7 +936,7 @@ export function LivePreview({ character }: LivePreviewProps) {
             if (talkingTimeoutRef.current) clearTimeout(talkingTimeoutRef.current);
             if (subtitleIntervalRef.current) clearInterval(subtitleIntervalRef.current);
             setIsTalking(false);
-            setExpressionState("neutral");
+            updateSettings({ expressionState: tempExpression });
             setSubtitle('');
         };
         
@@ -957,26 +963,27 @@ export function LivePreview({ character }: LivePreviewProps) {
   };
 
   const applyPreset = (preset: 'reel' | 'promo' | 'talking') => {
-    setBackground('studio');
     let description = '';
+    const newSettings: Partial<LivePreviewSettings> = { background: 'studio' };
 
     switch (preset) {
       case 'reel':
-        setAspectRatio('9:16');
-        setCameraView('full');
+        newSettings.aspectRatio = '9:16';
+        newSettings.cameraView = 'full';
         description = 'Instagram Reel preset applied (9:16, full body).';
         break;
       case 'promo':
-        setAspectRatio('1:1');
-        setCameraView('full');
+        newSettings.aspectRatio = '1:1';
+        newSettings.cameraView = 'full';
         description = 'Product Promo preset applied (1:1, full body).';
         break;
       case 'talking':
-        setAspectRatio('9:16');
-        setCameraView('upper');
+        newSettings.aspectRatio = '9:16';
+        newSettings.cameraView = 'upper';
         description = 'Talking Head preset applied (9:16, upper body).';
         break;
     }
+    updateSettings(newSettings);
 
     toast({
       title: 'Preset Applied!',
@@ -1055,13 +1062,13 @@ export function LivePreview({ character }: LivePreviewProps) {
           <div>
             <Label className="text-xs text-muted-foreground">Camera &amp; Pose</Label>
             <div className="grid grid-cols-3 gap-2 mt-1">
-              <Button size="sm" variant={pose === 'left' ? 'default' : 'secondary'} onClick={() => setPose('left')} disabled={isCaptureMode || isExporting}>Left</Button>
-              <Button size="sm" variant={pose === 'front' ? 'default' : 'secondary'} onClick={() => setPose('front')} disabled={isCaptureMode || isExporting}>Front</Button>
-              <Button size="sm" variant={pose === 'right' ? 'default' : 'secondary'} onClick={() => setPose('right')} disabled={isCaptureMode || isExporting}>Right</Button>
+              <Button size="sm" variant={pose === 'left' ? 'default' : 'secondary'} onClick={() => updateSettings({pose: 'left'})} disabled={isCaptureMode || isExporting}>Left</Button>
+              <Button size="sm" variant={pose === 'front' ? 'default' : 'secondary'} onClick={() => updateSettings({pose: 'front'})} disabled={isCaptureMode || isExporting}>Front</Button>
+              <Button size="sm" variant={pose === 'right' ? 'default' : 'secondary'} onClick={() => updateSettings({pose: 'right'})} disabled={isCaptureMode || isExporting}>Right</Button>
             </div>
             <div className="grid grid-cols-2 gap-2 mt-2">
-              <Button size="sm" variant={cameraView === 'full' ? 'default' : 'secondary'} onClick={() => setCameraView('full')} disabled={isCaptureMode || isExporting}>Full Body</Button>
-              <Button size="sm" variant={cameraView === 'upper' ? 'default' : 'secondary'} onClick={() => setCameraView('upper')} disabled={isCaptureMode || isExporting}>Upper Body</Button>
+              <Button size="sm" variant={cameraView === 'full' ? 'default' : 'secondary'} onClick={() => updateSettings({cameraView: 'full'})} disabled={isCaptureMode || isExporting}>Full Body</Button>
+              <Button size="sm" variant={cameraView === 'upper' ? 'default' : 'secondary'} onClick={() => updateSettings({cameraView: 'upper'})} disabled={isCaptureMode || isExporting}>Upper Body</Button>
             </div>
           </div>
 
@@ -1071,7 +1078,7 @@ export function LivePreview({ character }: LivePreviewProps) {
               <Button
                 size="sm"
                 variant={animationState === "idle" ? "default" : "secondary"}
-                onClick={() => setAnimationState("idle")}
+                onClick={() => updateSettings({animationState: "idle"})}
                 disabled={isCaptureMode || isExporting}
               >
                 Idle
@@ -1079,7 +1086,7 @@ export function LivePreview({ character }: LivePreviewProps) {
               <Button
                 size="sm"
                 variant={animationState === "walk" ? "default" : "secondary"}
-                onClick={() => setAnimationState("walk")}
+                onClick={() => updateSettings({animationState: "walk"})}
                 disabled={isCaptureMode || isExporting}
               >
                 <Play className="mr-2 h-4 w-4" /> Walk
@@ -1131,7 +1138,7 @@ export function LivePreview({ character }: LivePreviewProps) {
               rows={3}
               placeholder="Enter a short script for the talking animation..."
               value={script}
-              onChange={(e) => setScript(e.target.value)}
+              onChange={(e) => updateSettings({script: e.target.value})}
               disabled={isCaptureMode || isExporting}
             />
             <Button
@@ -1150,7 +1157,7 @@ export function LivePreview({ character }: LivePreviewProps) {
             <div className="grid grid-cols-2 gap-2 mt-1">
                 <Select
                     value={subtitleStyle.size}
-                    onValueChange={(value: 'small' | 'medium' | 'large') => setSubtitleStyle(prev => ({...prev, size: value}))}
+                    onValueChange={(value: 'small' | 'medium' | 'large') => updateSettings({subtitleStyle: {...subtitleStyle, size: value}})}
                     disabled={isCaptureMode || isExporting}
                 >
                     <SelectTrigger><SelectValue/></SelectTrigger>
@@ -1164,7 +1171,7 @@ export function LivePreview({ character }: LivePreviewProps) {
                     <Switch 
                         id="subtitle-bg" 
                         checked={subtitleStyle.background} 
-                        onCheckedChange={(checked) => setSubtitleStyle(prev => ({...prev, background: checked}))}
+                        onCheckedChange={(checked) => updateSettings({subtitleStyle: {...subtitleStyle, background: checked}})}
                         disabled={isCaptureMode || isExporting}
                     />
                     <Label htmlFor="subtitle-bg">Background</Label>
@@ -1177,13 +1184,13 @@ export function LivePreview({ character }: LivePreviewProps) {
                   <Input 
                       placeholder="Brand Name"
                       value={brandOverlay.name}
-                      onChange={(e) => setBrandOverlay(prev => ({...prev, name: e.target.value}))}
+                      onChange={(e) => updateSettings({brandOverlay: {...brandOverlay, name: e.target.value}})}
                       disabled={isCaptureMode || isExporting}
                   />
                   <Input 
                       placeholder="CTA Text (e.g., Buy Now)"
                       value={brandOverlay.cta}
-                      onChange={(e) => setBrandOverlay(prev => ({...prev, cta: e.target.value}))}
+                      onChange={(e) => updateSettings({brandOverlay: {...brandOverlay, cta: e.target.value}})}
                       disabled={isCaptureMode || isExporting}
                   />
                   <Input 
@@ -1198,11 +1205,11 @@ export function LivePreview({ character }: LivePreviewProps) {
           <div>
             <Label className="text-xs text-muted-foreground">Background</Label>
             <div className="grid grid-cols-3 gap-2 mt-1">
-              <Button size="sm" variant={background === 'plain-light' ? 'default' : 'secondary'} onClick={() => setBackground('plain-light')} disabled={isCaptureMode || isExporting}>Light</Button>
-              <Button size="sm" variant={background === 'plain-dark' ? 'default' : 'secondary'} onClick={() => setBackground('plain-dark')} disabled={isCaptureMode || isExporting}>Dark</Button>
-              <Button size="sm" variant={background === 'studio' ? 'default' : 'secondary'} onClick={() => setBackground('studio')} disabled={isCaptureMode || isExporting}>Studio</Button>
-              <Button size="sm" variant={background === 'indoor' ? 'default' : 'secondary'} onClick={() => setBackground('indoor')} disabled={isCaptureMode || isExporting}>Indoor</Button>
-              <Button size="sm" variant={background === 'outdoor' ? 'default' : 'secondary'} onClick={() => setBackground('outdoor')} disabled={isCaptureMode || isExporting}>Outdoor</Button>
+              <Button size="sm" variant={background === 'plain-light' ? 'default' : 'secondary'} onClick={() => updateSettings({background: 'plain-light'})} disabled={isCaptureMode || isExporting}>Light</Button>
+              <Button size="sm" variant={background === 'plain-dark' ? 'default' : 'secondary'} onClick={() => updateSettings({background: 'plain-dark'})} disabled={isCaptureMode || isExporting}>Dark</Button>
+              <Button size="sm" variant={background === 'studio' ? 'default' : 'secondary'} onClick={() => updateSettings({background: 'studio'})} disabled={isCaptureMode || isExporting}>Studio</Button>
+              <Button size="sm" variant={background === 'indoor' ? 'default' : 'secondary'} onClick={() => updateSettings({background: 'indoor'})} disabled={isCaptureMode || isExporting}>Indoor</Button>
+              <Button size="sm" variant={background === 'outdoor' ? 'default' : 'secondary'} onClick={() => updateSettings({background: 'outdoor'})} disabled={isCaptureMode || isExporting}>Outdoor</Button>
             </div>
           </div>
           
@@ -1220,14 +1227,14 @@ export function LivePreview({ character }: LivePreviewProps) {
               <div className="space-y-2">
                 <Label>Aspect Ratio</Label>
                 <div className="grid grid-cols-3 gap-2">
-                  <Button size="sm" variant={aspectRatio === '9:16' ? 'default' : 'secondary'} onClick={() => setAspectRatio('9:16')} disabled={isExporting}>9:16</Button>
-                  <Button size="sm" variant={aspectRatio === '1:1' ? 'default' : 'secondary'} onClick={() => setAspectRatio('1:1')} disabled={isExporting}>1:1</Button>
-                  <Button size="sm" variant={aspectRatio === '16:9' ? 'default' : 'secondary'} onClick={() => setAspectRatio('16:9')} disabled={isExporting}>16:9</Button>
+                  <Button size="sm" variant={aspectRatio === '9:16' ? 'default' : 'secondary'} onClick={() => updateSettings({aspectRatio: '9:16'})} disabled={isExporting}>9:16</Button>
+                  <Button size="sm" variant={aspectRatio === '1:1' ? 'default' : 'secondary'} onClick={() => updateSettings({aspectRatio: '1:1'})} disabled={isExporting}>1:1</Button>
+                  <Button size="sm" variant={aspectRatio === '16:9' ? 'default' : 'secondary'} onClick={() => updateSettings({aspectRatio: '16:9'})} disabled={isExporting}>16:9</Button>
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="duration">Video Duration (seconds): {videoDuration}</Label>
-                <Slider id="duration" value={[videoDuration]} onValueChange={([val]) => setVideoDuration(val)} min={5} max={15} step={1} disabled={isExporting}/>
+                <Slider id="duration" value={[videoDuration]} onValueChange={([val]) => updateSettings({videoDuration: val})} min={5} max={15} step={1} disabled={isExporting}/>
               </div>
               <div className="grid grid-cols-2 gap-2">
                   <Button onClick={handleExportImage} disabled={isExporting}>
@@ -1263,7 +1270,7 @@ export function LivePreview({ character }: LivePreviewProps) {
           size="lg"
           variant={isCaptureMode ? "destructive" : "default"}
           className="w-full"
-          onClick={() => setIsCaptureMode(!isCaptureMode)}
+          onClick={() => updateSettings({isCaptureMode: !isCaptureMode})}
           disabled={isExporting}
         >
           <Camera className="mr-2" />

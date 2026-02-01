@@ -30,3 +30,31 @@ export type Character = {
   clothingColor: string;
   showLogo: boolean;
 };
+
+export type LivePreviewSettings = {
+  animationState: "idle" | "walk";
+  expressionState: "neutral" | "smile" | "serious" | "talking";
+  pose: "front" | "left" | "right";
+  cameraView: "full" | "upper";
+  background: "plain-light" | "plain-dark" | "studio" | "indoor" | "outdoor";
+  script: string;
+  subtitleStyle: {
+    size: 'small' | 'medium' | 'large';
+    background: boolean;
+  };
+  brandOverlay: {
+    name: string;
+    logo: string | null;
+    cta: string;
+  };
+  aspectRatio: '9:16' | '1:1' | '16:9';
+  videoDuration: number;
+  isCaptureMode: boolean;
+};
+
+export type AdTemplate = {
+  id: string;
+  name: string;
+  character: Character;
+  settings: LivePreviewSettings;
+};
