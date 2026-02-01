@@ -11,6 +11,7 @@ import {
 import { Button } from "../ui/button";
 import { Play } from "lucide-react";
 import { useState } from "react";
+import { Label } from "../ui/label";
 
 type IllustratedModelProps = Pick<
   Character,
@@ -35,6 +36,8 @@ type IllustratedModelProps = Pick<
 > & {
   animationState: "idle" | "walk";
   expressionState: "neutral" | "smile" | "serious" | "talking";
+  pose: "front" | "left" | "right";
+  cameraView: "full" | "upper";
 };
 
 const IllustratedModel = ({
@@ -58,6 +61,8 @@ const IllustratedModel = ({
   showLogo,
   animationState,
   expressionState,
+  pose,
+  cameraView,
 }: IllustratedModelProps) => {
   // Normalize values to a 0-1 range
   const heightFactor = (height - 140) / (220 - 140);
@@ -448,165 +453,183 @@ const IllustratedModel = ({
     }
   `;
 
+  const viewBoxValue =
+    cameraView === "upper"
+      ? `0 0 ${svgWidth} ${svgHeight / 1.8}`
+      : `0 0 ${svgWidth} ${svgHeight}`;
+
+  const getPoseTransform = () => {
+    const skewAmount = 10;
+    if (pose === "left") {
+      return `skewX(${skewAmount})`;
+    }
+    if (pose === "right") {
+      return `skewX(-${skewAmount})`;
+    }
+    return "none";
+  };
+
+
   return (
     <svg
-      viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+      viewBox={viewBoxValue}
       width="100%"
       height="100%"
       preserveAspectRatio="xMidYMax meet"
       className={animationState}
     >
       <style>{styles}</style>
-      
-      {/* Body - Drawn first, will be covered by clothes */}
-      <g stroke="#333333" strokeWidth="1">
-        
-        <g fill={skinTone}>
-          {/* Neck */}
-          <rect
-            x={centerX - neckWidth / 2}
-            y={neckY}
-            width={neckWidth}
-            height={neckHeight}
-          />
-          {/* Torso */}
-          <rect
-            className="torso"
-            x={centerX - torsoWidth / 2}
-            y={torsoY}
-            width={torsoWidth}
-            height={torsoHeight}
-            rx="10"
-          />
-          {/* Legs */}
-          <rect
-            className="left-leg"
-            x={centerX - torsoWidth / 2 + 5}
-            y={legsY}
-            width={legWidth}
-            height={legHeight}
-            rx="5"
-          />
-          <rect
-            className="right-leg"
-            x={centerX + torsoWidth / 2 - legWidth - 5}
-            y={legsY}
-            width={legWidth}
-            height={legHeight}
-            rx="5"
-          />
-          {/* Arms */}
-          <rect
-            className="left-arm"
-            x={centerX - torsoWidth / 2 - armWidth - 5}
-            y={torsoY + 10}
-            width={armWidth}
-            height={armHeight}
-            rx="5"
-          />
-          <rect
-            className="right-arm"
-            x={centerX + torsoWidth / 2 + 5}
-            y={torsoY + 10}
-            width={armWidth}
-            height={armHeight}
-            rx="5"
-          />
-        </g>
-      </g>
-      
-      {/* CLOTHING */}
-      {bottomElement}
-      {topElement}
-
-      {/* HAIR AND HEAD are drawn on top of clothing */}
-      {hairStyle}
-
-      {/* Head */}
-      <g>
+      <g transform={getPoseTransform()} style={{ transformOrigin: `${centerX}px ${torsoY}px` }}>
+        {/* Body - Drawn first, will be covered by clothes */}
         <g stroke="#333333" strokeWidth="1">
-          <ellipse
-            cx={centerX}
-            cy={headY}
-            rx={headRadiusX}
-            ry={headRadiusY}
-            fill={skinTone}
-          />
-          <path d={chinPath} stroke={skinTone} strokeWidth="2" fill={skinTone} />
-        </g>
-
-        {/* Face Features */}
-        <g fill="#333" stroke="none">
-          {/* Eyes */}
-          <g>
-            <ellipse
-              cx={centerX - eyeOffsetX}
-              cy={eyesY}
-              rx="4"
-              ry="3"
-              fill="white"
-              stroke="#333"
-              strokeWidth="0.5"
+          
+          <g fill={skinTone}>
+            {/* Neck */}
+            <rect
+              x={centerX - neckWidth / 2}
+              y={neckY}
+              width={neckWidth}
+              height={neckHeight}
             />
-            {eyeType === "Reptile" ? (
-              <rect
-                x={centerX - eyeOffsetX - 0.5}
-                y={eyesY - 2}
-                width="1"
-                height="4"
-                fill={eyeColor.toLowerCase()}
-              />
-            ) : (
-              <circle
+            {/* Torso */}
+            <rect
+              className="torso"
+              x={centerX - torsoWidth / 2}
+              y={torsoY}
+              width={torsoWidth}
+              height={torsoHeight}
+              rx="10"
+            />
+            {/* Legs */}
+            <rect
+              className="left-leg"
+              x={centerX - torsoWidth / 2 + 5}
+              y={legsY}
+              width={legWidth}
+              height={legHeight}
+              rx="5"
+            />
+            <rect
+              className="right-leg"
+              x={centerX + torsoWidth / 2 - legWidth - 5}
+              y={legsY}
+              width={legWidth}
+              height={legHeight}
+              rx="5"
+            />
+            {/* Arms */}
+            <rect
+              className="left-arm"
+              x={centerX - torsoWidth / 2 - armWidth - 5}
+              y={torsoY + 10}
+              width={armWidth}
+              height={armHeight}
+              rx="5"
+            />
+            <rect
+              className="right-arm"
+              x={centerX + torsoWidth / 2 + 5}
+              y={torsoY + 10}
+              width={armWidth}
+              height={armHeight}
+              rx="5"
+            />
+          </g>
+        </g>
+        
+        {/* CLOTHING */}
+        {bottomElement}
+        {topElement}
+
+        {/* HAIR AND HEAD are drawn on top of clothing */}
+        {hairStyle}
+
+        {/* Head */}
+        <g>
+          <g stroke="#333333" strokeWidth="1">
+            <ellipse
+              cx={centerX}
+              cy={headY}
+              rx={headRadiusX}
+              ry={headRadiusY}
+              fill={skinTone}
+            />
+            <path d={chinPath} stroke={skinTone} strokeWidth="2" fill={skinTone} />
+          </g>
+
+          {/* Face Features */}
+          <g fill="#333" stroke="none">
+            {/* Eyes */}
+            <g>
+              <ellipse
                 cx={centerX - eyeOffsetX}
                 cy={eyesY}
-                r="1.5"
-                fill={eyeColor.toLowerCase()}
+                rx="4"
+                ry="3"
+                fill="white"
+                stroke="#333"
+                strokeWidth="0.5"
               />
-            )}
+              {eyeType === "Reptile" ? (
+                <rect
+                  x={centerX - eyeOffsetX - 0.5}
+                  y={eyesY - 2}
+                  width="1"
+                  height="4"
+                  fill={eyeColor.toLowerCase()}
+                />
+              ) : (
+                <circle
+                  cx={centerX - eyeOffsetX}
+                  cy={eyesY}
+                  r="1.5"
+                  fill={eyeColor.toLowerCase()}
+                />
+              )}
 
-            <ellipse
-              cx={centerX + eyeOffsetX}
-              cy={eyesY}
-              rx="4"
-              ry="3"
-              fill="white"
-              stroke="#333"
-              strokeWidth="0.5"
-            />
-            {eyeType === "Reptile" ? (
-              <rect
-                x={centerX + eyeOffsetX - 0.5}
-                y={eyesY - 2}
-                width="1"
-                height="4"
-                fill={eyeColor.toLowerCase()}
-              />
-            ) : (
-              <circle
+              <ellipse
                 cx={centerX + eyeOffsetX}
                 cy={eyesY}
-                r="1.5"
-                fill={eyeColor.toLowerCase()}
+                rx="4"
+                ry="3"
+                fill="white"
+                stroke="#333"
+                strokeWidth="0.5"
               />
-            )}
-          </g>
-          {/* Nose */}
-          <path
-            d={`M ${centerX} ${eyesY + 5} L ${centerX - noseWidth / 2} ${
-              eyesY + 5 + noseHeight
-            } L ${centerX + noseWidth / 2} ${eyesY + 5 + noseHeight}`}
-            fill="none"
-            stroke="#333"
-            strokeWidth="1"
-          />
+              {eyeType === "Reptile" ? (
+                <rect
+                  x={centerX + eyeOffsetX - 0.5}
+                  y={eyesY - 2}
+                  width="1"
+                  height="4"
+                  fill={eyeColor.toLowerCase()}
+                />
+              ) : (
+                <circle
+                  cx={centerX + eyeOffsetX}
+                  cy={eyesY}
+                  r="1.5"
+                  fill={eyeColor.toLowerCase()}
+                />
+              )}
+            </g>
+            {/* Nose */}
+            <path
+              d={`M ${centerX} ${eyesY + 5} L ${centerX - noseWidth / 2} ${
+                eyesY + 5 + noseHeight
+              } L ${centerX + noseWidth / 2} ${eyesY + 5 + noseHeight}`}
+              fill="none"
+              stroke="#333"
+              strokeWidth="1"
+            />
 
-          {/* Lips */}
-          <path d={lipsPath} {...lipsProps} />
+            {/* Lips */}
+            <path d={lipsPath} {...lipsProps} />
+          </g>
         </g>
+        {/* LOGO on top of everything */}
+        {logoElement}
       </g>
-      {/* LOGO on top of everything */}
-      {logoElement}
     </svg>
   );
 };
@@ -622,6 +645,9 @@ export function LivePreview({ character }: LivePreviewProps) {
   const [expressionState, setExpressionState] = useState<
     "neutral" | "smile" | "serious" | "talking"
   >("neutral");
+  const [pose, setPose] = useState<"front" | "left" | "right">("front");
+  const [cameraView, setCameraView] = useState<"full" | "upper">("full");
+
 
   return (
     <Card className="sticky top-20">
@@ -655,49 +681,77 @@ export function LivePreview({ character }: LivePreviewProps) {
             showLogo={character.showLogo}
             animationState={animationState}
             expressionState={expressionState}
+            pose={pose}
+            cameraView={cameraView}
           />
         </div>
-        <div className="flex gap-2 mb-2">
-          <Button
-            variant={animationState === "idle" ? "default" : "secondary"}
-            className="w-full"
-            onClick={() => setAnimationState("idle")}
-          >
-            Idle
-          </Button>
-          <Button
-            variant={animationState === "walk" ? "default" : "secondary"}
-            className="w-full"
-            onClick={() => setAnimationState("walk")}
-          >
-            <Play className="mr-2 h-4 w-4" /> Walk
-          </Button>
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <Button
-            variant={expressionState === "neutral" ? "default" : "secondary"}
-            onClick={() => setExpressionState("neutral")}
-          >
-            Neutral
-          </Button>
-          <Button
-            variant={expressionState === "smile" ? "default" : "secondary"}
-            onClick={() => setExpressionState("smile")}
-          >
-            Smile
-          </Button>
-          <Button
-            variant={expressionState === "serious" ? "default" : "secondary"}
-            onClick={() => setExpressionState("serious")}
-          >
-            Serious
-          </Button>
-          <Button
-            variant={expressionState === "talking" ? "default" : "secondary"}
-            onClick={() => setExpressionState("talking")}
-          >
-            Talking
-          </Button>
+        <div className="space-y-4">
+          <div>
+            <Label className="text-xs text-muted-foreground">Camera & Pose</Label>
+            <div className="grid grid-cols-3 gap-2 mt-1">
+              <Button size="sm" variant={pose === 'left' ? 'default' : 'secondary'} onClick={() => setPose('left')}>Left</Button>
+              <Button size="sm" variant={pose === 'front' ? 'default' : 'secondary'} onClick={() => setPose('front')}>Front</Button>
+              <Button size="sm" variant={pose === 'right' ? 'default' : 'secondary'} onClick={() => setPose('right')}>Right</Button>
+            </div>
+            <div className="grid grid-cols-2 gap-2 mt-2">
+              <Button size="sm" variant={cameraView === 'full' ? 'default' : 'secondary'} onClick={() => setCameraView('full')}>Full Body</Button>
+              <Button size="sm" variant={cameraView === 'upper' ? 'default' : 'secondary'} onClick={() => setCameraView('upper')}>Upper Body</Button>
+            </div>
+          </div>
+
+          <div>
+            <Label className="text-xs text-muted-foreground">Animation</Label>
+            <div className="grid grid-cols-2 gap-2 mt-1">
+              <Button
+                size="sm"
+                variant={animationState === "idle" ? "default" : "secondary"}
+                onClick={() => setAnimationState("idle")}
+              >
+                Idle
+              </Button>
+              <Button
+                size="sm"
+                variant={animationState === "walk" ? "default" : "secondary"}
+                onClick={() => setAnimationState("walk")}
+              >
+                <Play className="mr-2 h-4 w-4" /> Walk
+              </Button>
+            </div>
+          </div>
+
+          <div>
+            <Label className="text-xs text-muted-foreground">Expression</Label>
+            <div className="grid grid-cols-2 gap-2 mt-1">
+              <Button
+                size="sm"
+                variant={expressionState === "neutral" ? "default" : "secondary"}
+                onClick={() => setExpressionState("neutral")}
+              >
+                Neutral
+              </Button>
+              <Button
+                size="sm"
+                variant={expressionState === "smile" ? "default" : "secondary"}
+                onClick={() => setExpressionState("smile")}
+              >
+                Smile
+              </Button>
+              <Button
+                size="sm"
+                variant={expressionState === "serious" ? "default" : "secondary"}
+                onClick={() => setExpressionState("serious")}
+              >
+                Serious
+              </Button>
+              <Button
+                size="sm"
+                variant={expressionState === "talking" ? "default" : "secondary"}
+                onClick={() => setExpressionState("talking")}
+              >
+                Talking
+              </Button>
+            </div>
+          </div>
         </div>
       </CardContent>
     </Card>
