@@ -3,6 +3,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Image from "next/image";
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Palette, Sparkles } from 'lucide-react';
 
 const creationTypes = [
   { value: "characters", label: "Characters" },
@@ -13,6 +16,17 @@ const creationTypes = [
 ];
 
 const mockCreations = PlaceHolderImages.filter(img => img.id.startsWith('creation-'));
+
+const getCreationLink = (creationType: string) => {
+    switch (creationType) {
+        case 'characters': return '/character-builder';
+        case 'images': return '/image-generation';
+        case 'videos': return '/video-generation';
+        case 'ads': return '/brand-ad';
+        case 'swaps': return '/face-swap';
+        default: return '/character-builder';
+    }
+};
 
 export default function MyCreationsPage() {
   return (
@@ -57,9 +71,20 @@ export default function MyCreationsPage() {
                </Card>
             </div>
              {mockCreations.length === 0 && (
-                <div className="text-center py-16 rounded-lg border-2 border-dashed">
-                    <h3 className="text-lg font-semibold">No {tab.label} Yet</h3>
-                    <p className="text-muted-foreground mt-1">Start creating to see your work here.</p>
+                <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-16 text-center">
+                    <div className="mb-4 rounded-full border border-dashed p-4">
+                        <Palette className="h-8 w-8 text-muted-foreground" />
+                    </div>
+                    <h3 className="text-xl font-semibold">No {tab.label} Yet</h3>
+                    <p className="mt-2 mb-6 text-muted-foreground">
+                        Creations you make will appear in this gallery.
+                    </p>
+                    <Link href={getCreationLink(tab.value)}>
+                        <Button size="lg">
+                            <Sparkles className="mr-2 h-4 w-4" />
+                            Create a new {tab.label.slice(0, -1).toLowerCase()}
+                        </Button>
+                    </Link>
                 </div>
              )}
           </TabsContent>

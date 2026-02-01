@@ -435,7 +435,16 @@ export function CharacterForm() {
             </CardHeader>
             <CardContent>
                 {templates.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">No templates saved yet. Save your current configuration as a new template!</p>
+                     <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 text-center">
+                        <h3 className="text-lg font-semibold">No Templates Yet</h3>
+                        <p className="mt-1 mb-4 text-sm text-muted-foreground">
+                            Save your current character and settings as a template for quick reuse.
+                        </p>
+                        <Button onClick={handleSaveTemplate}>
+                            <FilePlus className="mr-2 h-4 w-4"/>
+                            Save as Template
+                        </Button>
+                    </div>
                 ) : (
                     <div className="space-y-2">
                         {templates.map(template => (

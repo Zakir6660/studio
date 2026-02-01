@@ -1,3 +1,4 @@
+
 "use client";
 
 import { BrandKit, SubtitleStyle } from "@/lib/types";
@@ -165,63 +166,73 @@ export function BrandKitManager({ brandKits, setBrandKits, activeBrandKitId, set
     };
 
     return (
-        <Card>
-            <CardHeader className="flex-row items-center justify-between">
-                <div>
-                    <CardTitle>Brand Kits</CardTitle>
-                    <CardDescription>Manage and apply your brand assets.</CardDescription>
-                </div>
-                 <Dialog open={isCreateOpen} onOpenChange={setCreateOpen}>
-                    <DialogTrigger asChild>
-                        <Button variant="outline"><FilePlus className="mr-2" /> New Kit</Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader><DialogTitle>Create New Brand Kit</DialogTitle></DialogHeader>
-                        <BrandKitForm onSave={handleSaveNew} />
-                    </DialogContent>
-                </Dialog>
-            </CardHeader>
-            <CardContent>
-                {brandKits.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">No brand kits created yet. Create one to get started!</p>
-                ) : (
-                    <div className="space-y-2">
-                        {brandKits.map(kit => (
-                            <div key={kit.id} className="flex items-center justify-between gap-2 p-2 rounded-md border">
-                                <div className="flex items-center gap-2">
-                                     <div className="h-4 w-4 rounded-full" style={{ backgroundColor: kit.primaryColor }} />
-                                     <p className="font-medium">{kit.name}</p>
-                                </div>
-                                <div className="flex gap-1">
-                                    <Dialog open={editingKit?.id === kit.id} onOpenChange={(open) => !open && setEditingKit(undefined)}>
-                                        <DialogTrigger asChild>
-                                            <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEditingKit(kit)}>
-                                                <Edit className="h-4 w-4" />
-                                            </Button>
-                                        </DialogTrigger>
-                                        <DialogContent>
-                                            <DialogHeader><DialogTitle>Edit Brand Kit</DialogTitle></DialogHeader>
-                                            <BrandKitForm onSave={handleSaveEdit} existingKit={kit} />
-                                        </DialogContent>
-                                    </Dialog>
-                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleDeleteKit(kit.id)}>
-                                        <Trash2 className="h-4 w-4 text-destructive" />
-                                    </Button>
-                                    {activeBrandKitId === kit.id ? (
-                                        <Button size="sm" variant="secondary" onClick={() => setActiveBrandKitId(null)}>
-                                            <X className="mr-2 h-4 w-4" /> Deselect
-                                        </Button>
-                                    ) : (
-                                        <Button size="sm" onClick={() => setActiveBrandKitId(kit.id)}>
-                                            <Check className="mr-2 h-4 w-4" /> Select
-                                        </Button>
-                                    )}
-                                </div>
-                            </div>
-                        ))}
+        <Dialog open={isCreateOpen} onOpenChange={setCreateOpen}>
+            <Card>
+                <CardHeader className="flex-row items-center justify-between">
+                    <div>
+                        <CardTitle>Brand Kits</CardTitle>
+                        <CardDescription>Manage and apply your brand assets.</CardDescription>
                     </div>
-                )}
-            </CardContent>
-        </Card>
+                    {brandKits.length > 0 &&
+                        <DialogTrigger asChild>
+                            <Button variant="outline"><FilePlus className="mr-2" /> New Kit</Button>
+                        </DialogTrigger>
+                    }
+                </CardHeader>
+                <CardContent>
+                    {brandKits.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 text-center">
+                            <h3 className="text-lg font-semibold">No Brand Kits Yet</h3>
+                            <p className="mt-1 mb-4 text-sm text-muted-foreground">
+                                Get started by creating your first brand kit.
+                            </p>
+                            <DialogTrigger asChild>
+                                <Button><FilePlus className="mr-2" /> Create New Kit</Button>
+                            </DialogTrigger>
+                        </div>
+                    ) : (
+                        <div className="space-y-2">
+                            {brandKits.map(kit => (
+                                <div key={kit.id} className="flex items-center justify-between gap-2 p-2 rounded-md border">
+                                    <div className="flex items-center gap-2">
+                                        <div className="h-4 w-4 rounded-full" style={{ backgroundColor: kit.primaryColor }} />
+                                        <p className="font-medium">{kit.name}</p>
+                                    </div>
+                                    <div className="flex gap-1">
+                                        <Dialog open={editingKit?.id === kit.id} onOpenChange={(open) => !open && setEditingKit(undefined)}>
+                                            <DialogTrigger asChild>
+                                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEditingKit(kit)}>
+                                                    <Edit className="h-4 w-4" />
+                                                </Button>
+                                            </DialogTrigger>
+                                            <DialogContent>
+                                                <DialogHeader><DialogTitle>Edit Brand Kit</DialogTitle></DialogHeader>
+                                                <BrandKitForm onSave={handleSaveEdit} existingKit={kit} />
+                                            </DialogContent>
+                                        </Dialog>
+                                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleDeleteKit(kit.id)}>
+                                            <Trash2 className="h-4 w-4 text-destructive" />
+                                        </Button>
+                                        {activeBrandKitId === kit.id ? (
+                                            <Button size="sm" variant="secondary" onClick={() => setActiveBrandKitId(null)}>
+                                                <X className="mr-2 h-4 w-4" /> Deselect
+                                            </Button>
+                                        ) : (
+                                            <Button size="sm" onClick={() => setActiveBrandKitId(kit.id)}>
+                                                <Check className="mr-2 h-4 w-4" /> Select
+                                            </Button>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
+            <DialogContent>
+                <DialogHeader><DialogTitle>Create New Brand Kit</DialogTitle></DialogHeader>
+                <BrandKitForm onSave={handleSaveNew} />
+            </DialogContent>
+        </Dialog>
     );
 }

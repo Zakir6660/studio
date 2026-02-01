@@ -28,7 +28,15 @@ export function ExportHistoryManager({ history, onRestore, onDuplicate }: Export
             </CardHeader>
             <CardContent>
                 {history.length === 0 ? (
-                     <p className="text-sm text-muted-foreground text-center py-8">No exports for this project yet. Captured images and videos will appear here.</p>
+                    <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 text-center">
+                        <div className="mb-4 rounded-full border border-dashed p-3">
+                            <History className="h-6 w-6 text-muted-foreground" />
+                        </div>
+                        <h3 className="text-lg font-semibold">No Export History</h3>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            Your exported images and videos for this project will appear here.
+                        </p>
+                    </div>
                 ) : (
                     <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
                         {history.map(record => (
