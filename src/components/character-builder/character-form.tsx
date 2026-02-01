@@ -161,15 +161,19 @@ export function CharacterForm() {
   // --- Onboarding Effect ---
   useEffect(() => {
     // This effect runs only on the client.
-    const onboardingCompleted = localStorage.getItem('virtubrand_onboarding_completed');
-    if (onboardingCompleted !== 'true') {
-      // Use a timeout to ensure the rest of the UI has mounted
-      setTimeout(() => setShowOnboarding(true), 500);
+    if (typeof window !== 'undefined') {
+      const onboardingCompleted = localStorage.getItem('virtubrand_onboarding_completed');
+      if (onboardingCompleted !== 'true') {
+        // Use a timeout to ensure the rest of the UI has mounted
+        setTimeout(() => setShowOnboarding(true), 500);
+      }
     }
   }, []);
 
   const handleOnboardingComplete = () => {
-    localStorage.setItem('virtubrand_onboarding_completed', 'true');
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('virtubrand_onboarding_completed', 'true');
+    }
     setShowOnboarding(false);
     toast({ title: "You're all set!", description: "You can now start creating." });
   };
