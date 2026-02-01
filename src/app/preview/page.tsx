@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useSearchParams } from "next/navigation";
@@ -687,6 +688,7 @@ function PreviewPageClient() {
   const [character, setCharacter] = useState<Character | null>(null);
   const [settings, setSettings] = useState<LivePreviewSettings | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [userTier, setUserTier] = useState<'free' | 'pro' | 'premium'>('free');
 
   const [feedbackData, setFeedbackData] = useState<{
     status: Project['status'];
@@ -714,6 +716,9 @@ function PreviewPageClient() {
               feedbackNotes: parsedData.feedbackNotes,
               statusTimestamp: parsedData.statusTimestamp,
             });
+          }
+          if (parsedData.userTier) {
+            setUserTier(parsedData.userTier);
           }
         } else {
           throw new Error("Invalid data structure in URL");
@@ -781,8 +786,6 @@ function PreviewPageClient() {
       </div>
     );
   }
-
-  const userTier = 'free';
 
   const getStatusBadge = (status: Project['status']) => {
         switch (status) {

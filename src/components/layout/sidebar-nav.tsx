@@ -13,6 +13,7 @@ import {
   User,
   Volume2,
   BarChart3,
+  Star,
 } from 'lucide-react';
 
 import {
@@ -35,6 +36,7 @@ const navItems = [
   { href: '/brand-ad', icon: BotMessageSquare, label: 'Brand Ad Creator' },
   { href: '/my-creations', icon: Palette, label: 'My Creations' },
   { href: '/analytics', icon: BarChart3, label: 'Analytics' },
+  { href: '/pricing', icon: Star, label: 'Pricing & Upgrade' },
 ];
 
 export function SidebarNav() {

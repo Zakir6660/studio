@@ -18,6 +18,8 @@ type BrandKitManagerProps = {
     setBrandKits: React.Dispatch<React.SetStateAction<BrandKit[]>>;
     activeBrandKitId: string | null;
     setActiveBrandKitId: React.Dispatch<React.SetStateAction<string | null>>;
+    limit: number;
+    userTier: 'free' | 'pro' | 'premium';
 };
 
 const defaultSubtitleStyle: SubtitleStyle = {
@@ -139,12 +141,21 @@ function BrandKitForm({ onSave, existingKit }: { onSave: (kit: BrandKit) => void
     );
 }
 
-export function BrandKitManager({ brandKits, setBrandKits, activeBrandKitId, setActiveBrandKitId }: BrandKitManagerProps) {
+export function BrandKitManager({ brandKits, setBrandKits, activeBrandKitId, setActiveBrandKitId, limit, userTier }: BrandKitManagerProps) {
     const { toast } = useToast();
     const [isCreateOpen, setCreateOpen] = useState(false);
     const [editingKit, setEditingKit] = useState<BrandKit | undefined>(undefined);
+    const isLimitReached = brandKits.length >= limit;
 
     const handleSaveNew = (kit: BrandKit) => {
+        if (isLimitReached) {
+            toast({ 
+                variant: 'destructive', 
+                title: 'Brand Kit Limit Reached', 
+                description: `You have reached the limit of ${limit} for the ${userTier} plan. Please upgrade for more.` 
+            });
+            return;
+        }
         setBrandKits(prev => [...prev, kit]);
         toast({ title: 'Brand Kit Saved', description: `"${kit.name}" has been created.` });
         setCreateOpen(false);
@@ -171,11 +182,11 @@ export function BrandKitManager({ brandKits, setBrandKits, activeBrandKitId, set
                 <CardHeader className="flex-row items-center justify-between">
                     <div>
                         <CardTitle>Brand Kits</CardTitle>
-                        <CardDescription>Manage and apply your brand assets.</CardDescription>
+                        <CardDescription>Manage and apply your brand assets ({brandKits.length}/{limit === Infinity ? '∞' : limit}).</CardDescription>
                     </div>
                     {brandKits.length > 0 &&
                         <DialogTrigger asChild>
-                            <Button variant="outline"><FilePlus className="mr-2" /> New Kit</Button>
+                            <Button variant="outline" disabled={isLimitReached}><FilePlus className="mr-2" /> New Kit</Button>
                         </DialogTrigger>
                     }
                 </CardHeader>

@@ -14,6 +14,9 @@ import {
   Loader2,
 } from "lucide-react";
 import { CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Star } from "lucide-react";
 
 type AnalyticsData = {
   totalProjects: number;
@@ -195,16 +198,24 @@ export default function AnalyticsPage() {
           </CardContent>
         </Card>
       </div>
-       <Card className="mt-8">
+       <Card className="mt-8 border-primary">
             <CardHeader>
-                <CardTitle>Coming Soon</CardTitle>
-                <CardDescription>More detailed charts and insights will be available here.</CardDescription>
+                <CardTitle>Premium Analytics: Coming Soon</CardTitle>
+                <CardDescription>Upgrade to Premium for advanced insights, including template performance, export trends, and more detailed charts.</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="h-48 w-full bg-muted rounded-lg flex items-center justify-center">
-                    <p className="text-muted-foreground">Chart placeholder</p>
+                    <p className="text-muted-foreground">Advanced charts placeholder</p>
                 </div>
             </CardContent>
+            <CardFooter>
+                <Link href="/pricing">
+                    <Button variant="secondary">
+                        <Star className="mr-2" />
+                        View Pricing Plans
+                    </Button>
+                </Link>
+            </CardFooter>
        </Card>
     </div>
   );

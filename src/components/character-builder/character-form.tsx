@@ -1,4 +1,5 @@
 
+
       
 "use client";
 
@@ -15,7 +16,7 @@ import { ClothingCard } from "./clothing-card";
 import { ExtrasCard } from "./extras-card";
 import { Button } from "../ui/button";
 import { Loader2, Save, Trash2, Edit, Check, FilePlus, Copy, ChevronDown, Download } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { useToast } from "@/hooks/use-toast";
@@ -26,6 +27,7 @@ import { FeedbackManager } from "./feedback-manager";
 import { OnboardingGuide } from "./onboarding-guide";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 
 const initialCharacter: Character = {
   gender: "Female",
@@ -89,6 +91,35 @@ const defaultProject: Project = {
   statusTimestamp: null,
 }
 
+const TIER_LIMITS = {
+  free: { projects: 2, brandKits: 1 },
+  pro: { projects: Infinity, brandKits: 5 },
+  premium: { projects: Infinity, brandKits: Infinity },
+};
+
+function TierSelector({ userTier, setUserTier }: { userTier: 'free' | 'pro' | 'premium', setUserTier: (tier: 'free' | 'pro' | 'premium') => void }) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Plan Simulator</CardTitle>
+                <CardDescription>Switch between plans to see feature gating in action.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Select value={userTier} onValueChange={(v: 'free'|'pro'|'premium') => setUserTier(v)}>
+                    <SelectTrigger>
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="free">Free Plan</SelectItem>
+                        <SelectItem value="pro">Pro Plan (Most Popular)</SelectItem>
+                        <SelectItem value="premium">Premium Plan</SelectItem>
+                    </SelectContent>
+                </Select>
+            </CardContent>
+        </Card>
+    );
+}
+
 export function CharacterForm() {
   const [isLoading, setIsLoading] = useState(true);
   const [projects, setProjects] = useState<Project[]>([defaultProject]);
@@ -101,6 +132,8 @@ export function CharacterForm() {
   const [isNewProjectDialogOpen, setNewProjectDialogOpen] = useState(false);
   const [newProjectNameForAction, setNewProjectNameForAction] = useState('');
   const { toast } = useToast();
+  const [userTier, setUserTier] = useState<'free' | 'pro' | 'premium'>('free');
+  const tierLimits = TIER_LIMITS[userTier];
 
   // --- Client-side Hydration ---
   useEffect(() => {
@@ -135,7 +168,7 @@ export function CharacterForm() {
     } finally {
       setIsLoading(false);
     }
-  }, []); // Empty dependency array ensures this runs once on mount on the client.
+  }, [toast]); // Empty dependency array ensures this runs once on mount on the client.
 
   // --- Data Persistence Effects ---
   useEffect(() => {
@@ -226,6 +259,14 @@ export function CharacterForm() {
   };
 
   const handleNewProject = (name: string) => {
+    if (projects.length >= tierLimits.projects) {
+        toast({
+            variant: 'destructive',
+            title: 'Project Limit Reached',
+            description: `Upgrade to Pro for unlimited projects.`,
+        });
+        return;
+    }
     const newProject: Project = {
       id: new Date().toISOString(),
       name: name || `Project ${projects.length + 1}`,
@@ -247,6 +288,16 @@ export function CharacterForm() {
         toast({ variant: 'destructive', title: 'Error', description: 'A project name is required.' });
         return;
     }
+    if (projects.length >= tierLimits.projects) {
+        toast({
+            variant: 'destructive',
+            title: 'Project Limit Reached',
+            description: `Upgrade to Pro for unlimited projects.`,
+        });
+        setNewProjectDialogOpen(false);
+        setNewProjectNameForAction('');
+        return;
+    }
     handleNewProject(newProjectNameForAction);
     toast({ title: 'Project Created', description: `Now working on your new project: "${newProjectNameForAction}".` });
     setNewProjectDialogOpen(false);
@@ -254,6 +305,14 @@ export function CharacterForm() {
   };
 
   const handleDuplicateProject = (id: string) => {
+    if (projects.length >= tierLimits.projects) {
+        toast({
+            variant: 'destructive',
+            title: 'Project Limit Reached',
+            description: `Upgrade to Pro for unlimited projects.`,
+        });
+        return;
+    }
     const projectToDuplicate = projects.find(p => p.id === id);
     if (!projectToDuplicate) return;
     const newProject: Project = {
@@ -267,6 +326,14 @@ export function CharacterForm() {
   };
 
   const handleDuplicateAsVariant = (id: string) => {
+    if (projects.length >= tierLimits.projects) {
+        toast({
+            variant: 'destructive',
+            title: 'Project Limit Reached',
+            description: `Upgrade to Pro for unlimited projects.`,
+        });
+        return;
+    }
     const projectToDuplicate = projects.find(p => p.id === id);
     if (!projectToDuplicate) return;
 
@@ -456,7 +523,7 @@ export function CharacterForm() {
             </DialogContent>
         </Dialog>
 
-        <Button variant="outline" size="sm" onClick={() => handleDuplicateProject(activeProjectId!)} disabled={!activeProjectId}>
+        <Button variant="outline" size="sm" onClick={() => handleDuplicateProject(activeProjectId!)} disabled={!activeProjectId || projects.length >= tierLimits.projects}>
             <Copy className="mr-2 h-4 w-4" /> Duplicate
         </Button>
         
@@ -498,6 +565,7 @@ export function CharacterForm() {
     </div>
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <div className="lg:col-span-2 space-y-4">
+        <TierSelector userTier={userTier} setUserTier={setUserTier} />
         <div id="project-manager-card">
           <ProjectManager
             projects={projects}
@@ -528,6 +596,8 @@ export function CharacterForm() {
             setBrandKits={setBrandKits}
             activeBrandKitId={activeBrandKitId}
             setActiveBrandKitId={setActiveBrandKitId}
+            limit={tierLimits.brandKits}
+            userTier={userTier}
         />
          <Card>
             <CardHeader>
@@ -580,11 +650,13 @@ export function CharacterForm() {
                 )}
             </CardContent>
         </Card>
-        <ExportHistoryManager
-            history={activeProject.exportHistory || []}
-            onRestore={handleRestoreVersion}
-            onDuplicate={handleDuplicateFromHistory}
-        />
+        {userTier !== 'free' && (
+            <ExportHistoryManager
+                history={activeProject.exportHistory || []}
+                onRestore={handleRestoreVersion}
+                onDuplicate={handleDuplicateFromHistory}
+            />
+        )}
         <div className="flex gap-4">
             <Button size="lg" className="w-full" onClick={handleSaveProject}>
                 <Save className="mr-2 h-4 w-4"/>
@@ -603,6 +675,7 @@ export function CharacterForm() {
             settings={settings} 
             updateSettings={updateSettings}
             onExport={handleExport}
+            userTier={userTier}
         />
       </div>
     </div>

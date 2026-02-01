@@ -708,9 +708,16 @@ type LivePreviewProps = {
   settings: LivePreviewSettings;
   updateSettings: (updates: Partial<LivePreviewSettings>) => void;
   onExport: (newExport: Omit<ExportRecord, 'id' | 'version' | 'timestamp'>) => void;
+  userTier: 'free' | 'pro' | 'premium';
 };
 
-export function LivePreview({ project, character, settings, updateSettings, onExport }: LivePreviewProps) {
+const TIER_LIMITS = {
+  free: { exports: 3 },
+  pro: { exports: Infinity },
+  premium: { exports: Infinity },
+};
+
+export function LivePreview({ project, character, settings, updateSettings, onExport, userTier }: LivePreviewProps) {
   const { toast } = useToast();
   const {
     animationState,
@@ -739,9 +746,45 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
   const [exportConfirmation, setExportConfirmation] = useState<'image' | 'video' | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
 
-  const userTier = 'free';
-  const [exportsRemaining, setExportsRemaining] = useState(3);
+  const [exportsRemaining, setExportsRemaining] = useState(TIER_LIMITS.free.exports);
   const [isPreviewLinkCopied, setIsPreviewLinkCopied] = useState(false);
+
+  useEffect(() => {
+    if (userTier === 'free') {
+      const today = new Date().toDateString();
+      const exportDataJSON = localStorage.getItem('virtubrand_daily_exports');
+      if (exportDataJSON) {
+        const exportData = JSON.parse(exportDataJSON);
+        if (exportData.date === today) {
+          setExportsRemaining(Math.max(0, TIER_LIMITS.free.exports - exportData.count));
+        } else {
+          // Reset for a new day
+          localStorage.removeItem('virtubrand_daily_exports');
+          setExportsRemaining(TIER_LIMITS.free.exports);
+        }
+      } else {
+        setExportsRemaining(TIER_LIMITS.free.exports);
+      }
+    } else {
+      setExportsRemaining(Infinity);
+    }
+  }, [userTier]);
+
+  const handleSuccessfulExport = () => {
+    if (userTier === 'free') {
+      const today = new Date().toDateString();
+      const exportDataJSON = localStorage.getItem('virtubrand_daily_exports');
+      let count = 1;
+      if (exportDataJSON) {
+        const exportData = JSON.parse(exportDataJSON);
+        if (exportData.date === today) {
+          count = exportData.count + 1;
+        }
+      }
+      localStorage.setItem('virtubrand_daily_exports', JSON.stringify({ date: today, count }));
+      setExportsRemaining(prev => prev - 1);
+    }
+  };
 
   useEffect(() => {
     // Cleanup timeouts on component unmount
@@ -889,9 +932,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
       link.href = canvas.toDataURL('image/png');
       link.click();
       toast({ title: 'Image Exported', description: 'Your image has started downloading.' });
-      if (userTier === 'free') {
-        setExportsRemaining(prev => prev - 1);
-      }
+      handleSuccessfulExport();
     } catch (error) {
       console.error(error);
       toast({ variant: 'destructive', title: 'Error', description: 'Failed to export image.' });
@@ -961,9 +1002,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
             setIsExporting(false);
             setExportConfirmation(null);
             toast({ title: 'Video Exported', description: 'Your video has started downloading.' });
-             if (userTier === 'free') {
-              setExportsRemaining(prev => prev - 1);
-            }
+            handleSuccessfulExport();
 
             if (talkingTimeoutRef.current) clearTimeout(talkingTimeoutRef.current);
             if (subtitleIntervalRef.current) clearInterval(subtitleIntervalRef.current);
@@ -1041,10 +1080,11 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
     try {
         const data = { 
             character, 
-            settings,
+            settings: userTier === 'free' ? {...settings, showWatermarkOnPreview: true} : settings,
             status: project.status,
             feedbackNotes: project.feedbackNotes,
             statusTimestamp: project.statusTimestamp,
+            userTier,
         };
         const jsonString = JSON.stringify(data);
         const base64String = btoa(unescape(encodeURIComponent(jsonString)));
@@ -1294,12 +1334,12 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
                 <div className="flex items-center justify-between rounded-lg border p-3">
                     <div className="space-y-0.5">
                         <Label>Show watermark on preview</Label>
-                        <p className="text-xs text-muted-foreground">Applies to the shared client preview link.</p>
+                        <p className="text-xs text-muted-foreground">Disabled for Pro and Premium plans.</p>
                     </div>
                     <Switch
                         checked={showWatermarkOnPreview}
                         onCheckedChange={(checked) => updateSettings({ showWatermarkOnPreview: checked })}
-                        disabled={isCaptureMode || isExporting}
+                        disabled={isCaptureMode || isExporting || userTier !== 'free'}
                     />
                 </div>
                 <Button onClick={handleGeneratePreviewLink} className="w-full" variant="outline" disabled={isCaptureMode || isExporting}>
@@ -1389,15 +1429,19 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
       <CardFooter id="export-controls-card" className="flex-col items-stretch gap-4">
           <Card className="bg-secondary/50 border-primary/20">
               <CardHeader className="p-4">
-                  <CardTitle className="text-base">You're on the Free Plan</CardTitle>
-                  <CardDescription className="text-xs">
-                      You have {exportsRemaining} free exports left. Upgrade to Pro for unlimited, watermark-free exports.
-                  </CardDescription>
+                  <CardTitle className="text-base">
+                      You're on the <span className="capitalize">{userTier}</span> Plan
+                  </CardTitle>
+                  {userTier === 'free' && (
+                    <CardDescription className="text-xs">
+                        You have {exportsRemaining} exports remaining today. Upgrade for unlimited, watermark-free exports.
+                    </CardDescription>
+                  )}
               </CardHeader>
               <CardFooter className="p-4 pt-0">
                   <Button className="w-full" disabled>
                     <Lock className="mr-2 h-4 w-4" />
-                    Upgrade to Pro (Coming Soon)
+                    {userTier === 'free' ? 'Upgrade to Pro (Coming Soon)' : 'Manage Plan (Coming Soon)'}
                   </Button>
               </CardFooter>
           </Card>
@@ -1415,4 +1459,3 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
     </Card>
   );
 }
-
