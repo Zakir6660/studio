@@ -1,13 +1,54 @@
 "use client";
 
 import { Character } from "@/lib/types";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "../ui/card";
 import { Button } from "../ui/button";
 import { Play } from "lucide-react";
+import { useState } from "react";
 
-type IllustratedModelProps = Pick<Character, 'height' | 'weight' | 'bodyType' | 'skinTone' | 'faceShape' | 'jawline' | 'chin' | 'nose' | 'lips' | 'eyeColor' | 'eyeType' | 'hairType' | 'hairLength' | 'hairColor'>;
+type IllustratedModelProps = Pick<
+  Character,
+  | "height"
+  | "weight"
+  | "bodyType"
+  | "skinTone"
+  | "faceShape"
+  | "jawline"
+  | "chin"
+  | "nose"
+  | "lips"
+  | "eyeColor"
+  | "eyeType"
+  | "hairType"
+  | "hairLength"
+  | "hairColor"
+> & {
+  animationState: "idle" | "walk";
+};
 
-const IllustratedModel = ({ height, weight, bodyType, skinTone, faceShape, jawline, chin, nose, lips, eyeColor, eyeType, hairType, hairLength, hairColor }: IllustratedModelProps) => {
+const IllustratedModel = ({
+  height,
+  weight,
+  bodyType,
+  skinTone,
+  faceShape,
+  jawline,
+  chin,
+  nose,
+  lips,
+  eyeColor,
+  eyeType,
+  hairType,
+  hairLength,
+  hairColor,
+  animationState,
+}: IllustratedModelProps) => {
   // Normalize values to a 0-1 range
   const heightFactor = (height - 140) / (220 - 140);
   const weightFactor = (weight - 40) / (150 - 40);
@@ -15,37 +56,50 @@ const IllustratedModel = ({ height, weight, bodyType, skinTone, faceShape, jawli
   // Get a multiplier from body type
   let bodyTypeMultiplier = 1;
   switch (bodyType) {
-    case 'Slim':
+    case "Slim":
       bodyTypeMultiplier = 0.8;
       break;
-    case 'Athletic':
+    case "Athletic":
       bodyTypeMultiplier = 1.0;
       break;
-    case 'Heavy':
+    case "Heavy":
       bodyTypeMultiplier = 1.2;
       break;
-    case 'Bulky':
+    case "Bulky":
       bodyTypeMultiplier = 1.3;
       break;
   }
-  
+
   // Define base dimensions
   const totalHeight = 200 + heightFactor * 100;
   const torsoWidth = (40 + weightFactor * 40) * bodyTypeMultiplier;
-  
+
   let headRadiusX = 25;
   let headRadiusY = 25;
 
-  switch(faceShape) {
-    case 'Square': headRadiusX *= 1.1; headRadiusY *= 1.05; break;
-    case 'Round': headRadiusX *= 1.1; headRadiusY *= 1.1; break;
-    case 'Heart': headRadiusX *= 1.1; headRadiusY *= 1; break; // Wider at top
-    case 'Long': headRadiusX *= 0.9; headRadiusY *= 1.15; break;
-    case 'Oval':
+  switch (faceShape) {
+    case "Square":
+      headRadiusX *= 1.1;
+      headRadiusY *= 1.05;
+      break;
+    case "Round":
+      headRadiusX *= 1.1;
+      headRadiusY *= 1.1;
+      break;
+    case "Heart":
+      headRadiusX *= 1.1;
+      headRadiusY *= 1;
+      break; // Wider at top
+    case "Long":
+      headRadiusX *= 0.9;
+      headRadiusY *= 1.15;
+      break;
+    case "Oval":
     default:
-        headRadiusX *= 1; headRadiusY *= 1.1;
+      headRadiusX *= 1;
+      headRadiusY *= 1.1;
   }
-  
+
   const neckHeight = 10;
   const neckWidth = 15;
   const torsoHeight = totalHeight * 0.4;
@@ -65,147 +119,353 @@ const IllustratedModel = ({ height, weight, bodyType, skinTone, faceShape, jawli
 
   // Face attribute calculations
   let jawWidth = headRadiusX * 0.8;
-  switch(jawline) {
-      case 'Defined': jawWidth = headRadiusX * 0.7; break;
-      case 'Soft': jawWidth = headRadiusX * 0.85; break;
-      case 'Square': jawWidth = headRadiusX * 0.9; break;
-      case 'Rounded': jawWidth = headRadiusX * 0.8; break;
+  switch (jawline) {
+    case "Defined":
+      jawWidth = headRadiusX * 0.7;
+      break;
+    case "Soft":
+      jawWidth = headRadiusX * 0.85;
+      break;
+    case "Square":
+      jawWidth = headRadiusX * 0.9;
+      break;
+    case "Rounded":
+      jawWidth = headRadiusX * 0.8;
+      break;
   }
 
   let chinLength = 5;
   let chinPath;
-  switch(chin) {
-      case 'Prominent': chinLength = 10; break;
-      case 'Recessed': chinLength = 2; break;
-      case 'Pointed': chinLength = 8; break;
-  }
-  
-  if (chin === 'Pointed') {
-      chinPath = `M ${centerX - jawWidth * 0.5} ${headY + headRadiusY - 2} L ${centerX} ${headY + headRadiusY + chinLength} L ${centerX + jawWidth * 0.5} ${headY + headRadiusY - 2}`
-  } else {
-      chinPath = `M ${centerX - jawWidth * 0.6} ${headY + headRadiusY} C ${centerX - jawWidth * 0.5},${headY + headRadiusY + chinLength} ${centerX + jawWidth * 0.5},${headY + headRadiusY + chinLength} ${centerX + jawWidth * 0.6},${headY + headRadiusY}`
+  switch (chin) {
+    case "Prominent":
+      chinLength = 10;
+      break;
+    case "Recessed":
+      chinLength = 2;
+      break;
+    case "Pointed":
+      chinLength = 8;
+      break;
   }
 
+  if (chin === "Pointed") {
+    chinPath = `M ${centerX - jawWidth * 0.5} ${
+      headY + headRadiusY - 2
+    } L ${centerX} ${
+      headY + headRadiusY + chinLength
+    } L ${centerX + jawWidth * 0.5} ${headY + headRadiusY - 2}`;
+  } else {
+    chinPath = `M ${centerX - jawWidth * 0.6} ${
+      headY + headRadiusY
+    } C ${centerX - jawWidth * 0.5},${
+      headY + headRadiusY + chinLength
+    } ${centerX + jawWidth * 0.5},${
+      headY + headRadiusY + chinLength
+    } ${centerX + jawWidth * 0.6},${headY + headRadiusY}`;
+  }
 
   let noseWidth = 4;
   let noseHeight = 10;
-  switch(nose) {
-      case 'Roman': noseHeight = 14; break;
-      case 'Upturned': noseHeight = 8; break;
-      case 'Button': noseWidth = 6; noseHeight = 6; break;
+  switch (nose) {
+    case "Roman":
+      noseHeight = 14;
+      break;
+    case "Upturned":
+      noseHeight = 8;
+      break;
+    case "Button":
+      noseWidth = 6;
+      noseHeight = 6;
+      break;
   }
 
   let lipsWidth = 20;
   let lipsHeight = 4;
-  switch(lips){
-      case 'Full': lipsHeight = 6; break;
-      case 'Thin': lipsHeight = 2; break;
-      case 'Bow-shaped': lipsWidth = 18; break;
-      case 'Wide': lipsWidth = 24; break;
+  switch (lips) {
+    case "Full":
+      lipsHeight = 6;
+      break;
+    case "Thin":
+      lipsHeight = 2;
+      break;
+    case "Bow-shaped":
+      lipsWidth = 18;
+      break;
+    case "Wide":
+      lipsWidth = 24;
+      break;
   }
   const lipsY = headY + headRadiusY * 0.5;
 
   const eyesY = headY - headRadiusY * 0.1;
   const eyeOffsetX = headRadiusX * 0.4;
-  
+
   // Hair
   let hairStyle = null;
-  if (hairType !== 'Bald' && hairLength !== 'Shaved') {
-      let lengthFactor = 1;
-      if (hairLength === 'Short') lengthFactor = 0.5;
-      if (hairLength === 'Medium') lengthFactor = 0.8;
-      if (hairLength === 'Long') lengthFactor = 1.2;
-      if (hairLength === 'Very Long') lengthFactor = 1.8;
+  if (hairType !== "Bald" && hairLength !== "Shaved") {
+    let lengthFactor = 1;
+    if (hairLength === "Short") lengthFactor = 0.5;
+    if (hairLength === "Medium") lengthFactor = 0.8;
+    if (hairLength === "Long") lengthFactor = 1.2;
+    if (hairLength === "Very Long") lengthFactor = 1.8;
 
-      let hairPath;
-      const hairY = headY - headRadiusY * 0.9;
-      const hairColorValue = hairColor.toLowerCase();
+    let hairPath;
+    const hairY = headY - headRadiusY * 0.9;
+    const hairColorValue = hairColor.toLowerCase();
 
-      if (hairType === 'Straight') {
-          hairPath = `M${centerX - headRadiusX * 1.1} ${hairY} L${centerX - headRadiusX * 1.1} ${hairY + 30 * lengthFactor}  C ${centerX}, ${hairY + 30 * lengthFactor + 20}, ${centerX}, ${hairY + 30 * lengthFactor + 20}, ${centerX + headRadiusX * 1.1} ${hairY + 30 * lengthFactor} L${centerX + headRadiusX * 1.1} ${hairY} Q${centerX} ${hairY-20} ${centerX - headRadiusX*1.1} ${hairY} Z`;
-      } else if (hairType === 'Wavy') {
-          hairPath = `M${centerX - headRadiusX*1.1} ${hairY} C ${centerX - headRadiusX*1.1}, ${hairY + 40 * lengthFactor}, ${centerX + headRadiusX*1.1}, ${hairY + 40 * lengthFactor}, ${centerX + headRadiusX*1.1}, ${hairY} Q${centerX} ${hairY-25} ${centerX - headRadiusX*1.1} ${hairY} Z`;
-      } else { // Curly / Coily
-          hairPath = `M ${centerX} ${headY - headRadiusY} C ${centerX - headRadiusX*1.5}, ${headY - headRadiusY}, ${centerX - headRadiusX*1.5}, ${headY + headRadiusY * lengthFactor}, ${centerX} ${headY + headRadiusY * lengthFactor} C ${centerX + headRadiusX*1.5}, ${headY + headRadiusY * lengthFactor}, ${centerX + headRadiusX*1.5}, ${headY - headRadiusY}, ${centerX} ${headY - headRadiusY} Z`;
-      }
-      
-      hairStyle = <path d={hairPath} fill={hairColorValue} stroke="#333" strokeWidth="1" />;
+    if (hairType === "Straight") {
+      hairPath = `M${centerX - headRadiusX * 1.1} ${hairY} L${
+        centerX - headRadiusX * 1.1
+      } ${hairY + 30 * lengthFactor}  C ${centerX}, ${
+        hairY + 30 * lengthFactor + 20
+      }, ${centerX}, ${
+        hairY + 30 * lengthFactor + 20
+      }, ${centerX + headRadiusX * 1.1} ${
+        hairY + 30 * lengthFactor
+      } L${centerX + headRadiusX * 1.1} ${hairY} Q${centerX} ${
+        hairY - 20
+      } ${centerX - headRadiusX * 1.1} ${hairY} Z`;
+    } else if (hairType === "Wavy") {
+      hairPath = `M${centerX - headRadiusX * 1.1} ${hairY} C ${
+        centerX - headRadiusX * 1.1
+      }, ${hairY + 40 * lengthFactor}, ${centerX + headRadiusX * 1.1}, ${
+        hairY + 40 * lengthFactor
+      }, ${centerX + headRadiusX * 1.1}, ${hairY} Q${centerX} ${
+        hairY - 25
+      } ${centerX - headRadiusX * 1.1} ${hairY} Z`;
+    } else {
+      // Curly / Coily
+      hairPath = `M ${centerX} ${headY - headRadiusY} C ${
+        centerX - headRadiusX * 1.5
+      }, ${headY - headRadiusY}, ${centerX - headRadiusX * 1.5}, ${
+        headY + headRadiusY * lengthFactor
+      }, ${centerX} ${headY + headRadiusY * lengthFactor} C ${
+        centerX + headRadiusX * 1.5
+      }, ${headY + headRadiusY * lengthFactor}, ${
+        centerX + headRadiusX * 1.5
+      }, ${headY - headRadiusY}, ${centerX} ${headY - headRadiusY} Z`;
+    }
+
+    hairStyle = (
+      <path d={hairPath} fill={hairColorValue} stroke="#333" strokeWidth="1" />
+    );
   }
 
+  const styles = `
+    .idle .torso {
+        animation: idle-breath 3s ease-in-out infinite;
+    }
+    .walk .left-leg, .walk .right-arm {
+        animation: walk-swing-1 1.5s ease-in-out infinite;
+    }
+    .walk .right-leg, .walk .left-arm {
+        animation: walk-swing-2 1.5s ease-in-out infinite;
+    }
+
+    .torso { 
+        transform-origin: center; 
+        transform-box: fill-box; 
+    }
+    .left-leg, .right-leg, .left-arm, .right-arm {
+        transform-origin: center top;
+        transform-box: fill-box;
+    }
+
+    @keyframes idle-breath {
+        0%, 100% { transform: scaleY(1); }
+        50% { transform: scaleY(1.02); }
+    }
+    @keyframes walk-swing-1 {
+        0%, 100% { transform: rotate(-20deg); }
+        50% { transform: rotate(15deg); }
+    }
+    @keyframes walk-swing-2 {
+        0%, 100% { transform: rotate(15deg); }
+        50% { transform: rotate(-20deg); }
+    }
+  `;
+
   return (
-    <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} width="100%" height="100%" preserveAspectRatio="xMidYMax meet">
+    <svg
+      viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+      width="100%"
+      height="100%"
+      preserveAspectRatio="xMidYMax meet"
+      className={animationState}
+    >
+      <style>{styles}</style>
       {hairStyle}
       <g stroke="#333333" strokeWidth="1">
         {/* Body */}
         <g fill={skinTone}>
-            {/* Neck */}
-            <rect x={centerX - neckWidth/2} y={neckY} width={neckWidth} height={neckHeight} />
-            {/* Torso */}
-            <rect x={centerX - torsoWidth/2} y={torsoY} width={torsoWidth} height={torsoHeight} rx="10" />
-            {/* Legs */}
-            <rect x={centerX - torsoWidth/2 + 5} y={legsY} width={legWidth} height={legHeight} rx="5" />
-            <rect x={centerX + torsoWidth/2 - legWidth - 5} y={legsY} width={legWidth} height={legHeight} rx="5" />
-            {/* Arms */}
-            <rect x={centerX - torsoWidth/2 - armWidth - 5} y={torsoY + 10} width={armWidth} height={armHeight} rx="5" />
-            <rect x={centerX + torsoWidth/2 + 5} y={torsoY + 10} width={armWidth} height={armHeight} rx="5" />
+          {/* Neck */}
+          <rect
+            x={centerX - neckWidth / 2}
+            y={neckY}
+            width={neckWidth}
+            height={neckHeight}
+          />
+          {/* Torso */}
+          <rect
+            className="torso"
+            x={centerX - torsoWidth / 2}
+            y={torsoY}
+            width={torsoWidth}
+            height={torsoHeight}
+            rx="10"
+          />
+          {/* Legs */}
+          <rect
+            className="left-leg"
+            x={centerX - torsoWidth / 2 + 5}
+            y={legsY}
+            width={legWidth}
+            height={legHeight}
+            rx="5"
+          />
+          <rect
+            className="right-leg"
+            x={centerX + torsoWidth / 2 - legWidth - 5}
+            y={legsY}
+            width={legWidth}
+            height={legHeight}
+            rx="5"
+          />
+          {/* Arms */}
+          <rect
+            className="left-arm"
+            x={centerX - torsoWidth / 2 - armWidth - 5}
+            y={torsoY + 10}
+            width={armWidth}
+            height={armHeight}
+            rx="5"
+          />
+          <rect
+            className="right-arm"
+            x={centerX + torsoWidth / 2 + 5}
+            y={torsoY + 10}
+            width={armWidth}
+            height={armHeight}
+            rx="5"
+          />
         </g>
-        
+
         {/* Head */}
         <g>
-            <ellipse cx={centerX} cy={headY} rx={headRadiusX} ry={headRadiusY} fill={skinTone} />
-            <path d={chinPath} stroke={skinTone} strokeWidth="2" fill={skinTone} />
+          <ellipse
+            cx={centerX}
+            cy={headY}
+            rx={headRadiusX}
+            ry={headRadiusY}
+            fill={skinTone}
+          />
+          <path d={chinPath} stroke={skinTone} strokeWidth="2" fill={skinTone} />
         </g>
       </g>
 
-         {/* Face Features */}
-         <g fill="#333" stroke="none">
-             {/* Eyes */}
-             <g>
-                <ellipse cx={centerX - eyeOffsetX} cy={eyesY} rx="4" ry="3" fill="white" stroke="#333" strokeWidth="0.5"/>
-                 {eyeType === 'Reptile' ? (
-                  <rect x={centerX - eyeOffsetX - 0.5} y={eyesY - 2} width="1" height="4" fill={eyeColor.toLowerCase()} />
-                ) : (
-                  <circle cx={centerX - eyeOffsetX} cy={eyesY} r="1.5" fill={eyeColor.toLowerCase()} />
-                )}
+      {/* Face Features */}
+      <g fill="#333" stroke="none">
+        {/* Eyes */}
+        <g>
+          <ellipse
+            cx={centerX - eyeOffsetX}
+            cy={eyesY}
+            rx="4"
+            ry="3"
+            fill="white"
+            stroke="#333"
+            strokeWidth="0.5"
+          />
+          {eyeType === "Reptile" ? (
+            <rect
+              x={centerX - eyeOffsetX - 0.5}
+              y={eyesY - 2}
+              width="1"
+              height="4"
+              fill={eyeColor.toLowerCase()}
+            />
+          ) : (
+            <circle
+              cx={centerX - eyeOffsetX}
+              cy={eyesY}
+              r="1.5"
+              fill={eyeColor.toLowerCase()}
+            />
+          )}
 
-                <ellipse cx={centerX + eyeOffsetX} cy={eyesY} rx="4" ry="3" fill="white" stroke="#333" strokeWidth="0.5"/>
-                {eyeType === 'Reptile' ? (
-                  <rect x={centerX + eyeOffsetX - 0.5} y={eyesY - 2} width="1" height="4" fill={eyeColor.toLowerCase()} />
-                ) : (
-                  <circle cx={centerX + eyeOffsetX} cy={eyesY} r="1.5" fill={eyeColor.toLowerCase()} />
-                )}
-             </g>
-            {/* Nose */}
-            <path d={`M ${centerX} ${eyesY + 5} L ${centerX - noseWidth/2} ${eyesY + 5 + noseHeight} L ${centerX + noseWidth/2} ${eyesY + 5 + noseHeight}`} fill="none" stroke="#333" strokeWidth="1" />
-
-            {/* Lips */}
-            <path d={`M ${centerX - lipsWidth/2},${lipsY} Q ${centerX},${lipsY + lipsHeight} ${centerX + lipsWidth/2},${lipsY} Q ${centerX},${lipsY + lipsHeight/2} ${centerX - lipsWidth/2},${lipsY}`} fill="#D68A8A"/>
+          <ellipse
+            cx={centerX + eyeOffsetX}
+            cy={eyesY}
+            rx="4"
+            ry="3"
+            fill="white"
+            stroke="#333"
+            strokeWidth="0.5"
+          />
+          {eyeType === "Reptile" ? (
+            <rect
+              x={centerX + eyeOffsetX - 0.5}
+              y={eyesY - 2}
+              width="1"
+              height="4"
+              fill={eyeColor.toLowerCase()}
+            />
+          ) : (
+            <circle
+              cx={centerX + eyeOffsetX}
+              cy={eyesY}
+              r="1.5"
+              fill={eyeColor.toLowerCase()}
+            />
+          )}
         </g>
-      
+        {/* Nose */}
+        <path
+          d={`M ${centerX} ${eyesY + 5} L ${centerX - noseWidth / 2} ${
+            eyesY + 5 + noseHeight
+          } L ${centerX + noseWidth / 2} ${eyesY + 5 + noseHeight}`}
+          fill="none"
+          stroke="#333"
+          strokeWidth="1"
+        />
+
+        {/* Lips */}
+        <path
+          d={`M ${centerX - lipsWidth / 2},${lipsY} Q ${centerX},${
+            lipsY + lipsHeight
+          } ${centerX + lipsWidth / 2},${lipsY} Q ${centerX},${
+            lipsY + lipsHeight / 2
+          } ${centerX - lipsWidth / 2},${lipsY}`}
+          fill="#D68A8A"
+        />
+      </g>
     </svg>
   );
 };
-
 
 type LivePreviewProps = {
   character: Character;
 };
 
 export function LivePreview({ character }: LivePreviewProps) {
+  const [animationState, setAnimationState] = useState<"idle" | "walk">(
+    "idle"
+  );
 
   return (
     <Card className="sticky top-20">
       <CardHeader>
         <CardTitle>Live Character Preview</CardTitle>
         <CardDescription>
-         This is a real-time preview of your character. Changes to body, face, and skin will be reflected here instantly.
+          This is a real-time preview of your character. Changes to body, face,
+          and skin will be reflected here instantly.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="aspect-square relative flex items-center justify-center overflow-hidden rounded-lg mb-4 bg-muted p-4">
-           <IllustratedModel 
-            height={character.height} 
-            weight={character.weight} 
+          <IllustratedModel
+            height={character.height}
+            weight={character.weight}
             bodyType={character.bodyType}
             skinTone={character.skinTone}
             faceShape={character.faceShape}
@@ -218,18 +478,24 @@ export function LivePreview({ character }: LivePreviewProps) {
             hairType={character.hairType}
             hairLength={character.hairLength}
             hairColor={character.hairColor}
+            animationState={animationState}
           />
         </div>
         <div className="flex gap-2">
-            <Button variant="secondary" className="w-full">
-                Idle
-            </Button>
-             <Button variant="secondary" className="w-full">
-                Walk
-            </Button>
-             <Button variant="default" className="w-full">
-                <Play className="mr-2 h-4 w-4" /> Preview
-            </Button>
+          <Button
+            variant={animationState === "idle" ? "default" : "secondary"}
+            className="w-full"
+            onClick={() => setAnimationState("idle")}
+          >
+            Idle
+          </Button>
+          <Button
+            variant={animationState === "walk" ? "default" : "secondary"}
+            className="w-full"
+            onClick={() => setAnimationState("walk")}
+          >
+            <Play className="mr-2 h-4 w-4" /> Walk
+          </Button>
         </div>
       </CardContent>
     </Card>
