@@ -83,7 +83,7 @@ export function LivePreview({ character }: LivePreviewProps) {
       <CardHeader>
         <CardTitle>Live Character Preview</CardTitle>
         <CardDescription>
-         This is a live preview to understand how the character looks. Final AI output will be generated later.
+         This is a real-time preview of your character. Changes to body, face, and skin will be reflected here instantly.
         </CardDescription>
       </CardHeader>
       <CardContent>
