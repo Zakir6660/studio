@@ -13,15 +13,18 @@ import { SkinCard } from "./skin-card";
 import { ClothingCard } from "./clothing-card";
 import { ExtrasCard } from "./extras-card";
 import { Button } from "../ui/button";
-import { Save, Trash2, Edit, Check, FilePlus } from "lucide-react";
+import { Save, Trash2, Edit, Check, FilePlus, Copy, ChevronDown, Download } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Input } from "../ui/input";
+import { Label } from "../ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { BrandKitManager } from "./brand-kit-manager";
 import { ProjectManager } from "./project-manager";
 import { ExportHistoryManager } from "./export-history-manager";
 import { FeedbackManager } from "./feedback-manager";
 import { OnboardingGuide } from "./onboarding-guide";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 const initialCharacter: Character = {
   gender: "Female",
@@ -135,6 +138,8 @@ export function CharacterForm() {
   });
   
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [isNewProjectDialogOpen, setNewProjectDialogOpen] = useState(false);
+  const [newProjectNameForAction, setNewProjectNameForAction] = useState('');
 
   const { toast } = useToast();
 
@@ -253,6 +258,17 @@ export function CharacterForm() {
     };
     setProjects(prev => [...prev, newProject]);
     setActiveProjectId(newProject.id);
+  };
+  
+  const handleCreateNewProjectFromAction = () => {
+    if (!newProjectNameForAction.trim()) {
+        toast({ variant: 'destructive', title: 'Error', description: 'A project name is required.' });
+        return;
+    }
+    handleNewProject(newProjectNameForAction);
+    toast({ title: 'Project Created', description: `Now working on your new project: "${newProjectNameForAction}".` });
+    setNewProjectDialogOpen(false);
+    setNewProjectNameForAction('');
   };
 
   const handleDuplicateProject = (id: string) => {
@@ -397,6 +413,61 @@ export function CharacterForm() {
   return (
     <>
     {showOnboarding && <OnboardingGuide onComplete={handleOnboardingComplete} />}
+     <div className="sticky top-14 lg:top-[60px] z-20 bg-background/95 backdrop-blur-sm py-2 px-4 mb-4 border-b flex items-center flex-wrap gap-2 -mx-4">
+        <Dialog open={isNewProjectDialogOpen} onOpenChange={setNewProjectDialogOpen}>
+            <DialogTrigger asChild>
+                <Button variant="outline" size="sm"><FilePlus className="mr-2 h-4 w-4" /> New Project</Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader><DialogTitle>Create New Project</DialogTitle></DialogHeader>
+                <div className="space-y-2">
+                    <Label htmlFor="new-project-name-action">Project Name</Label>
+                    <Input id="new-project-name-action" value={newProjectNameForAction} onChange={(e) => setNewProjectNameForAction(e.target.value)} placeholder="e.g., Winter Promo"/>
+                </div>
+                <Button onClick={handleCreateNewProjectFromAction}>Create Project</Button>
+            </DialogContent>
+        </Dialog>
+
+        <Button variant="outline" size="sm" onClick={() => handleDuplicateProject(activeProjectId!)} disabled={!activeProjectId}>
+            <Copy className="mr-2 h-4 w-4" /> Duplicate
+        </Button>
+        
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" disabled={templates.length === 0}>
+                    Apply Template <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+                {templates.length > 0 ? templates.map(template => (
+                    <DropdownMenuItem key={template.id} onClick={() => handleLoadTemplate(template)}>
+                        {template.name}
+                    </DropdownMenuItem>
+                )) : <DropdownMenuItem disabled>No templates saved</DropdownMenuItem>}
+            </DropdownMenuContent>
+        </DropdownMenu>
+
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" disabled={brandKits.length === 0}>
+                    Apply Brand Kit <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+                {brandKits.length > 0 ? brandKits.map(kit => (
+                    <DropdownMenuItem key={kit.id} onClick={() => setActiveBrandKitId(kit.id)}>
+                        {kit.name}
+                    </DropdownMenuItem>
+                )) : <DropdownMenuItem disabled>No brand kits</DropdownMenuItem>}
+            </DropdownMenuContent>
+        </DropdownMenu>
+
+        <div className="flex-grow"></div>
+
+        <Button size="sm" onClick={() => updateSettings({ isCaptureMode: true })}>
+            <Download className="mr-2 h-4 w-4" /> Export
+        </Button>
+    </div>
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <div className="lg:col-span-2 space-y-4">
         <div id="project-manager-card">
