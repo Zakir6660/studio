@@ -1,6 +1,6 @@
 "use client";
 
-import { Character, LivePreviewSettings } from "@/lib/types";
+import { Character, LivePreviewSettings, ExportRecord } from "@/lib/types";
 import {
   Card,
   CardContent,
@@ -704,9 +704,10 @@ type LivePreviewProps = {
   character: Character;
   settings: LivePreviewSettings;
   updateSettings: (updates: Partial<LivePreviewSettings>) => void;
+  onExport: (newExport: Omit<ExportRecord, 'id' | 'version' | 'timestamp'>) => void;
 };
 
-export function LivePreview({ character, settings, updateSettings }: LivePreviewProps) {
+export function LivePreview({ character, settings, updateSettings, onExport }: LivePreviewProps) {
   const { toast } = useToast();
   const {
     animationState,
@@ -866,6 +867,17 @@ export function LivePreview({ character, settings, updateSettings }: LivePreview
         useCORS: true,
         backgroundColor: null, // Keep background from DOM
       });
+
+      // Log to history before download
+      const thumbnail = canvas.toDataURL("image/png", 0.5);
+      onExport({
+        thumbnail,
+        type: 'Image',
+        aspectRatio,
+        character,
+        settings,
+      });
+
       const link = document.createElement('a');
       link.download = 'character-image.png';
       link.href = canvas.toDataURL('image/png');
@@ -907,6 +919,17 @@ export function LivePreview({ character, settings, updateSettings }: LivePreview
     setIsExporting(true);
 
     try {
+        // Capture thumbnail before starting recording
+        const canvas = await html2canvas(previewRef.current, { allowTaint: true, useCORS: true, backgroundColor: null });
+        const thumbnail = canvas.toDataURL("image/png", 0.5);
+        onExport({
+            thumbnail,
+            type: 'Video',
+            aspectRatio,
+            character,
+            settings,
+        });
+
         const stream = (previewRef.current as any).captureStream(25); // 25 fps
         const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
         const chunks: Blob[] = [];

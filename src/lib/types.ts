@@ -74,6 +74,17 @@ export type BrandKit = {
   watermarkText: string;
 };
 
+export type ExportRecord = {
+  id: string;
+  thumbnail: string; // data URI
+  type: 'Image' | 'Video';
+  aspectRatio: '9:16' | '1:1' | '16:9';
+  timestamp: string; // ISO string
+  version: number;
+  character: Character;
+  settings: LivePreviewSettings;
+};
+
 export type Project = {
   id: string;
   name: string;
@@ -81,4 +92,5 @@ export type Project = {
   settings: LivePreviewSettings;
   activeTemplateId: string | null;
   activeBrandKitId: string | null;
+  exportHistory: ExportRecord[];
 };

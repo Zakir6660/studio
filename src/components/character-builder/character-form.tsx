@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { Accordion } from "@/components/ui/accordion";
 import { LivePreview } from "./live-preview";
-import { Character, AdTemplate, LivePreviewSettings, BrandKit, Project } from "@/lib/types";
+import { Character, AdTemplate, LivePreviewSettings, BrandKit, Project, ExportRecord } from "@/lib/types";
 import { BodyCard } from "./body-card";
 import { FaceCard } from "./face-card";
 import { EyesCard } from "./eyes-card";
@@ -18,6 +18,7 @@ import { Input } from "../ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { BrandKitManager } from "./brand-kit-manager";
 import { ProjectManager } from "./project-manager";
+import { ExportHistoryManager } from "./export-history-manager";
 
 const initialCharacter: Character = {
   gender: "Female",
@@ -74,6 +75,7 @@ const defaultProject: Project = {
   settings: initialSettings,
   activeTemplateId: null,
   activeBrandKitId: null,
+  exportHistory: [],
 }
 
 export function CharacterForm() {
@@ -133,6 +135,7 @@ export function CharacterForm() {
       settings: initialSettings,
       activeTemplateId: null,
       activeBrandKitId: null,
+      exportHistory: [],
     };
     setProjects(prev => [...prev, newProject]);
     setActiveProjectId(newProject.id);
@@ -234,6 +237,51 @@ export function CharacterForm() {
     toast({ title: 'Template Renamed!' });
   };
 
+  const handleExport = (newExportData: Omit<ExportRecord, 'id' | 'version' | 'timestamp'>) => {
+    if (!activeProjectId) return;
+
+    setProjects(prevProjects => {
+      const newProjects = prevProjects.map(p => {
+        if (p.id === activeProjectId) {
+          const newVersion = (p.exportHistory?.length || 0) + 1;
+          const newExport: ExportRecord = {
+            ...newExportData,
+            id: new Date().toISOString() + Math.random(),
+            timestamp: new Date().toISOString(),
+            version: newVersion,
+          };
+          const updatedHistory = [newExport, ...(p.exportHistory || [])];
+          return { ...p, exportHistory: updatedHistory };
+        }
+        return p;
+      });
+      return newProjects;
+    });
+    toast({ title: 'Export Added to History', description: 'Your export has been logged in the project history.' });
+  };
+
+  const handleRestoreVersion = (record: ExportRecord) => {
+    setCharacter(record.character);
+    setSettings(record.settings);
+    toast({ title: 'Version Restored', description: `Restored to V${record.version} from project history.` });
+  };
+
+  const handleDuplicateFromHistory = (record: ExportRecord) => {
+    const newProject: Project = {
+      id: new Date().toISOString(),
+      name: `${projects.find(p => p.id === activeProjectId)?.name || 'Project'} (V${record.version} Copy)`,
+      character: record.character,
+      settings: record.settings,
+      activeTemplateId: null,
+      activeBrandKitId: null,
+      exportHistory: [],
+    };
+    setProjects(prev => [...prev, newProject]);
+    setActiveProjectId(newProject.id);
+    toast({ title: 'Project Duplicated from History!', description: `Switched to new project "${newProject.name}".` });
+  };
+
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <div className="lg:col-span-2 space-y-4">
@@ -296,6 +344,11 @@ export function CharacterForm() {
                 )}
             </CardContent>
         </Card>
+        <ExportHistoryManager
+            history={projects.find(p => p.id === activeProjectId)?.exportHistory || []}
+            onRestore={handleRestoreVersion}
+            onDuplicate={handleDuplicateFromHistory}
+        />
         <div className="flex gap-4">
             <Button size="lg" className="w-full" onClick={handleSaveProject}>
                 <Save className="mr-2 h-4 w-4"/>
@@ -308,7 +361,12 @@ export function CharacterForm() {
         </div>
       </div>
       <div className="lg:col-span-1">
-        <LivePreview character={character} settings={settings} updateSettings={updateSettings} />
+        <LivePreview 
+            character={character} 
+            settings={settings} 
+            updateSettings={updateSettings}
+            onExport={handleExport}
+        />
       </div>
     </div>
   );
