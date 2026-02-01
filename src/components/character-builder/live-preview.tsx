@@ -30,6 +30,7 @@ type IllustratedModelProps = Pick<
   | "hairColor"
 > & {
   animationState: "idle" | "walk";
+  expressionState: "neutral" | "smile" | "serious" | "talking";
 };
 
 const IllustratedModel = ({
@@ -48,6 +49,7 @@ const IllustratedModel = ({
   hairLength,
   hairColor,
   animationState,
+  expressionState,
 }: IllustratedModelProps) => {
   // Normalize values to a 0-1 range
   const heightFactor = (height - 140) / (220 - 140);
@@ -251,6 +253,45 @@ const IllustratedModel = ({
     );
   }
 
+  // Expressions
+  let lipsPath;
+  let lipsProps: React.SVGProps<SVGPathElement> = {
+    fill: "#D68A8A",
+  };
+
+  switch (expressionState) {
+    case "smile":
+      lipsPath = `M ${centerX - lipsWidth / 2},${lipsY + 2} C ${
+        centerX - lipsWidth / 4
+      },${lipsY + lipsHeight} ${centerX + lipsWidth / 4},${
+        lipsY + lipsHeight
+      } ${centerX + lipsWidth / 2},${lipsY + 2}`;
+      break;
+    case "serious":
+      lipsPath = `M ${centerX - lipsWidth / 2},${
+        lipsY + lipsHeight / 2
+      } H ${centerX + lipsWidth / 2}`;
+      lipsProps = {
+        stroke: "#A06A6A",
+        strokeWidth: 1.5,
+        fill: "none",
+      };
+      break;
+    case "talking":
+      lipsPath = `M ${centerX - lipsWidth / 2},${lipsY} Q ${centerX},${
+        lipsY + lipsHeight
+      } ${centerX + lipsWidth / 2},${lipsY} Z`;
+      lipsProps.className = "talking-mouth";
+      break;
+    case "neutral":
+    default:
+      lipsPath = `M ${centerX - lipsWidth / 2},${lipsY} Q ${centerX},${
+        lipsY + lipsHeight / 2
+      } ${centerX + lipsWidth / 2},${lipsY} Q ${centerX},${
+        lipsY + lipsHeight / 4
+      } ${centerX - lipsWidth / 2},${lipsY}`;
+  }
+
   const styles = `
     .idle .torso {
         animation: idle-breath 3s ease-in-out infinite;
@@ -282,6 +323,14 @@ const IllustratedModel = ({
     @keyframes walk-swing-2 {
         0%, 100% { transform: rotate(15deg); }
         50% { transform: rotate(-20deg); }
+    }
+    @keyframes talking {
+        0%, 100% { transform: scaleY(0.3); }
+        50% { transform: scaleY(1); }
+    }
+    .talking-mouth {
+        transform-origin: center;
+        animation: talking 0.5s ease-in-out infinite;
     }
   `;
 
@@ -430,14 +479,7 @@ const IllustratedModel = ({
         />
 
         {/* Lips */}
-        <path
-          d={`M ${centerX - lipsWidth / 2},${lipsY} Q ${centerX},${
-            lipsY + lipsHeight
-          } ${centerX + lipsWidth / 2},${lipsY} Q ${centerX},${
-            lipsY + lipsHeight / 2
-          } ${centerX - lipsWidth / 2},${lipsY}`}
-          fill="#D68A8A"
-        />
+        <path d={lipsPath} {...lipsProps} />
       </g>
     </svg>
   );
@@ -451,6 +493,9 @@ export function LivePreview({ character }: LivePreviewProps) {
   const [animationState, setAnimationState] = useState<"idle" | "walk">(
     "idle"
   );
+  const [expressionState, setExpressionState] = useState<
+    "neutral" | "smile" | "serious" | "talking"
+  >("neutral");
 
   return (
     <Card className="sticky top-20">
@@ -479,9 +524,10 @@ export function LivePreview({ character }: LivePreviewProps) {
             hairLength={character.hairLength}
             hairColor={character.hairColor}
             animationState={animationState}
+            expressionState={expressionState}
           />
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 mb-2">
           <Button
             variant={animationState === "idle" ? "default" : "secondary"}
             className="w-full"
@@ -495,6 +541,32 @@ export function LivePreview({ character }: LivePreviewProps) {
             onClick={() => setAnimationState("walk")}
           >
             <Play className="mr-2 h-4 w-4" /> Walk
+          </Button>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            variant={expressionState === "neutral" ? "default" : "secondary"}
+            onClick={() => setExpressionState("neutral")}
+          >
+            Neutral
+          </Button>
+          <Button
+            variant={expressionState === "smile" ? "default" : "secondary"}
+            onClick={() => setExpressionState("smile")}
+          >
+            Smile
+          </Button>
+          <Button
+            variant={expressionState === "serious" ? "default" : "secondary"}
+            onClick={() => setExpressionState("serious")}
+          >
+            Serious
+          </Button>
+          <Button
+            variant={expressionState === "talking" ? "default" : "secondary"}
+            onClick={() => setExpressionState("talking")}
+          >
+            Talking
           </Button>
         </div>
       </CardContent>
