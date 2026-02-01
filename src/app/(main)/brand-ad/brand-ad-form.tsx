@@ -35,7 +35,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, BotMessageSquare } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { adScriptTemplates } from "@/lib/data";
+import { adScriptTemplates, voiceStyles, tones } from "@/lib/data";
 import { Label } from "@/components/ui/label";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -50,8 +50,8 @@ const brandAdSchema = z.object({
       ".jpg, .jpeg, .png and .webp files are accepted."
     ),
   adScript: z.string().min(10, "Ad script must be at least 10 characters.").max(500),
-  aiVoiceGender: z.enum(["male", "female", "neutral"]),
-  aiVoiceEmotion: z.enum(["confident", "friendly", "excited"]),
+  aiVoice: z.string(),
+  aiVoiceTone: z.enum(["Friendly", "Professional", "Sales"]),
 });
 
 type BrandAdFormValues = z.infer<typeof brandAdSchema>;
@@ -66,8 +66,8 @@ export function BrandAdForm() {
     resolver: zodResolver(brandAdSchema),
     defaultValues: {
       adScript: "",
-      aiVoiceGender: "female",
-      aiVoiceEmotion: "friendly",
+      aiVoice: "Female (Confident)",
+      aiVoiceTone: "Friendly",
     },
   });
 
@@ -156,16 +156,18 @@ export function BrandAdForm() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
-                  name="aiVoiceGender"
+                  name="aiVoice"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>AI Voice Gender</FormLabel>
+                      <FormLabel>AI Voice Style</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
                         <SelectContent>
-                          <SelectItem value="female">Female</SelectItem>
-                          <SelectItem value="male">Male</SelectItem>
-                          <SelectItem value="neutral">Neutral</SelectItem>
+                          {voiceStyles.map((style) => (
+                            <SelectItem key={style.id} value={style.name}>
+                              {style.name}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -174,16 +176,18 @@ export function BrandAdForm() {
                 />
                 <FormField
                   control={form.control}
-                  name="aiVoiceEmotion"
+                  name="aiVoiceTone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>AI Voice Emotion</FormLabel>
+                      <FormLabel>AI Voice Tone</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
                         <SelectContent>
-                          <SelectItem value="friendly">Friendly</SelectItem>
-                          <SelectItem value="confident">Confident</SelectItem>
-                          <SelectItem value="excited">Excited</SelectItem>
+                          {tones.map((tone) => (
+                            <SelectItem key={tone} value={tone}>
+                              {tone}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                        <FormMessage />

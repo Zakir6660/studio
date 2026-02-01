@@ -14,16 +14,17 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import wav from 'wav';
+import { voiceStyles } from '@/lib/data';
 
 const GenerateAiVoiceOverInputSchema = z.object({
   text: z.string().describe('The text to convert to speech.'),
-  voice: z.enum(['Male', 'Female', 'Neutral']).describe('The voice type to use.'),
-  language: z.enum(['English', 'Hindi', 'Hinglish']).describe('The language of the text.'),
+  voice: z.string().describe('The voice style to use.'),
+  language: z.enum(['English', 'Hindi', 'Spanish', 'Portuguese', 'French', 'Arabic']).describe('The language of the text.'),
   speed: z.number().min(0.5).max(2).default(1).describe('The speed of the speech (0.5-2).'),
   pitch: z.number().min(-5).max(5).default(0).describe('The pitch of the speech (-5 to 5).'),
-  emotion: z
-    .enum(['Confident', 'Friendly', 'Excited'])
-    .describe('The emotion to convey in the speech.'),
+  tone: z
+    .enum(['Friendly', 'Professional', 'Sales'])
+    .describe('The tone to convey in the speech.'),
 });
 
 export type GenerateAiVoiceOverInput = z.infer<typeof GenerateAiVoiceOverInputSchema>;
@@ -50,25 +51,12 @@ const generateAiVoiceOverFlow = ai.defineFlow(
     const {
       text,
       voice,
-      language,
-      speed,
-      pitch,
-      emotion,
     } = input;
 
     // Map input parameters to TTS configuration
-    const voiceName = (() => {
-      switch (voice) {
-        case 'Male':
-          return 'Algenib'; // Example male voice
-        case 'Female':
-          return 'Achernar'; // Example female voice
-        case 'Neutral':
-          return 'Geminus'; // Example neutral voice
-        default:
-          return 'Algenib';
-      }
-    })();
+    const selectedVoice = voiceStyles.find(style => style.name === voice);
+    const voiceName = selectedVoice ? selectedVoice.voiceName : 'Algenib';
+
 
     const { media } = await ai.generate({
       model: 'googleai/gemini-2.5-flash-preview-tts',

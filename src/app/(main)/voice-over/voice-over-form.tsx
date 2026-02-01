@@ -8,7 +8,6 @@ import { handleGenerateVoiceOver } from "@/app/actions";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -34,14 +33,15 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Volume2 } from "lucide-react";
+import { languages, voiceStyles, tones } from "@/lib/data";
 
 const voiceOverSchema = z.object({
   text: z.string().min(10, "Please enter at least 10 characters.").max(500),
-  voice: z.enum(["Male", "Female", "Neutral"]),
-  language: z.enum(["English", "Hindi", "Hinglish"]),
+  voice: z.string(),
+  language: z.enum(["English", "Hindi", "Spanish", "Portuguese", "French", "Arabic"]),
   speed: z.number().min(0.5).max(2),
   pitch: z.number().min(-5).max(5),
-  emotion: z.enum(["Confident", "Friendly", "Excited"]),
+  tone: z.enum(["Friendly", "Professional", "Sales"]),
 });
 
 type VoiceOverFormValues = z.infer<typeof voiceOverSchema>;
@@ -55,11 +55,11 @@ export function VoiceOverForm() {
     resolver: zodResolver(voiceOverSchema),
     defaultValues: {
       text: "",
-      voice: "Female",
+      voice: "Female (Soft)",
       language: "English",
       speed: 1,
       pitch: 0,
-      emotion: "Friendly",
+      tone: "Friendly",
     },
   });
 
@@ -119,7 +119,7 @@ export function VoiceOverForm() {
                   name="voice"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Voice</FormLabel>
+                      <FormLabel>Voice Style</FormLabel>
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
@@ -130,9 +130,11 @@ export function VoiceOverForm() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="Male">Male</SelectItem>
-                          <SelectItem value="Female">Female</SelectItem>
-                          <SelectItem value="Neutral">Neutral</SelectItem>
+                          {voiceStyles.map((style) => (
+                            <SelectItem key={style.id} value={style.name}>
+                              {style.name}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -155,9 +157,9 @@ export function VoiceOverForm() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="English">English</SelectItem>
-                          <SelectItem value="Hindi">Hindi</SelectItem>
-                          <SelectItem value="Hinglish">Hinglish</SelectItem>
+                          {languages.map((language) => (
+                            <SelectItem key={language} value={language}>{language}</SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -166,23 +168,23 @@ export function VoiceOverForm() {
                 />
                  <FormField
                   control={form.control}
-                  name="emotion"
+                  name="tone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Emotion</FormLabel>
+                      <FormLabel>Tone</FormLabel>
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select an emotion" />
+                            <SelectValue placeholder="Select a tone" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="Confident">Confident</SelectItem>
-                          <SelectItem value="Friendly">Friendly</SelectItem>
-                          <SelectItem value="Excited">Excited</SelectItem>
+                           {tones.map((tone) => (
+                            <SelectItem key={tone} value={tone}>{tone}</SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -250,6 +252,7 @@ export function VoiceOverForm() {
                     <p className="text-muted-foreground text-center">Your generated voice over will appear here.</p>
                 )}
             </div>
+            <CardDescription className="mt-4 text-center">Note: More languages and voice styles are coming soon.</CardDescription>
           </CardContent>
         </Card>
     </div>

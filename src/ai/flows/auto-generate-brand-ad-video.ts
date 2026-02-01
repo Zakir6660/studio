@@ -15,10 +15,10 @@ const AutoGenerateBrandAdVideoInputSchema = z.object({
   productMediaDataUri: z
     .string()
     .describe(
-      'A photo or video of the product, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.'  ),
+      "A photo or video of the product, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."  ),
   adScript: z.string().describe('The ad script for the AI voice to read.'),
-  aiVoiceGender: z.enum(['male', 'female', 'neutral']).describe('The gender of the AI voice.'),
-  aiVoiceEmotion: z.enum(['confident', 'friendly', 'excited']).describe('The emotion of the AI voice.'),
+  aiVoice: z.string().describe('The voice style to use.'),
+  aiVoiceTone: z.enum(['Friendly', 'Professional', 'Sales']).describe('The tone of the AI voice.'),
 });
 export type AutoGenerateBrandAdVideoInput = z.infer<typeof AutoGenerateBrandAdVideoInputSchema>;
 
@@ -37,8 +37,8 @@ const prompt = ai.definePrompt({
 
 Product Media: {{media url=productMediaDataUri}}
 Ad Script: {{{adScript}}}
-AI Voice Gender: {{{aiVoiceGender}}}
-AI Voice Emotion: {{{aiVoiceEmotion}}}`,
+AI Voice: {{{aiVoice}}}
+AI Voice Tone: {{{aiVoiceTone}}}`,
 });
 
 async function toWav(
@@ -77,6 +77,13 @@ const autoGenerateBrandAdVideoFlow = ai.defineFlow(
   async input => {
     // Mock video generation (replace with actual AI video generation logic later)
     const mockVideoDataUri = 'data:video/mp4;base64,TBD...';
+    
+    const voiceName = (() => {
+      if (input.aiVoice.startsWith('Female')) return 'Achernar';
+      if (input.aiVoice.startsWith('Neutral')) return 'Geminus';
+      return 'Algenib'; // Male or default
+    })();
+
     // Generate AI voice-over
     const { media } = await ai.generate({
       model: 'googleai/gemini-2.5-flash-preview-tts',
@@ -84,7 +91,7 @@ const autoGenerateBrandAdVideoFlow = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: input.aiVoiceGender === 'male' ? 'Algenib' : input.aiVoiceGender === 'female' ? 'Achernar' : 'Algenib' },
+            prebuiltVoiceConfig: { voiceName },
           },
         },
       },

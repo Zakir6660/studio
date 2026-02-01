@@ -40,3 +40,15 @@ export const adScriptTemplates = [
     template: 'Craving something delicious? Taste the incredible flavors of {product_name}. Pure ingredients, unforgettable taste. Grab one now!',
   },
 ];
+
+export const voiceStyles = [
+  { id: 'male-calm', name: 'Male (Calm)', voiceName: 'Algenib' },
+  { id: 'male-energetic', name: 'Male (Energetic)', voiceName: 'Algenib' },
+  { id: 'female-soft', name: 'Female (Soft)', voiceName: 'Achernar' },
+  { id: 'female-confident', name: 'Female (Confident)', voiceName: 'Achernar' },
+  { id: 'neutral', name: 'Neutral', voiceName: 'Geminus' },
+];
+
+export const languages = ['English', 'Hindi', 'Spanish', 'Portuguese', 'French', 'Arabic'];
+
+export const tones = ['Friendly', 'Professional', 'Sales'];
