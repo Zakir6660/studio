@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -26,11 +25,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 
 import {
   Sidebar,
@@ -38,10 +34,7 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarFooter,
 } from '@/components/ui/sidebar';
-import { Button } from '../ui/button';
-import { useAppData } from '@/app/(main)/_context/app-context';
 
 const navItems = [
   { href: '/analytics', icon: BarChart3, label: 'Dashboard' },
@@ -68,15 +61,6 @@ const bottomNavItems = [
 
 export function SidebarNav() {
   const pathname = usePathname();
-  const { authUser, logout } = useAppData();
-
-  const getInitials = (name: string) => {
-    const names = name.split(' ');
-    if (names.length > 1) {
-      return `${names[0][0]}${names[names.length - 1][0]}`.toUpperCase();
-    }
-    return name.substring(0, 2).toUpperCase();
-  };
 
   return (
     <Sidebar collapsible="icon" className="group-data-[collapsible=icon]:w-14">
@@ -141,51 +125,6 @@ export function SidebarNav() {
             </SidebarMenuItem>
         ))}
       </SidebarMenu>
-      <SidebarFooter className="p-2.5">
-          {authUser ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="w-full justify-start group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:w-auto p-2 h-auto">
-                   <Avatar className="h-8 w-8">
-                        <AvatarFallback>{getInitials(authUser.name)}</AvatarFallback>
-                    </Avatar>
-                   <div className="group-data-[collapsible=icon]:hidden ml-2 text-left">
-                        <p className="text-sm font-medium">{authUser.name}</p>
-                        <p className="text-xs text-muted-foreground">{authUser.email}</p>
-                   </div>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent side="right" align="end" className="w-56 mb-2">
-                <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <Link href="/settings">
-                    <DropdownMenuItem>
-                        <Settings className="mr-2" />
-                        <span>Settings</span>
-                    </DropdownMenuItem>
-                </Link>
-                <Link href="/pricing">
-                    <DropdownMenuItem>
-                        <Star className="mr-2" />
-                        <span>Upgrade Plan</span>
-                    </DropdownMenuItem>
-                </Link>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={logout} className="text-destructive focus:text-destructive focus:bg-destructive/10">
-                  <LogOut className="mr-2" />
-                  <span>Log out</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <Link href="/login" className="w-full">
-              <Button variant="outline" className="w-full justify-start group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:w-auto p-2">
-                  <User className="h-4 w-4" />
-                  <span className="group-data-[collapsible=icon]:hidden ml-2">Login</span>
-              </Button>
-            </Link>
-          )}
-      </SidebarFooter>
     </Sidebar>
   );
 }

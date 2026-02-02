@@ -219,7 +219,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem('virtubrand_currentUser');
     localStorage.removeItem('virtubrand_userTier');
     setAuthUser(null);
-    toast({ title: 'Logged Out', description: 'You have been successfully logged out.' });
+    toast({ title: 'Logged Out', description: 'You’ve been logged out safely.' });
     router.push('/login');
   }, [router, toast]);
 
