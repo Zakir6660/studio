@@ -89,7 +89,7 @@ export default function SignupPage() {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Name</FormLabel>
+                      <FormLabel>Full Name</FormLabel>
                       <FormControl>
                         <Input placeholder="Your Name" {...field} />
                       </FormControl>
@@ -127,7 +127,7 @@ export default function SignupPage() {
               <CardFooter className="flex-col gap-4">
                 <Button type="submit" className="w-full" disabled={isPending}>
                   {isPending && <Loader2 className="mr-2 animate-spin" />}
-                  Sign Up
+                  Create Account
                 </Button>
                 <p className="text-sm text-muted-foreground">
                   Already have an account?{' '}
@@ -135,6 +135,9 @@ export default function SignupPage() {
                     Log In
                   </Link>
                 </p>
+                <p className="text-xs text-muted-foreground text-center pt-2">
+                    By signing up, you agree to our terms.
+                 </p>
               </CardFooter>
             </form>
           </Form>
