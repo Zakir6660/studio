@@ -65,6 +65,7 @@ const aiToolsNavItems = [
 const bottomNavItems = [
     { href: '/settings', icon: Settings, label: 'Profile & Settings' },
     { href: '/pricing', icon: Star, label: 'Pricing & Upgrade' },
+    { href: '/legal', icon: Shield, label: 'Legal & Disclosure' },
 ]
 
 export function SidebarNav() {

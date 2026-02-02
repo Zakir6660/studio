@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -35,7 +36,7 @@ function LandingFooter() {
   return (
     <footer className="bg-muted">
       <div className="container mx-auto py-8 px-4 md:px-6 text-center text-muted-foreground">
-        <p>&copy; {new Date().getFullYear()} Influencer Automation Studio (IAS). All Rights Reserved.</p>
+        <p className="text-sm">&copy; {new Date().getFullYear()} Influencer Automation Studio (IAS). All Rights Reserved. | <Link href="/legal" className="hover:underline">Legal & AI Disclosure</Link></p>
       </div>
     </footer>
   );
