@@ -13,7 +13,6 @@ import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { IllustratedModel } from '@/components/character-builder/illustrated-model';
 import { Loader2, Video, Sparkles, Lock } from 'lucide-react';
-import { FormDescription } from '@/components/ui/form';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
@@ -178,11 +177,11 @@ export function HybridAdForm({ userTier }: { userTier: 'free' | 'pro' | 'premium
                     disabled={userTier !== 'premium'}
                 />
                 {userTier !== 'premium' ? (
-                    <FormDescription className="text-primary">
+                    <p className="text-sm text-primary">
                         Uploading your own video footage is a Premium feature.
-                    </FormDescription>
+                    </p>
                 ) : (
-                    <FormDescription>Upload your real-world footage to serve as the background.</FormDescription>
+                    <p className="text-sm text-muted-foreground">Upload your real-world footage to serve as the background.</p>
                 )}
             </div>
             
@@ -224,7 +223,7 @@ export function HybridAdForm({ userTier }: { userTier: 'free' | 'pro' | 'premium
                 <div className="space-y-2">
                     <Label>Generated Script</Label>
                     <Textarea value={script} readOnly rows={4} className="bg-muted" />
-                    <FormDescription>This script was generated from your prompt.</FormDescription>
+                    <p className="text-sm text-muted-foreground">This script was generated from your prompt.</p>
                 </div>
             )}
 
@@ -248,7 +247,7 @@ export function HybridAdForm({ userTier }: { userTier: 'free' | 'pro' | 'premium
                     <Switch id="influencer-visible" checked={isInfluencerVisible} onCheckedChange={setIsInfluencerVisible}/>
                     <Label htmlFor="influencer-visible">Show Presenter</Label>
                 </div>
-                <FormDescription className="pl-8">Toggle the visibility of the AI presenter overlay.</FormDescription>
+                <p className="text-sm text-muted-foreground pl-8">Toggle the visibility of the AI presenter overlay.</p>
             </div>
             <div className="space-y-2">
                 <Label>Presenter Position</Label>
@@ -262,24 +261,24 @@ export function HybridAdForm({ userTier }: { userTier: 'free' | 'pro' | 'premium
                         <SelectItem value="intro">Intro Only (5s)</SelectItem>
                     </SelectContent>
                 </Select>
-                 <FormDescription>Where the presenter appears on screen.</FormDescription>
+                 <p className="text-sm text-muted-foreground">Where the presenter appears on screen.</p>
             </div>
              <div className="space-y-2">
               <Label>Presenter Size: {influencerSize}%</Label>
               <Slider value={[influencerSize]} onValueChange={([val]) => setInfluencerSize(val)} min={10} max={80} step={1}/>
-               <FormDescription>How large the presenter overlay is, as a percentage of the video width.</FormDescription>
+               <p className="text-sm text-muted-foreground">How large the presenter overlay is, as a percentage of the video width.</p>
             </div>
             <div className="space-y-2">
               <Label>Background Opacity: {Math.round(influencerBgOpacity * 100)}%</Label>
               <Slider value={[influencerBgOpacity]} onValueChange={([val]) => setInfluencerBgOpacity(val)} min={0} max={1} step={0.1}/>
-               <FormDescription>Controls the visibility of the presenter's background frame. 0% is fully transparent.</FormDescription>
+               <p className="text-sm text-muted-foreground">Controls the visibility of the presenter's background frame. 0% is fully transparent.</p>
             </div>
             <div className="space-y-2">
               <div className="flex items-center space-x-2">
                   <Switch id="talking-anim" checked={isTalking} onCheckedChange={setIsTalking} disabled={!script} />
                   <Label htmlFor="talking-anim">Talking Animation</Label>
               </div>
-              <FormDescription className="pl-8">Simulates a talking motion based on the generated script.</FormDescription>
+              <p className="text-sm text-muted-foreground pl-8">Simulates a talking motion based on the generated script.</p>
             </div>
           </CardContent>
           <CardFooter className="flex-col items-start gap-2">
