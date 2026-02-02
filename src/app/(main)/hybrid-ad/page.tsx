@@ -12,7 +12,7 @@ import { useAppData } from "../_context/app-context";
 const steps = [
   { icon: Upload, title: "Step 1: Upload Video", description: "Start with your real-world footage." },
   { icon: User, title: "Step 2: Select Influencer", description: "Choose a character from your projects." },
-  { icon: Layout, title: "Step 3: Adjust Settings", description: "Position and style your AI presenter." },
+  { icon: Layout, title: "Step 3: Adjust Presenter", description: "Position and style your AI presenter." },
   { icon: Sparkles, title: "Step 4: Generate Ad", description: "Combine everything into your final ad." },
 ];
 
@@ -67,7 +67,7 @@ export default function HybridAdPage() {
   return (
     <div>
       <PageHeader
-        title="Hybrid Ad Mode"
+        title="AI Presenter Mode"
         description="Combine real-world footage with your AI influencer for dynamic, engaging ads."
       />
       <TierSelector userTier={userTier} setUserTier={setUserTier} />

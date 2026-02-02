@@ -11,7 +11,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
-import { SubtitleStyle } from '@/lib/types';
 import { IllustratedModel } from '@/components/character-builder/illustrated-model';
 import { Loader2, Video, Sparkles, Lock } from 'lucide-react';
 import { FormDescription } from '@/components/ui/form';
@@ -165,7 +164,7 @@ export function HybridAdForm({ userTier }: { userTier: 'free' | 'pro' | 'premium
       <div className="lg:col-span-2">
         <Card>
           <CardHeader>
-            <CardTitle>Hybrid Ad Settings</CardTitle>
+            <CardTitle>AI Presenter Settings</CardTitle>
             <CardDescription>Upload your video and configure your AI influencer overlay.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -223,7 +222,7 @@ export function HybridAdForm({ userTier }: { userTier: 'free' | 'pro' | 'premium
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2 pt-2">
                   {presets.map(preset => (
                       <Button key={preset.name} variant="outline" onClick={() => applyPreset(preset)} disabled={!character || userTier !== 'premium'}>
-                          {userTier !== 'premium' && <Lock className="mr-2" />}
+                          {userTier !== 'premium' && <Lock className="h-4 w-4 mr-2" />}
                           {preset.name}
                       </Button>
                   ))}
@@ -235,12 +234,12 @@ export function HybridAdForm({ userTier }: { userTier: 'free' | 'pro' | 'premium
             <div className="space-y-2">
                 <div className="flex items-center space-x-2">
                     <Switch id="influencer-visible" checked={isInfluencerVisible} onCheckedChange={setIsInfluencerVisible}/>
-                    <Label htmlFor="influencer-visible">Show Influencer</Label>
+                    <Label htmlFor="influencer-visible">Show Presenter</Label>
                 </div>
-                <FormDescription className="pl-8">Toggle the visibility of the AI influencer overlay.</FormDescription>
+                <FormDescription className="pl-8">Toggle the visibility of the AI presenter overlay.</FormDescription>
             </div>
             <div className="space-y-2">
-                <Label>Influencer Position</Label>
+                <Label>Presenter Position</Label>
                 <Select value={influencerPosition} onValueChange={setInfluencerPosition}>
                     <SelectTrigger><SelectValue/></SelectTrigger>
                     <SelectContent>
@@ -251,17 +250,17 @@ export function HybridAdForm({ userTier }: { userTier: 'free' | 'pro' | 'premium
                         <SelectItem value="intro">Intro Only (5s)</SelectItem>
                     </SelectContent>
                 </Select>
-                 <FormDescription>Where the influencer appears on screen.</FormDescription>
+                 <FormDescription>Where the presenter appears on screen.</FormDescription>
             </div>
              <div className="space-y-2">
-              <Label>Influencer Size: {influencerSize}%</Label>
+              <Label>Presenter Size: {influencerSize}%</Label>
               <Slider value={[influencerSize]} onValueChange={([val]) => setInfluencerSize(val)} min={10} max={80} step={1}/>
-               <FormDescription>How large the influencer overlay is, as a percentage of the video width.</FormDescription>
+               <FormDescription>How large the presenter overlay is, as a percentage of the video width.</FormDescription>
             </div>
             <div className="space-y-2">
               <Label>Background Opacity: {Math.round(influencerBgOpacity * 100)}%</Label>
               <Slider value={[influencerBgOpacity]} onValueChange={([val]) => setInfluencerBgOpacity(val)} min={0} max={1} step={0.1}/>
-               <FormDescription>Controls the visibility of the influencer's background frame. 0% is fully transparent.</FormDescription>
+               <FormDescription>Controls the visibility of the presenter's background frame. 0% is fully transparent.</FormDescription>
             </div>
             <div className="space-y-2">
               <div className="flex items-center space-x-2">
@@ -291,7 +290,7 @@ export function HybridAdForm({ userTier }: { userTier: 'free' | 'pro' | 'premium
             })}>
                 {videoSrc ? (
                     <video 
-                        ref={videoRef} src={videoSrc} controls className="w-full h-full object-cover" 
+                        ref={videoRef} src={videoSrc} controls muted className="w-full h-full object-cover" 
                         onTimeUpdate={e => setCurrentTime(e.currentTarget.currentTime)}
                         onPlay={() => videoRef.current?.paused && videoRef.current.play()}
                     />
