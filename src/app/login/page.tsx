@@ -27,27 +27,50 @@ type User = {
     tier: 'free' | 'pro' | 'premium';
     role: 'creator' | 'agency' | null;
     hasCompletedOnboarding: boolean;
+    isAdmin?: boolean;
 };
 
-
-// Mock login function - in a real app, this would be in a context/provider
-const mockLogin = (data: LoginFormValues): { success: boolean; error?: string; user?: User } => {
+const ensureAdminUserExists = () => {
     const usersJSON = typeof window !== 'undefined' ? localStorage.getItem('virtubrand_users') : null;
-    const users = usersJSON ? JSON.parse(usersJSON) : [];
+    let users = usersJSON ? JSON.parse(usersJSON) : [];
+    const adminEmail = 'admin@virtubrand.com';
+    const adminExists = users.some((u: any) => u.email === adminEmail);
+
+    if (!adminExists) {
+        users.push({
+            name: 'Admin User',
+            email: adminEmail,
+            password: 'password', // Default secure password
+            tier: 'premium',
+            role: 'agency',
+            hasCompletedOnboarding: true,
+            isAdmin: true,
+        });
+        localStorage.setItem('virtubrand_users', JSON.stringify(users));
+    }
+    return users;
+}
+
+// Mock login function
+const mockLogin = (data: LoginFormValues): { success: boolean; error?: string; user?: User } => {
+    const users = ensureAdminUserExists();
     const user = users.find((u: any) => u.email === data.email);
 
     if (!user || user.password !== data.password) {
         return { success: false, error: 'Invalid email or password.' };
     }
+    
+    const isAdmin = user.email === 'admin@virtubrand.com';
 
     localStorage.setItem('virtubrand_currentUser', JSON.stringify({ 
         name: user.name, 
         email: user.email,
         role: user.role,
         hasCompletedOnboarding: user.hasCompletedOnboarding,
+        isAdmin,
     }));
     localStorage.setItem('virtubrand_userTier', user.tier || 'free');
-    return { success: true, user };
+    return { success: true, user: { ...user, isAdmin } };
 }
 
 
@@ -68,7 +91,9 @@ export default function LoginPage() {
         const result = mockLogin(values);
         if (result.success && result.user) {
             toast({ title: 'Login Successful', description: 'Welcome back!' });
-            if (!result.user.hasCompletedOnboarding) {
+            if (result.user.isAdmin) {
+                router.push('/admin');
+            } else if (!result.user.hasCompletedOnboarding) {
                 router.push('/welcome');
             } else {
                 router.push('/analytics');

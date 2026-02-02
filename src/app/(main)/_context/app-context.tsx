@@ -17,6 +17,7 @@ type AuthUser = {
   email: string;
   role: 'creator' | 'agency' | null;
   hasCompletedOnboarding: boolean;
+  isAdmin?: boolean;
 };
 
 // --- Default States ---
@@ -139,7 +140,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       if (currentUserJSON) {
         const user = JSON.parse(currentUserJSON);
         setAuthUser(user);
-        if (user && !user.hasCompletedOnboarding) {
+        if (user && !user.hasCompletedOnboarding && !user.isAdmin) {
             router.push('/welcome');
         }
       }

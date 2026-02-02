@@ -22,6 +22,7 @@ import {
   LogOut,
   Wand2,
   FileText,
+  ShieldCheck,
 } from 'lucide-react';
 
 import {
@@ -37,7 +38,9 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarSeparator,
 } from '@/components/ui/sidebar';
+import { useAppData } from '@/app/(main)/_context/app-context';
 
 const navItems = [
   { href: '/analytics', icon: BarChart3, label: 'Dashboard' },
@@ -65,6 +68,7 @@ const bottomNavItems = [
 
 export function SidebarNav() {
   const pathname = usePathname();
+  const { authUser } = useAppData();
 
   return (
     <Sidebar collapsible="icon" className="group-data-[collapsible=icon]:w-14">
@@ -128,6 +132,23 @@ export function SidebarNav() {
                 </Link>
             </SidebarMenuItem>
         ))}
+
+        {authUser?.isAdmin && (
+            <>
+                <SidebarSeparator className="my-2" />
+                <SidebarMenuItem>
+                    <Link href="/admin">
+                    <SidebarMenuButton
+                        isActive={pathname.startsWith('/admin')}
+                        tooltip="Admin Panel"
+                    >
+                        <ShieldCheck />
+                        <span>Admin Panel</span>
+                    </SidebarMenuButton>
+                    </Link>
+                </SidebarMenuItem>
+            </>
+        )}
       </SidebarMenu>
     </Sidebar>
   );
