@@ -2,7 +2,7 @@
 'use client';
 
 import { PageHeader } from "@/components/page-header";
-import { BrandAdForm } from "./brand-ad-form";
+import { QuickAdForm } from "@/components/quick-ad/quick-ad-form";
 import { useAppData } from '../_context/app-context';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from 'next/link';
@@ -41,7 +41,7 @@ export default function BrandAdPage() {
             </CardFooter>
         </Card>
       ) : (
-        <BrandAdForm />
+        <QuickAdForm />
       )}
     </div>
   );

@@ -80,7 +80,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
   const previewRef = useRef<HTMLDivElement>(null);
 
   const [exportsRemaining, setExportsRemaining] = useState(TIER_LIMITS.free.exports);
-  const [isPreviewLinkCopied, setIsPreviewLinkCopied] = useState(false);
+  const [isCopying, setIsCopying] = useState(false);
 
   useEffect(() => {
     if (userTier === 'free') {
@@ -432,11 +432,12 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
     });
   };
 
-  const handleGeneratePreviewLink = () => {
+  const handleGeneratePreviewLink = async () => {
     if (!project) {
         toast({ variant: 'destructive', title: 'Error', description: 'No active project selected.' });
         return;
     }
+    setIsCopying(true);
     try {
         const data = { 
             character, 
@@ -455,14 +456,14 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
         const base64String = btoa(unescape(encodeURIComponent(jsonString)));
         const url = `${window.location.origin}/preview?data=${base64String}`;
         
-        navigator.clipboard.writeText(url);
+        await navigator.clipboard.writeText(url);
         
-        setIsPreviewLinkCopied(true);
         toast({ title: 'Success!', description: 'Client preview link copied to your clipboard.' });
-        setTimeout(() => setIsPreviewLinkCopied(false), 2000);
     } catch (error) {
         console.error("Failed to generate preview link:", error);
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not generate the preview link. Please try again.' });
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not copy the preview link. Please try again.' });
+    } finally {
+        setIsCopying(false);
     }
   };
 
@@ -718,9 +719,9 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
                         disabled={isCaptureMode || isExporting || userTier !== 'free'}
                     />
                 </div>
-                <Button onClick={handleGeneratePreviewLink} className="w-full" variant="outline" disabled={isCaptureMode || isExporting}>
-                    {isPreviewLinkCopied ? <Clipboard className="mr-2" /> : <Share2 className="mr-2" />}
-                    {isPreviewLinkCopied ? 'Link Copied!' : 'Generate & Copy Preview Link'}
+                <Button onClick={handleGeneratePreviewLink} className="w-full" variant="outline" disabled={isCaptureMode || isExporting || isCopying}>
+                    {isCopying ? <Loader2 className="mr-2 animate-spin" /> : <Share2 className="mr-2" />}
+                    {isCopying ? 'Copying...' : 'Generate & Copy Preview Link'}
                 </Button>
             </div>
         </div>
