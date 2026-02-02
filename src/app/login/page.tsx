@@ -11,7 +11,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { LogoIcon } from '@/components/ui/logo-icon';
 
 // NOTE: This is a mock auth implementation. No real auth provider is used.
 const loginSchema = z.object({
@@ -110,7 +111,7 @@ export default function LoginPage() {
     <div className="flex min-h-screen w-full items-center justify-center bg-muted p-4">
       <div className="w-full max-w-md space-y-4">
         <div className="text-center">
-            <Sparkles className="mx-auto h-12 w-12 text-primary" />
+            <LogoIcon className="mx-auto h-12 w-12 text-primary" />
             <h1 className="text-3xl font-bold font-headline mt-2">Influencer Automation Studio</h1>
             <p className="text-muted-foreground">(IAS)</p>
         </div>

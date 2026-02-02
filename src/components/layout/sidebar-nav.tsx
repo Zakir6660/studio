@@ -41,6 +41,7 @@ import {
   SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { useAppData } from '@/app/(main)/_context/app-context';
+import { LogoIcon } from '../ui/logo-icon';
 
 const navItems = [
   { href: '/analytics', icon: BarChart3, label: 'Dashboard' },
@@ -74,7 +75,7 @@ export function SidebarNav() {
     <Sidebar collapsible="icon" className="group-data-[collapsible=icon]:w-14">
       <SidebarHeader className="h-20 p-2.5 flex items-center">
         <Link href="/" className="flex items-center gap-2">
-          <Sparkles className="w-8 h-8 text-primary" />
+          <LogoIcon className="w-8 h-8 text-primary" />
           <div className="group-data-[collapsible=icon]:hidden">
             <h1 className="text-xl font-headline font-semibold text-primary">
               IAS

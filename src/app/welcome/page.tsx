@@ -3,8 +3,9 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { User, Building, Sparkles, Loader2 } from 'lucide-react';
+import { User, Building, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { LogoIcon } from '@/components/ui/logo-icon';
 
 type AuthUser = {
   name: string;
@@ -80,7 +81,7 @@ export default function WelcomePage() {
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-muted p-4">
       <div className="w-full max-w-2xl space-y-6 text-center">
-        <Sparkles className="mx-auto h-12 w-12 text-primary" />
+        <LogoIcon className="mx-auto h-12 w-12 text-primary" />
         <h1 className="text-3xl font-bold font-headline mt-2">Welcome to Influencer Automation Studio!</h1>
         <p className="text-lg text-muted-foreground">To get started, tell us a bit about yourself. This will help us tailor your experience.</p>
         
