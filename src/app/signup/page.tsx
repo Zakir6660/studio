@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -39,6 +40,7 @@ const mockSignup = (data: SignupFormValues): { success: boolean; error?: string 
         tier: 'free',
         role: null,
         hasCompletedOnboarding: false,
+        isBeta: false,
     };
     users.push(newUser);
     localStorage.setItem('virtubrand_users', JSON.stringify(users));
@@ -47,6 +49,7 @@ const mockSignup = (data: SignupFormValues): { success: boolean; error?: string 
         email: newUser.email,
         role: newUser.role,
         hasCompletedOnboarding: newUser.hasCompletedOnboarding,
+        isBeta: newUser.isBeta,
     }));
     
     // Also set the user tier in its own item, mimicking what AppDataProvider does

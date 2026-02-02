@@ -23,6 +23,7 @@ type AuthUser = {
   role: 'creator' | 'agency' | null;
   hasCompletedOnboarding: boolean;
   isAdmin?: boolean;
+  isBeta?: boolean;
 };
 
 // --- Default States ---
@@ -155,8 +156,8 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         const user = JSON.parse(currentUserJSON);
         setAuthUser(user);
 
-        if (user.isAdmin) {
-          setUserTier('premium'); // Admins get premium tier access to unlock all features
+        if (user.isAdmin || user.isBeta) {
+          setUserTier('premium'); // Admins and Beta users get premium tier access
         } else {
           const savedUserTier = localStorage.getItem('virtubrand_userTier') as UserTier | null;
           if (savedUserTier) {
@@ -237,7 +238,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   }, [brandKits, isLoading]);
   
   useEffect(() => {
-    if (!isLoading && authUser && !authUser.isAdmin) {
+    if (!isLoading && authUser && !authUser.isAdmin && !authUser.isBeta) {
         localStorage.setItem('virtubrand_userTier', userTier);
     }
   }, [userTier, isLoading, authUser]);

@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Rocket, LogOut, User, Building, Sun, Moon, Laptop, Trash2, RotateCcw } from "lucide-react";
+import { Loader2, Rocket, LogOut, User, Building, Sun, Moon, Laptop, Trash2, RotateCcw, Star } from "lucide-react";
 import Link from "next/link";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTheme } from "next-themes";
@@ -54,7 +54,11 @@ export default function SettingsPage() {
                     <CardContent className="space-y-4">
                         <div className="space-y-1">
                             <Label>Name</Label>
-                            <p className="font-medium">{authUser.name}</p>
+                            <div className="flex items-center gap-2">
+                                <p className="font-medium">{authUser.name}</p>
+                                {authUser.isBeta && !authUser.isAdmin && <Badge variant="outline" className="border-blue-500 text-blue-500"><Star className="mr-1 h-3 w-3" />Beta User</Badge>}
+                                {authUser.isAdmin && <Badge variant="destructive">Admin</Badge>}
+                            </div>
                         </div>
                         <div className="space-y-1">
                             <Label>Email</Label>

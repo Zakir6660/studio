@@ -30,6 +30,7 @@ type User = {
     role: 'creator' | 'agency' | null;
     hasCompletedOnboarding: boolean;
     isAdmin?: boolean;
+    isBeta?: boolean;
 };
 
 const ensureAdminUserExists = () => {
@@ -53,9 +54,32 @@ const ensureAdminUserExists = () => {
     return users;
 }
 
+const ensureBetaUserExists = () => {
+    const usersJSON = typeof window !== 'undefined' ? localStorage.getItem('virtubrand_users') : null;
+    let users = usersJSON ? JSON.parse(usersJSON) : [];
+    const betaEmail = 'beta@virtubrand.com';
+    const betaExists = users.some((u: any) => u.email === betaEmail);
+
+    if (!betaExists) {
+        users.push({
+            name: 'Beta Tester',
+            email: betaEmail,
+            password: 'password', // Default secure password
+            tier: 'free',
+            role: 'creator',
+            hasCompletedOnboarding: true,
+            isBeta: true,
+        });
+        localStorage.setItem('virtubrand_users', JSON.stringify(users));
+    }
+    return users;
+};
+
+
 // Mock login function
 const mockLogin = (data: LoginFormValues): { success: boolean; error?: string; user?: User } => {
-    const users = ensureAdminUserExists();
+    ensureAdminUserExists();
+    const users = ensureBetaUserExists();
     const user = users.find((u: any) => u.email === data.email);
 
     if (!user || user.password !== data.password) {
@@ -63,6 +87,7 @@ const mockLogin = (data: LoginFormValues): { success: boolean; error?: string; u
     }
     
     const isAdmin = user.email === 'admin@virtubrand.com';
+    const isBeta = !!user.isBeta;
 
     localStorage.setItem('virtubrand_currentUser', JSON.stringify({ 
         name: user.name, 
@@ -70,9 +95,10 @@ const mockLogin = (data: LoginFormValues): { success: boolean; error?: string; u
         role: user.role,
         hasCompletedOnboarding: user.hasCompletedOnboarding,
         isAdmin,
+        isBeta,
     }));
     localStorage.setItem('virtubrand_userTier', user.tier || 'free');
-    return { success: true, user: { ...user, isAdmin } };
+    return { success: true, user: { ...user, isAdmin, isBeta } };
 }
 
 
