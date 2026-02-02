@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -7,10 +8,13 @@ import {
   BrandKit,
   Project,
   ExportRecord,
+  UserTier,
+  FeatureFlag,
 } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import featureFlagsData from '@/lib/feature-flags.json';
 
 type AuthUser = {
   name: string;
@@ -102,8 +106,8 @@ interface AppDataContextType {
   setTemplates: React.Dispatch<React.SetStateAction<AdTemplate[]>>;
   brandKits: BrandKit[];
   setBrandKits: React.Dispatch<React.SetStateAction<BrandKit[]>>;
-  userTier: 'free' | 'pro' | 'premium';
-  setUserTier: React.Dispatch<React.SetStateAction<'free' | 'pro' | 'premium'>>;
+  userTier: UserTier;
+  setUserTier: React.Dispatch<React.SetStateAction<UserTier>>;
   tierLimits: { projects: number; brandKits: number };
   updateProjectState: (getNewState: (project: Project) => Partial<Project>) => void;
   updateCharacter: (updates: Partial<Character>) => void;
@@ -113,6 +117,7 @@ interface AppDataContextType {
   authUser: AuthUser | null;
   updateAuthUser: (updates: Partial<AuthUser>) => void;
   logout: () => void;
+  featureFlags: FeatureFlag[];
 }
 
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
@@ -127,8 +132,9 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const [activeProjectId, setActiveProjectId] = useState<string | null>(defaultProject.id);
   const [templates, setTemplates] = useState<AdTemplate[]>([]);
   const [brandKits, setBrandKits] = useState<BrandKit[]>([]);
-  const [userTier, setUserTier] = useState<'free' | 'pro' | 'premium'>('free');
+  const [userTier, setUserTier] = useState<UserTier>('free');
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [featureFlags, setFeatureFlags] = useState<FeatureFlag[]>([]);
 
   const tierLimits = TIER_LIMITS[userTier];
   const activeProject = projects.find(p => p.id === activeProjectId);
@@ -145,7 +151,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      const savedUserTier = localStorage.getItem('virtubrand_userTier') as 'free' | 'pro' | 'premium' | null;
+      const savedUserTier = localStorage.getItem('virtubrand_userTier') as UserTier | null;
       if (savedUserTier) {
           setUserTier(savedUserTier);
       }
@@ -164,6 +170,8 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
 
       const savedBrandKits = localStorage.getItem('virtubrand_brandKits');
       if (savedBrandKits) setBrandKits(JSON.parse(savedBrandKits));
+
+      setFeatureFlags(featureFlagsData as FeatureFlag[]);
 
     } catch (error) {
       console.error("Failed to load data from localStorage", error);
@@ -315,6 +323,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     authUser,
     updateAuthUser,
     logout,
+    featureFlags,
   };
 
   return (

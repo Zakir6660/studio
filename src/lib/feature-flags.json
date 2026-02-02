@@ -1,0 +1,19 @@
+
+[
+    {
+        "id": "quick-create-prompt",
+        "name": "Quick Create (Prompt-based)",
+        "description": "Describe your ad in a single prompt and let our AI generate a complete, editable video structure for you.",
+        "enabled": true,
+        "allowedTiers": ["pro", "premium"],
+        "badge": "New"
+    },
+    {
+        "id": "manual-builder",
+        "name": "Manual Builder",
+        "description": "For ultimate control. Build your character and scene from the ground up, fine-tuning every single detail.",
+        "enabled": true,
+        "allowedTiers": ["free", "pro", "premium"],
+        "badge": null
+    }
+]

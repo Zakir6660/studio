@@ -99,3 +99,14 @@ export type Project = {
   feedbackNotes: string;
   statusTimestamp: string | null;
 };
+
+export type UserTier = 'free' | 'pro' | 'premium';
+
+export type FeatureFlag = {
+    id: string;
+    name: string;
+    description: string;
+    enabled: boolean;
+    allowedTiers: UserTier[];
+    badge?: 'New' | 'Beta' | null;
+};
