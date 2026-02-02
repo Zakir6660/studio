@@ -86,7 +86,7 @@ export default function MyCreationsPage() {
                         </Button>
                     </Link>
                     <p className="mt-6 text-xs text-muted-foreground">
-                        VirtuBrand: Create virtual influencers & brand videos
+                        Influencer Automation Studio (IAS)
                     </p>
                 </div>
              )}

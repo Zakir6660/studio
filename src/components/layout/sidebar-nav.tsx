@@ -77,10 +77,10 @@ export function SidebarNav() {
           <Sparkles className="w-8 h-8 text-primary" />
           <div className="group-data-[collapsible=icon]:hidden">
             <h1 className="text-xl font-headline font-semibold text-primary">
-              VirtuBrand
+              IAS
             </h1>
             <p className="text-[11px] text-muted-foreground -mt-1 max-w-[150px] leading-tight">
-              Create virtual influencers & brand videos
+              Influencer Automation Studio
             </p>
           </div>
         </Link>

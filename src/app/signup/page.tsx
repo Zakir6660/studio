@@ -70,7 +70,7 @@ export default function SignupPage() {
     setTimeout(() => {
         const result = mockSignup(values);
         if (result.success) {
-            toast({ title: 'Account Created', description: 'Welcome to VirtuBrand! Let\'s get you set up.' });
+            toast({ title: 'Account Created', description: "Welcome to IAS! Let's get you set up." });
             router.push('/welcome');
             router.refresh();
         } else {
@@ -85,15 +85,15 @@ export default function SignupPage() {
       <div className="w-full max-w-md space-y-4">
         <div className="text-center">
             <Sparkles className="mx-auto h-12 w-12 text-primary" />
-            <h1 className="text-3xl font-bold font-headline mt-2">VirtuBrand</h1>
-            <p className="text-muted-foreground">AI Influencer & Ad Creator</p>
+            <h1 className="text-3xl font-bold font-headline mt-2">Influencer Automation Studio</h1>
+            <p className="text-muted-foreground">(IAS)</p>
         </div>
         <Card>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
               <CardHeader>
                 <CardTitle>Create an Account</CardTitle>
-                <CardDescription>Join VirtuBrand and start creating today.</CardDescription>
+                <CardDescription>Join IAS and start creating today.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <FormField

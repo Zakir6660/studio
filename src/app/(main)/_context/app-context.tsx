@@ -66,7 +66,7 @@ const initialSettings: LivePreviewSettings = {
   aspectRatio: '9:16',
   videoDuration: 5,
   isCaptureMode: false,
-  watermark: 'VirtuBrand',
+  watermark: 'IAS',
   showWatermarkOnPreview: true,
 };
 

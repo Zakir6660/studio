@@ -81,7 +81,7 @@ export default function WelcomePage() {
     <div className="flex min-h-screen w-full items-center justify-center bg-muted p-4">
       <div className="w-full max-w-2xl space-y-6 text-center">
         <Sparkles className="mx-auto h-12 w-12 text-primary" />
-        <h1 className="text-3xl font-bold font-headline mt-2">Welcome to VirtuBrand!</h1>
+        <h1 className="text-3xl font-bold font-headline mt-2">Welcome to Influencer Automation Studio!</h1>
         <p className="text-lg text-muted-foreground">To get started, tell us a bit about yourself. This will help us tailor your experience.</p>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">

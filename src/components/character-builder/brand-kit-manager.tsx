@@ -34,7 +34,7 @@ const defaultBrandKit: Omit<BrandKit, 'id' | 'name'> = {
     primaryColor: '#9D4EDD',
     secondaryColor: '#577590',
     subtitleStyle: defaultSubtitleStyle,
-    watermarkText: 'VirtuBrand'
+    watermarkText: 'IAS'
 };
 
 function BrandKitForm({ onSave, existingKit }: { onSave: (kit: BrandKit) => void, existingKit?: BrandKit }) {
@@ -201,7 +201,7 @@ export function BrandKitManager({ brandKits, setBrandKits, activeBrandKitId, set
                                 <Button><FilePlus className="mr-2" /> Create New Kit</Button>
                             </DialogTrigger>
                              <p className="mt-4 text-xs text-muted-foreground">
-                                VirtuBrand: Create virtual influencers & brand videos
+                                Influencer Automation Studio (IAS)
                             </p>
                         </div>
                     ) : (

@@ -6,9 +6,9 @@ import { ThemeProvider } from '@/components/theme-provider';
 
 
 export const metadata: Metadata = {
-  title: 'VirtuBrand: AI Influencer & Ad Creator',
+  title: 'Influencer Automation Studio (IAS)',
   description:
-    'Create AI characters, generate images, videos, voice-overs, and brand ads without real humans.',
+    'Create AI characters, generate images, videos, voice-overs, and brand ads with Influencer Automation Studio.',
 };
 
 export default function RootLayout({

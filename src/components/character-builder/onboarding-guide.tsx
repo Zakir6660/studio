@@ -38,7 +38,7 @@ const steps: OnboardingStep[] = [
   {
     targetId: 'project-manager-card',
     title: '4/4: Save Your Work',
-    content: 'Stay organized! Save your work in Projects, create reusable Templates, and manage your Brand Kits.',
+    content: 'Stay organized! Save your work in Projects and manage your Brand Kits.',
     position: 'bottom',
     align: 'start',
   },
