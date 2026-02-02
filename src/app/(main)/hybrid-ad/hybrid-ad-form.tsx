@@ -170,8 +170,20 @@ export function HybridAdForm({ userTier }: { userTier: 'free' | 'pro' | 'premium
           <CardContent className="space-y-6">
             <div className="space-y-2">
                 <Label htmlFor="video-upload">Background Video</Label>
-                <Input id="video-upload" type="file" accept="video/*" onChange={handleVideoUpload} />
-                <FormDescription>Upload your real-world footage to serve as the background.</FormDescription>
+                <Input 
+                    id="video-upload" 
+                    type="file" 
+                    accept="video/*" 
+                    onChange={handleVideoUpload} 
+                    disabled={userTier !== 'premium'}
+                />
+                {userTier !== 'premium' ? (
+                    <FormDescription className="text-primary">
+                        Uploading your own video footage is a Premium feature.
+                    </FormDescription>
+                ) : (
+                    <FormDescription>Upload your real-world footage to serve as the background.</FormDescription>
+                )}
             </div>
             
             <div className="space-y-2">
@@ -271,9 +283,14 @@ export function HybridAdForm({ userTier }: { userTier: 'free' | 'pro' | 'premium
             </div>
           </CardContent>
           <CardFooter className="flex-col items-start gap-2">
-            <Button size="lg" disabled={userTier === 'free'}><Sparkles className="mr-2"/> Generate Hybrid Ad</Button>
-            {userTier === 'free' ? (
-                <CardDescription className="text-xs text-destructive">Hybrid Ads are available on Pro & Premium plans.</CardDescription>
+            <Button size="lg" disabled={userTier !== 'premium' || !videoSrc}>
+                <Sparkles className="mr-2"/> Generate Hybrid Ad
+            </Button>
+            {userTier !== 'premium' ? (
+                <CardDescription className="text-xs text-destructive">
+                    Using your own video footage in Hybrid Ads is a Premium feature. 
+                    <Link href="/pricing" className="underline font-bold ml-1">Upgrade to Premium</Link>
+                </CardDescription>
             ) : (
                 <CardDescription className="text-xs">Note: This is a UI demonstration. Full video composition is not implemented.</CardDescription>
             )}
@@ -298,7 +315,12 @@ export function HybridAdForm({ userTier }: { userTier: 'free' | 'pro' | 'premium
                     <div className="text-center text-muted-foreground p-4">
                         <Video className="mx-auto h-12 w-12" />
                         <p className="mt-2 font-semibold">Upload Your Footage</p>
-                        <p className="text-xs">Your video will appear here for preview.</p>
+                        <p className="text-xs">
+                            {userTier !== 'premium' 
+                                ? 'Upgrade to Premium to use your own videos.' 
+                                : 'Your video will appear here for preview.'
+                            }
+                        </p>
                     </div>
                 )}
                 {character && videoSrc && isInfluencerVisible && influencerPosition !== 'intro' && (
