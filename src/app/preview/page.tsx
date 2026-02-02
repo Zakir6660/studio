@@ -183,7 +183,7 @@ function PreviewPageClient() {
             {userTier === 'free' && settings.showWatermarkOnPreview && settings.watermark && (
                 <div className="absolute bottom-2 right-2 z-20 opacity-70">
                     {settings.watermark.startsWith('data:image/svg+xml;base64,')
-                        ? <img src={settings.watermark} alt="watermark" className="h-8 w-8" />
+                        ? <img src={settings.watermark} alt="watermark" className="h-8 w-8 drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]" />
                         : <p className="text-xs text-white bg-black/50 px-2 py-1 rounded font-headline">{settings.watermark}</p>
                     }
                 </div>

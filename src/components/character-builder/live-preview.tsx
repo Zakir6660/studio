@@ -506,7 +506,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
            {userTier === 'free' && isCaptureMode && watermark && (
             <div className="absolute bottom-2 right-2 z-20 opacity-70">
                 {watermark === 'IAS'
-                    ? <img src={newLogoDataUri} alt="watermark" className="h-8 w-8" />
+                    ? <img src={newLogoDataUri} alt="watermark" className="h-8 w-8 drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]" />
                     : <p className="text-xs text-white bg-black/50 px-2 py-1 rounded font-headline">{watermark}</p>
                 }
             </div>
