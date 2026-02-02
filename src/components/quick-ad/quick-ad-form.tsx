@@ -34,8 +34,9 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Wand2 } from "lucide-react";
+import { Loader2, Wand2, Lock } from "lucide-react";
 import { languages, tones } from "@/lib/data";
+import { useAppData } from "@/app/(main)/_context/app-context";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
@@ -66,10 +67,14 @@ type AdPreview = {
     cta: string;
 }
 
+const tierMap = { free: 0, pro: 1, premium: 2 };
+
 export function QuickAdForm() {
   const [preview, setPreview] = useState<AdPreview | null>(null);
   const [isPending, setIsPending] = useState(false);
   const { toast } = useToast();
+  const { userTier } = useAppData();
+  const userTierIndex = tierMap[userTier];
 
   const form = useForm<QuickAdFormValues>({
     resolver: zodResolver(quickAdSchema),
@@ -227,9 +232,18 @@ export function QuickAdForm() {
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
                         <SelectContent>
-                          {languages.map((language) => (
-                            <SelectItem key={language} value={language}>{language}</SelectItem>
-                          ))}
+                           {languages.map((language) => {
+                            const languageTierIndex = tierMap[language.tier];
+                            const isLocked = languageTierIndex > userTierIndex;
+                            return (
+                              <SelectItem key={language.name} value={language.name} disabled={isLocked}>
+                                <div className="flex items-center justify-between w-full">
+                                   <span>{language.name}</span>
+                                  {isLocked && <Lock className="h-3 w-3 text-muted-foreground" />}
+                                </div>
+                              </SelectItem>
+                            )
+                          })}
                         </SelectContent>
                       </Select>
                        <FormMessage />

@@ -49,6 +49,13 @@ export const voiceStyles = [
   { id: 'neutral', name: 'Neutral', voiceName: 'Geminus' },
 ];
 
-export const languages = ['English', 'Hindi', 'Spanish', 'Portuguese', 'French', 'Arabic'];
+export const languages: { name: string; tier: 'free' | 'pro' | 'premium' }[] = [
+  { name: 'English', tier: 'free' },
+  { name: 'Hindi', tier: 'free' },
+  { name: 'Spanish', tier: 'pro' },
+  { name: 'Portuguese', tier: 'pro' },
+  { name: 'French', tier: 'pro' },
+  { name: 'Arabic', tier: 'premium' },
+];
 
 export const tones = ['Friendly', 'Professional', 'Sales'];

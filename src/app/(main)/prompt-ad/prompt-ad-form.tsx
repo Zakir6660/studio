@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -32,7 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Wand2, ArrowRight, ArrowUp, ArrowDown, Trash2, PlusCircle } from "lucide-react";
+import { Loader2, Wand2, ArrowRight, ArrowUp, ArrowDown, Trash2, PlusCircle, Lock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { languages, voiceStyles } from "@/lib/data";
 import { Switch } from "@/components/ui/switch";
@@ -64,7 +63,7 @@ type AdStructure = {
   influencerStyle: string;
   sections: AdSection[];
   totalDuration: number;
-  subtitleLanguage: (typeof languages)[number];
+  subtitleLanguage: string;
   showSubtitles: boolean;
 };
 
@@ -135,12 +134,15 @@ const generateStructureFromPrompt = (prompt: string, duration: number): AdStruct
   };
 };
 
+const tierMap = { free: 0, pro: 1, premium: 2 };
+
 export function PromptAdForm() {
   const [generatedStructure, setGeneratedStructure] = useState<AdStructure | null>(null);
   const [isPending, setIsPending] = useState(false);
   const { toast } = useToast();
-  const { activeProject } = useAppData();
+  const { activeProject, userTier } = useAppData();
   const router = useRouter();
+  const userTierIndex = tierMap[userTier];
 
   const form = useForm<PromptAdFormValues>({
     resolver: zodResolver(promptAdSchema),
@@ -323,10 +325,21 @@ export function PromptAdForm() {
                     </div>
                      <div className="space-y-2">
                       <Label>Subtitle Language</Label>
-                       <Select value={generatedStructure.subtitleLanguage} onValueChange={(value: any) => updateStructure({ subtitleLanguage: value })}>
+                       <Select value={generatedStructure.subtitleLanguage} onValueChange={(value: string) => updateStructure({ subtitleLanguage: value })}>
                           <SelectTrigger><SelectValue /></SelectTrigger>
                           <SelectContent>
-                            {languages.map(lang => <SelectItem key={lang} value={lang}>{lang}</SelectItem>)}
+                            {languages.map(lang => {
+                              const languageTierIndex = tierMap[lang.tier];
+                              const isLocked = languageTierIndex > userTierIndex;
+                              return (
+                                <SelectItem key={lang.name} value={lang.name} disabled={isLocked}>
+                                  <div className="flex items-center justify-between w-full">
+                                    <span>{lang.name}</span>
+                                    {isLocked && <Lock className="h-3 w-3 text-muted-foreground" />}
+                                  </div>
+                                </SelectItem>
+                              );
+                            })}
                           </SelectContent>
                         </Select>
                     </div>

@@ -32,8 +32,9 @@ import {
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Volume2 } from "lucide-react";
+import { Loader2, Volume2, Lock } from "lucide-react";
 import { languages, voiceStyles, tones } from "@/lib/data";
+import { useAppData } from "@/app/(main)/_context/app-context";
 
 const voiceOverSchema = z.object({
   text: z.string().min(10, "Please enter at least 10 characters.").max(500),
@@ -46,10 +47,14 @@ const voiceOverSchema = z.object({
 
 type VoiceOverFormValues = z.infer<typeof voiceOverSchema>;
 
+const tierMap = { free: 0, pro: 1, premium: 2 };
+
 export function VoiceOverForm() {
   const [audioData, setAudioData] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
   const { toast } = useToast();
+  const { userTier } = useAppData();
+  const userTierIndex = tierMap[userTier];
 
   const form = useForm<VoiceOverFormValues>({
     resolver: zodResolver(voiceOverSchema),
@@ -157,9 +162,18 @@ export function VoiceOverForm() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {languages.map((language) => (
-                            <SelectItem key={language} value={language}>{language}</SelectItem>
-                          ))}
+                          {languages.map((language) => {
+                            const languageTierIndex = tierMap[language.tier];
+                            const isLocked = languageTierIndex > userTierIndex;
+                            return (
+                              <SelectItem key={language.name} value={language.name} disabled={isLocked}>
+                                <div className="flex items-center justify-between w-full">
+                                  <span>{language.name}</span>
+                                  {isLocked && <Lock className="h-3 w-3 text-muted-foreground" />}
+                                </div>
+                              </SelectItem>
+                            );
+                          })}
                         </SelectContent>
                       </Select>
                       <FormMessage />
