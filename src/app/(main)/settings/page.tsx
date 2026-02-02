@@ -7,13 +7,15 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Rocket, LogOut, User, Building } from "lucide-react";
+import { Loader2, Rocket, LogOut, User, Building, Sun, Moon, Laptop } from "lucide-react";
 import Link from "next/link";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useTheme } from "next-themes";
 
 
 export default function SettingsPage() {
     const { userTier, authUser, logout, updateAuthUser } = useAppData();
+    const { theme, setTheme } = useTheme();
 
     const getUsageLimits = () => {
         switch (userTier) {
@@ -91,14 +93,26 @@ export default function SettingsPage() {
                     <CardContent className="space-y-4">
                        <div className="space-y-1">
                             <Label>Appearance</Label>
-                             <Select defaultValue="system" disabled>
+                             <Select value={theme} onValueChange={setTheme}>
                                 <SelectTrigger>
-                                    <SelectValue />
+                                    <SelectValue placeholder="Select theme" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="light">Light</SelectItem>
-                                    <SelectItem value="dark">Dark</SelectItem>
-                                    <SelectItem value="system">System</SelectItem>
+                                    <SelectItem value="light">
+                                        <div className="flex items-center gap-2">
+                                            <Sun /> Light
+                                        </div>
+                                    </SelectItem>
+                                    <SelectItem value="dark">
+                                        <div className="flex items-center gap-2">
+                                            <Moon /> Dark
+                                        </div>
+                                    </SelectItem>
+                                    <SelectItem value="system">
+                                        <div className="flex items-center gap-2">
+                                            <Laptop /> System
+                                        </div>
+                                    </SelectItem>
                                 </SelectContent>
                             </Select>
                        </div>
