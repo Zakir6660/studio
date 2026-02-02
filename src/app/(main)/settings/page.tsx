@@ -7,20 +7,34 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Rocket, LogOut, User, Building, Sun, Moon, Laptop, Trash2, RotateCcw, Star } from "lucide-react";
+import { Loader2, Rocket, LogOut, User, Building, Sun, Moon, Laptop, Trash2, RotateCcw, Star, MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTheme } from "next-themes";
 import { useState } from "react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 
 export default function SettingsPage() {
     const { userTier, authUser, logout, updateAuthUser, resetAppData, deleteAccount } = useAppData();
     const { theme, setTheme } = useTheme();
+    const { toast } = useToast();
+    const pathname = usePathname();
 
     const [resetAlertOpen, setResetAlertOpen] = useState(false);
     const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
+
+    // Feedback State
+    const [feedbackOpen, setFeedbackOpen] = useState(false);
+    const [rating, setRating] = useState(0);
+    const [hoverRating, setHoverRating] = useState(0);
+    const [feedbackMessage, setFeedbackMessage] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const getUsageLimits = () => {
         switch (userTier) {
@@ -33,6 +47,59 @@ export default function SettingsPage() {
                 return "2 Projects / 1 Brand Kit";
         }
     }
+
+    const handleFeedbackSubmit = () => {
+        if (rating === 0) {
+            toast({
+                variant: "destructive",
+                title: "Rating required",
+                description: "Please select a star rating before submitting.",
+            });
+            return;
+        }
+
+        setIsSubmitting(true);
+        
+        const feedbackEntry = {
+            id: new Date().toISOString(),
+            timestamp: new Date().toISOString(),
+            rating,
+            message: feedbackMessage,
+            page: pathname,
+            userTier,
+            user: { email: authUser?.email, name: authUser?.name }
+        };
+
+        // Simulate submission and save to localStorage
+        setTimeout(() => {
+            try {
+                const feedbackHistoryJSON = localStorage.getItem('virtubrand_feedback');
+                const feedbackHistory = feedbackHistoryJSON ? JSON.parse(feedbackHistoryJSON) : [];
+                feedbackHistory.push(feedbackEntry);
+                localStorage.setItem('virtubrand_feedback', JSON.stringify(feedbackHistory));
+
+                toast({
+                    title: "Feedback Sent!",
+                    description: "Thank you for helping us improve.",
+                });
+
+                setIsSubmitting(false);
+                setFeedbackOpen(false);
+                setRating(0);
+                setHoverRating(0);
+                setFeedbackMessage("");
+                
+            } catch (error) {
+                console.error("Failed to save feedback", error);
+                toast({
+                    variant: "destructive",
+                    title: "Submission Failed",
+                    description: "Could not save your feedback. Please try again.",
+                });
+                setIsSubmitting(false);
+            }
+        }, 500);
+    };
 
     if (!authUser) {
       return (
@@ -154,6 +221,77 @@ export default function SettingsPage() {
                     </CardFooter>
                 </Card>
             </div>
+
+            <Card className="mt-8">
+                <CardHeader>
+                    <CardTitle>Help Us Improve</CardTitle>
+                    <CardDescription>Your feedback is invaluable in making IAS better for everyone.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-sm text-muted-foreground">
+                        Encountered a bug or have a feature idea? Let us know!
+                    </p>
+                </CardContent>
+                <CardFooter>
+                    <Dialog open={feedbackOpen} onOpenChange={setFeedbackOpen}>
+                        <DialogTrigger asChild>
+                            <Button><MessageSquare className="mr-2"/> Send Feedback</Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Send Us Your Feedback</DialogTitle>
+                                <DialogDescription>We appreciate you taking the time to share your thoughts.</DialogDescription>
+                            </DialogHeader>
+                            <div className="py-4 space-y-4">
+                                <div className="space-y-2">
+                                    <Label>How would you rate your experience?</Label>
+                                    <div className="flex items-center gap-1">
+                                        {[1, 2, 3, 4, 5].map((star) => (
+                                            <Star
+                                                key={star}
+                                                className={cn(
+                                                    "h-8 w-8 cursor-pointer transition-colors",
+                                                    (hoverRating || rating) >= star ? 'text-yellow-400 fill-yellow-400' : 'text-muted-foreground/50'
+                                                )}
+                                                onMouseEnter={() => setHoverRating(star)}
+                                                onMouseLeave={() => setHoverRating(0)}
+                                                onClick={() => setRating(star)}
+                                            />
+                                        ))}
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="feedback-message">What can we improve? (Optional)</Label>
+                                    <Textarea 
+                                        id="feedback-message"
+                                        rows={5}
+                                        value={feedbackMessage}
+                                        onChange={(e) => setFeedbackMessage(e.target.value)}
+                                        placeholder="Tell us about your experience, what you liked, or what could be better..."
+                                    />
+                                </div>
+                                <div className="text-xs text-muted-foreground space-y-1">
+                                    <p>Your feedback will be tagged with:</p>
+                                    <div className="flex gap-2 flex-wrap">
+                                        <Badge variant="secondary">Plan: {userTier}</Badge>
+                                        <Badge variant="secondary">Page: {pathname}</Badge>
+                                    </div>
+                                </div>
+                            </div>
+                            <DialogFooter>
+                                <DialogClose asChild>
+                                    <Button variant="outline" onClick={() => { setRating(0); setHoverRating(0); setFeedbackMessage(""); }}>Cancel</Button>
+                                </DialogClose>
+                                <Button onClick={handleFeedbackSubmit} disabled={isSubmitting}>
+                                    {isSubmitting && <Loader2 className="mr-2 animate-spin" />}
+                                    Submit Feedback
+                                </Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+                </CardFooter>
+            </Card>
+
             <Card className="mt-8 border-destructive/50">
                 <CardHeader>
                     <CardTitle className="text-destructive">Danger Zone</CardTitle>
