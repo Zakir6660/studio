@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -7,7 +8,7 @@ import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Users, Package, FolderKanban, Info, CheckCircle, XCircle } from 'lucide-react';
+import { Loader2, Users, Package, FolderKanban, Info, CheckCircle, XCircle, Shield } from 'lucide-react';
 import type { Project, FeatureFlag } from '@/lib/types';
 
 type StoredUser = {
@@ -166,6 +167,13 @@ export default function AdminPage() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3 text-sm">
+                        <div className="flex justify-between items-center text-primary font-semibold border-b pb-2">
+                             <span className="flex items-center gap-2">
+                                <Shield className="h-4 w-4" />
+                                Admin Status
+                            </span>
+                            <Badge variant="default" className="bg-primary/10 text-primary border-primary/20">Active</Badge>
+                        </div>
                         <div className="flex justify-between items-center">
                             <span className="text-muted-foreground">App Version</span>
                             <Badge variant="secondary">0.1.0</Badge>
