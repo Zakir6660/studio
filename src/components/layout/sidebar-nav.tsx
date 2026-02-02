@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -47,15 +46,15 @@ const navItems = [
   { href: '/analytics', icon: BarChart3, label: 'Dashboard' },
   { href: '/projects', icon: FolderKanban, label: 'Projects' },
   { href: '/create-ad', icon: PlusSquare, label: 'Create Ad' },
-  { href: '/hybrid-ad', icon: Layers, label: 'Hybrid Ad' },
+  { href: '/hybrid-ad', icon: Layers, label: 'AI Presenter' },
   { href: '/my-creations', icon: Sparkles, label: 'My Creations' },
-  { href: '/brand-kits', icon: Palette, label: 'Brand Kits' },
+  { href: '/brand-kits', icon: Palette, label: 'Assets & Quick Ads' },
   { href: '/feedback', icon: MessageSquare, label: 'Client Feedback' },
 ];
 
 const aiToolsNavItems = [
     { href: '/voice-over', icon: Volume2, label: 'AI Voice Over' },
-    { href: '/prompt-ad', icon: Wand2, label: 'Prompt Ad Builder' },
+    { href: '/prompt-ad', icon: Wand2, label: 'One-Prompt Video Builder' },
     { href: '/scripted-ad', icon: FileText, label: 'Scripted Ad Builder' },
     { href: '/image-generation', icon: ImageIcon, label: 'Image Generation' },
     { href: '/video-generation', icon: Clapperboard, label: 'Video Generation' },

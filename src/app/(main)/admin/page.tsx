@@ -63,7 +63,7 @@ export default function AdminPage() {
                     totalProjects: projects.length,
                     totalExports: totalExports,
                 });
-            } catch (error) => {
+            } catch (error) {
                 console.error("Failed to load admin data from localStorage", error);
             } finally {
                 setIsDataLoading(false);
