@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { IllustratedModel } from '@/components/character-builder/illustrated-model';
-import { Loader2, Video, Sparkles, Lock } from 'lucide-react';
+import { Loader2, Video, Sparkles, Lock, Star } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
@@ -202,21 +202,38 @@ export function HybridAdForm({ userTier }: { userTier: 'free' | 'pro' | 'premium
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-2">
-                <Label htmlFor="video-upload">Background Video</Label>
-                <Input 
-                    id="video-upload" 
-                    type="file" 
-                    accept="video/*" 
-                    onChange={handleVideoUpload} 
-                    disabled={userTier !== 'premium'}
-                />
-                {userTier !== 'premium' ? (
-                    <p className="text-sm text-primary">
-                        Uploading your own video footage is a Premium feature.
+              <Label>Background Video</Label>
+              {userTier === 'premium' ? (
+                <>
+                  <Input
+                    id="video-upload"
+                    type="file"
+                    accept="video/*"
+                    onChange={handleVideoUpload}
+                  />
+                  <p className="text-sm text-muted-foreground">
+                    Upload your real-world footage to serve as the background.
+                  </p>
+                </>
+              ) : (
+                <Card className="border-primary/20 bg-muted/50 border-dashed">
+                  <CardContent className="pt-6 text-center space-y-2">
+                    <p className="font-semibold text-primary">
+                      Use Your Own Video Footage
                     </p>
-                ) : (
-                    <p className="text-sm text-muted-foreground">Upload your real-world footage to serve as the background.</p>
-                )}
+                    <p className="text-sm text-muted-foreground">
+                      Upgrade to Premium to upload your own videos and create
+                      Hybrid Ads with your AI Presenter.
+                    </p>
+                    <Link href="/pricing">
+                      <Button variant="secondary" className="mt-2">
+                        <Star className="mr-2" />
+                        Upgrade to Premium
+                      </Button>
+                    </Link>
+                  </CardContent>
+                </Card>
+              )}
             </div>
             
             <div className="space-y-2">
@@ -276,12 +293,7 @@ export function HybridAdForm({ userTier }: { userTier: 'free' | 'pro' | 'premium
             <Button size="lg" disabled={userTier !== 'premium' || !videoSrc}>
                 <Sparkles className="mr-2"/> Generate Hybrid Ad
             </Button>
-            {userTier !== 'premium' ? (
-                <p className="text-xs text-destructive">
-                    Using your own video footage in Hybrid Ads is a Premium feature. 
-                    <Link href="/pricing" className="underline font-bold ml-1">Upgrade to Premium</Link>
-                </p>
-            ) : (
+            {userTier === 'premium' && (
                 <p className="text-xs text-muted-foreground">Note: This is a UI demonstration. Full video composition is not implemented.</p>
             )}
           </CardFooter>
