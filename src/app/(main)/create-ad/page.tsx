@@ -1,6 +1,6 @@
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Wand2, Layers, Construction } from "lucide-react";
+import { Wand2, Construction } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -11,13 +11,6 @@ const creationOptions = [
         href: "/prompt-ad",
         icon: Wand2,
         badge: "Fastest",
-    },
-    {
-        title: "AI Presenter (Hybrid Ad)",
-        description: "Combine your real-world footage with a virtual influencer who acts as a presenter, overlaying your video.",
-        href: "/hybrid-ad",
-        icon: Layers,
-        badge: "Most Popular",
     },
     {
         title: "Manual Builder",
@@ -35,7 +28,7 @@ export default function CreateAdPage() {
                 title="How would you like to create?"
                 description="Choose a creation method that best fits your needs. You can always switch later."
             />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:max-w-4xl lg:mx-auto">
                 {creationOptions.map((option) => (
                     <Link href={option.href} key={option.href} className="block hover:no-underline">
                         <Card className="h-full flex flex-col hover:border-primary hover:shadow-lg transition-all group">

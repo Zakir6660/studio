@@ -43,6 +43,7 @@ const navItems = [
   { href: '/analytics', icon: BarChart3, label: 'Dashboard' },
   { href: '/projects', icon: FolderKanban, label: 'Projects' },
   { href: '/create-ad', icon: PlusSquare, label: 'Create Ad' },
+  { href: '/hybrid-ad', icon: Layers, label: 'Hybrid Ad' },
   { href: '/my-creations', icon: Sparkles, label: 'My Creations' },
   { href: '/brand-kits', icon: Palette, label: 'Brand Kits' },
   { href: '/feedback', icon: MessageSquare, label: 'Client Feedback' },
@@ -56,7 +57,6 @@ const aiToolsNavItems = [
     { href: '/image-generation', icon: ImageIcon, label: 'Image Generation' },
     { href: '/video-generation', icon: Clapperboard, label: 'Video Generation' },
     { href: '/face-swap', icon: Swords, label: 'Face Swap' },
-    { href: '/hybrid-ad', icon: Layers, label: 'Hybrid Ad' },
 ];
 
 const bottomNavItems = [
@@ -87,7 +87,7 @@ export function SidebarNav() {
           <SidebarMenuItem key={item.href}>
             <Link href={item.href}>
               <SidebarMenuButton
-                isActive={pathname.startsWith(item.href)}
+                isActive={pathname === item.href || (item.href !== '/analytics' && pathname.startsWith(item.href))}
                 tooltip={item.label}
               >
                 <item.icon />
