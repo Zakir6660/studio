@@ -7,13 +7,13 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Rocket } from "lucide-react";
+import { Loader2, Rocket, LogOut } from "lucide-react";
 import Link from "next/link";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
 export default function SettingsPage() {
-    const { userTier, authUser } = useAppData();
+    const { userTier, authUser, logout } = useAppData();
 
     const getUsageLimits = () => {
         switch (userTier) {
@@ -54,8 +54,12 @@ export default function SettingsPage() {
                             <p className="font-medium">{authUser.email}</p>
                         </div>
                     </CardContent>
-                    <CardFooter>
-                         <Button variant="outline" disabled>Edit Profile (Coming Soon)</Button>
+                    <CardFooter className="gap-2">
+                         <Button variant="outline" disabled>Edit Profile</Button>
+                         <Button variant="destructive" onClick={logout}>
+                            <LogOut className="mr-2" />
+                            Log Out
+                         </Button>
                     </CardFooter>
                 </Card>
                  <Card>
