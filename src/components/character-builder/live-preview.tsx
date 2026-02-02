@@ -2,7 +2,7 @@
 
 "use client";
 
-import { Character, LivePreviewSettings, ExportRecord, Project } from "@/lib/types";
+import { Character, LivePreviewSettings, ExportRecord, Project, Notification } from "@/lib/types";
 import {
   Card,
   CardContent,
@@ -41,6 +41,7 @@ type LivePreviewProps = {
   updateSettings: (updates: Partial<LivePreviewSettings>) => void;
   onExport: (newExport: Omit<ExportRecord, 'id' | 'version' | 'timestamp'>) => void;
   userTier: 'free' | 'pro' | 'premium';
+  addNotification: (notification: Omit<Notification, 'id' | 'timestamp' | 'read'>) => void;
 };
 
 const TIER_LIMITS = {
@@ -49,7 +50,7 @@ const TIER_LIMITS = {
   premium: { exports: Infinity },
 };
 
-export function LivePreview({ project, character, settings, updateSettings, onExport, userTier }: LivePreviewProps) {
+export function LivePreview({ project, character, settings, updateSettings, onExport, userTier, addNotification }: LivePreviewProps) {
   const { toast } = useToast();
   const {
     animationState,
@@ -265,6 +266,13 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
       const projectName = project?.name.replace(/[\s/\\?%*:|"<>]/g, '_') || 'Project';
       const fileName = `IAS_${projectName}_${year}.png`;
 
+      addNotification({
+        title: 'Image Exported',
+        description: `"${fileName}" has been saved to your project history.`,
+        type: 'export',
+        projectId: project?.id,
+      });
+
       const link = document.createElement('a');
       link.download = fileName;
       link.href = canvas.toDataURL('image/png');
@@ -318,6 +326,17 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
             settings,
         });
 
+        const year = new Date().getFullYear();
+        const projectName = project?.name.replace(/[\s/\\?%*:|"<>]/g, '_') || 'Project';
+        const fileName = `IAS_${projectName}_${videoDuration}s_${year}.mp4`;
+
+        addNotification({
+            title: 'Video Exported',
+            description: `"${fileName}" has been saved to your project history.`,
+            type: 'export',
+            projectId: project?.id,
+        });
+
         const stream = (previewRef.current as any).captureStream(25); // 25 fps
         const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
         const chunks: Blob[] = [];
@@ -332,10 +351,6 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
             const blob = new Blob(chunks, { type: 'video/webm' });
             const url = URL.createObjectURL(blob);
             
-            const year = new Date().getFullYear();
-            const projectName = project?.name.replace(/[\s/\\?%*:|"<>]/g, '_') || 'Project';
-            const fileName = `IAS_${projectName}_${videoDuration}s_${year}.mp4`;
-
             const link = document.createElement('a');
             link.href = url;
             link.download = fileName;

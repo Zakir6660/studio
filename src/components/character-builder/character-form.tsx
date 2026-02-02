@@ -32,7 +32,8 @@ export function CharacterForm() {
     handleExport, 
     userTier,
     setProjects,
-    setActiveProjectId
+    setActiveProjectId,
+    addNotification,
   } = useAppData();
   
   const { toast } = useToast();
@@ -179,6 +180,7 @@ export function CharacterForm() {
             updateSettings={updateSettings}
             onExport={handleExport}
             userTier={userTier}
+            addNotification={addNotification}
         />
       </div>
     </div>

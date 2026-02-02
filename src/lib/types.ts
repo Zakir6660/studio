@@ -113,3 +113,13 @@ export type FeatureFlag = {
     allowedTiers: UserTier[];
     badge?: 'New' | 'Beta' | null;
 };
+
+export type Notification = {
+  id: string;
+  title: string;
+  description: string;
+  timestamp: string; // ISO string
+  read: boolean;
+  type: 'feedback' | 'export' | 'feature' | 'system';
+  projectId?: string; // Optional: to link to a project
+};

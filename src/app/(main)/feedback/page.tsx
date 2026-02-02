@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 
 export default function FeedbackPage() {
-    const { isLoading, projects, setProjects, authUser } = useAppData();
+    const { isLoading, projects, setProjects, authUser, addNotification } = useAppData();
     const [selectedProject, setSelectedProject] = useState<Project | null>(null);
     const { toast } = useToast();
 
@@ -24,6 +24,25 @@ export default function FeedbackPage() {
 
     const handleUpdateFeedback = (updates: { status: Project['status']; feedbackNotes: string }) => {
         if (!selectedProject) return;
+
+        const projectBeforeUpdate = projects.find(p => p.id === selectedProject.id);
+        if (projectBeforeUpdate && projectBeforeUpdate.status !== updates.status) {
+            if (updates.status === 'Approved') {
+                addNotification({
+                    title: 'Project Approved',
+                    description: `Your project "${projectBeforeUpdate.name}" has been approved.`,
+                    type: 'feedback',
+                    projectId: projectBeforeUpdate.id,
+                });
+            } else if (updates.status === 'Needs Changes') {
+                addNotification({
+                    title: 'Feedback Received',
+                    description: `Your project "${projectBeforeUpdate.name}" has been updated with feedback.`,
+                    type: 'feedback',
+                    projectId: projectBeforeUpdate.id,
+                });
+            }
+        }
 
         setProjects(prevProjects => prevProjects.map(p =>
             p.id === selectedProject.id

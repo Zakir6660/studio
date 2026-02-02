@@ -10,6 +10,7 @@ import {
   ExportRecord,
   UserTier,
   FeatureFlag,
+  Notification,
 } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
@@ -120,6 +121,10 @@ interface AppDataContextType {
   featureFlags: FeatureFlag[];
   resetAppData: () => void;
   deleteAccount: () => void;
+  notifications: Notification[];
+  addNotification: (notification: Omit<Notification, 'id' | 'timestamp' | 'read'>) => void;
+  markNotificationAsRead: (id: string) => void;
+  markAllNotificationsAsRead: () => void;
 }
 
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
@@ -137,6 +142,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const [userTier, setUserTier] = useState<UserTier>('free');
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [featureFlags, setFeatureFlags] = useState<FeatureFlag[]>([]);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
 
   const tierLimits = TIER_LIMITS[userTier];
   const activeProject = projects.find(p => p.id === activeProjectId);
@@ -178,6 +184,31 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       const savedBrandKits = localStorage.getItem('virtubrand_brandKits');
       if (savedBrandKits) setBrandKits(JSON.parse(savedBrandKits));
 
+      const savedNotifications = localStorage.getItem('virtubrand_notifications');
+      if (savedNotifications) {
+        setNotifications(JSON.parse(savedNotifications));
+      } else {
+        // Add default welcome notifications
+        setNotifications([
+            {
+                id: 'new-feature-notification',
+                title: 'New Feature: AI Presenter!',
+                description: 'Combine real footage with your AI influencer. Check it out under the "AI Presenter" tab.',
+                timestamp: new Date().toISOString(),
+                read: false,
+                type: 'feature'
+            },
+            {
+                id: 'welcome-notification',
+                title: 'Welcome to IAS!',
+                description: 'Explore the dashboard and start creating your first AI influencer.',
+                timestamp: new Date().toISOString(),
+                read: false,
+                type: 'system'
+            }
+        ]);
+      }
+
       setFeatureFlags(featureFlagsData as FeatureFlag[]);
 
     } catch (error) {
@@ -210,6 +241,29 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         localStorage.setItem('virtubrand_userTier', userTier);
     }
   }, [userTier, isLoading, authUser]);
+
+  useEffect(() => {
+    if (!isLoading) localStorage.setItem('virtubrand_notifications', JSON.stringify(notifications));
+  }, [notifications, isLoading]);
+
+  // --- Notification Functions ---
+  const addNotification = useCallback((notificationData: Omit<Notification, 'id' | 'timestamp' | 'read'>) => {
+    const newNotification: Notification = {
+        ...notificationData,
+        id: new Date().toISOString() + Math.random(),
+        timestamp: new Date().toISOString(),
+        read: false,
+    };
+    setNotifications(prev => [newNotification, ...prev]);
+  }, []);
+
+  const markNotificationAsRead = useCallback((id: string) => {
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+  }, []);
+
+  const markAllNotificationsAsRead = useCallback(() => {
+    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+  }, []);
 
   // --- State Update Functions ---
   const updateAuthUser = useCallback((updates: Partial<AuthUser>) => {
@@ -246,6 +300,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem('virtubrand_projects');
     localStorage.removeItem('virtubrand_templates');
     localStorage.removeItem('virtubrand_brandKits');
+    localStorage.removeItem('virtubrand_notifications');
     toast({ title: 'App Data Reset', description: 'Your creative data has been cleared. Reloading app...' });
     // Reload to apply default state from scratch
     setTimeout(() => window.location.reload(), 1500);
@@ -368,6 +423,10 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     featureFlags,
     resetAppData,
     deleteAccount,
+    notifications,
+    addNotification,
+    markNotificationAsRead,
+    markAllNotificationsAsRead,
   };
 
   return (
