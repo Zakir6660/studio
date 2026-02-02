@@ -39,6 +39,7 @@ import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { useAppData } from "@/app/(main)/_context/app-context";
 import { useRouter } from "next/navigation";
+import { Label } from "@/components/ui/label";
 
 const durations = ["15", "30", "60", "90", "180"];
 
@@ -54,6 +55,7 @@ type AdSection = {
   title: string;
   duration: number;
   description: string;
+  position: 'full' | 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left' | 'hidden';
 };
 
 type AdStructure = {
@@ -95,11 +97,22 @@ const generateStructureFromPrompt = (prompt: string, duration: number): AdStruct
   for (let i = 0; i < numSections; i++) {
     const isLast = i === numSections - 1;
     const currentDuration = isLast ? remainingDuration : baseSectionDuration;
+    
+    let position: AdSection['position'] = 'bottom-right';
+    if (i === 0) {
+      position = 'full';
+    } else if (isLast && (cta.toLowerCase().includes('shop') || cta.toLowerCase().includes('buy'))) {
+      position = 'full';
+    } else if (lowerCasePrompt.includes('explainer') && !isLast) {
+      position = 'bottom-left';
+    }
+
     sections.push({
       id: `section-${Date.now()}-${i}`,
       title: `Section ${i + 1}`,
       duration: currentDuration,
-      description: sentences[i]?.trim() || 'Auto-generated content description.'
+      description: sentences[i]?.trim() || 'Auto-generated content description.',
+      position,
     });
     remainingDuration -= currentDuration;
   }
@@ -185,7 +198,7 @@ export function PromptAdForm() {
   const addSection = (index: number) => {
     setGeneratedStructure(prev => {
       if (!prev) return null;
-      const newSection: AdSection = { id: `section-${Date.now()}`, title: 'New Section', duration: 10, description: '' };
+      const newSection: AdSection = { id: `section-${Date.now()}`, title: 'New Section', duration: 10, description: '', position: 'bottom-right' };
       const newSections = [...prev.sections];
       newSections.splice(index + 1, 0, newSection);
       const newTotalDuration = newSections.reduce((sum, s) => sum + s.duration, 0);
@@ -347,7 +360,21 @@ export function PromptAdForm() {
                                   </Button>
                               </div>
                               <Textarea value={section.description} onChange={(e) => updateSection(section.id, { description: e.target.value })} rows={2} placeholder="Section description..." />
-                              <Button variant="outline" size="sm" className="h-7 w-full" onClick={() => addSection(index)}><PlusCircle className="mr-2"/>Add Section Below</Button>
+                              <div className="flex items-center gap-2 pt-2">
+                                  <Label className="text-xs">Presenter:</Label>
+                                  <Select value={section.position} onValueChange={(value: AdSection['position']) => updateSection(section.id, { position: value })}>
+                                      <SelectTrigger className="h-7 text-xs flex-1"><SelectValue/></SelectTrigger>
+                                      <SelectContent>
+                                          <SelectItem value="full">Full Screen</SelectItem>
+                                          <SelectItem value="bottom-right">Bottom Right</SelectItem>
+                                          <SelectItem value="bottom-left">Bottom Left</SelectItem>
+                                          <SelectItem value="top-right">Top Right</SelectItem>
+                                          <SelectItem value="top-left">Top Left</SelectItem>
+                                          <SelectItem value="hidden">Hidden</SelectItem>
+                                      </SelectContent>
+                                  </Select>
+                              </div>
+                              <Button variant="outline" size="sm" className="h-7 w-full mt-2" onClick={() => addSection(index)}><PlusCircle className="mr-2"/>Add Section Below</Button>
                           </div>
                       ))}
                     </div>
