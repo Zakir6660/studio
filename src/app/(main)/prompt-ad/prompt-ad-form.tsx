@@ -37,6 +37,8 @@ import { Input } from "@/components/ui/input";
 import { languages, voiceStyles } from "@/lib/data";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
+import { useAppData } from "@/app/(main)/_context/app-context";
+import { useRouter } from "next/navigation";
 
 const durations = ["15", "30", "60", "90", "180"];
 
@@ -124,6 +126,8 @@ export function PromptAdForm() {
   const [generatedStructure, setGeneratedStructure] = useState<AdStructure | null>(null);
   const [isPending, setIsPending] = useState(false);
   const { toast } = useToast();
+  const { activeProject } = useAppData();
+  const router = useRouter();
 
   const form = useForm<PromptAdFormValues>({
     resolver: zodResolver(promptAdSchema),
@@ -145,6 +149,23 @@ export function PromptAdForm() {
       toast({ variant: "destructive", title: "Uh oh!", description: (error as Error).message });
     } finally {
       setIsPending(false);
+    }
+  };
+
+  const handleProceedToHybrid = () => {
+    if (generatedStructure && activeProject) {
+        const setupData = {
+            storyboard: generatedStructure,
+            projectId: activeProject.id,
+        };
+        localStorage.setItem('virtubrand_hybrid_ad_setup', JSON.stringify(setupData));
+        router.push('/hybrid-ad');
+    } else {
+        toast({
+            variant: "destructive",
+            title: "Cannot Proceed",
+            description: "Please generate a structure and ensure a project is active.",
+        });
     }
   };
 
@@ -330,8 +351,8 @@ export function PromptAdForm() {
                           </div>
                       ))}
                     </div>
-                     <Button className="w-full mt-4" onClick={() => toast({title: "Coming Soon!", description: "Proceeding to the full video editor is not yet implemented."})}>
-                        Proceed to Editor <ArrowRight className="ml-2" />
+                     <Button className="w-full mt-4" onClick={handleProceedToHybrid}>
+                        Proceed to Hybrid Ad Editor <ArrowRight className="ml-2" />
                      </Button>
                 </div>
             ) : (

@@ -5,8 +5,8 @@ import { PageHeader } from "@/components/page-header";
 import { HybridAdForm } from "./hybrid-ad-form";
 import { Upload, User, Layout, Sparkles } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { useState } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useAppData } from "../_context/app-context";
 
 
 const steps = [
@@ -63,7 +63,7 @@ function TierSelector({ userTier, setUserTier }: { userTier: 'free' | 'pro' | 'p
 
 
 export default function HybridAdPage() {
-  const [userTier, setUserTier] = useState<'free' | 'pro' | 'premium'>('free');
+  const { userTier, setUserTier } = useAppData();
   return (
     <div>
       <PageHeader
