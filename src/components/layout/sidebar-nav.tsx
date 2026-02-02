@@ -51,7 +51,7 @@ const navItems = [
 
 const aiToolsNavItems = [
     { href: '/voice-over', icon: Volume2, label: 'AI Voice Over' },
-    { href: '/brand-ad', icon: BotMessageSquare, label: 'Brand Ad' },
+    { href: '/brand-ad', icon: BotMessageSquare, label: 'Quick Product Ad' },
     { href: '/prompt-ad', icon: Wand2, label: 'Prompt Ad Builder' },
     { href: '/scripted-ad', icon: FileText, label: 'Scripted Ad Builder' },
     { href: '/image-generation', icon: ImageIcon, label: 'Image Generation' },

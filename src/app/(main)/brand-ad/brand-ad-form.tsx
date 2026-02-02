@@ -1,14 +1,14 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useState } from "react";
-import { handleGenerateBrandAd } from "@/app/actions";
+import Image from "next/image";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -33,41 +33,52 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, BotMessageSquare } from "lucide-react";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { adScriptTemplates, voiceStyles, tones } from "@/lib/data";
-import { Label } from "@/components/ui/label";
+import { Loader2, Wand2 } from "lucide-react";
+import { languages, tones } from "@/lib/data";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 
-const brandAdSchema = z.object({
+const quickAdSchema = z.object({
   productMedia: z.any()
-    .refine((file) => !!file, "Product media is required.")
+    .refine((file) => !!file, "Product image is required.")
     .refine((file) => file?.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
     .refine(
       (file) => ACCEPTED_IMAGE_TYPES.includes(file?.type),
       ".jpg, .jpeg, .png and .webp files are accepted."
     ),
-  adScript: z.string().min(10, "Ad script must be at least 10 characters.").max(500),
-  aiVoice: z.string(),
-  aiVoiceTone: z.enum(["Friendly", "Professional", "Sales"]),
+  productName: z.string().min(3, "Product name must be at least 3 characters.").max(50),
+  productDescription: z.string().min(10, "Description must be at least 10 characters.").max(200),
+  price: z.string().optional(),
+  duration: z.enum(['15', '30']),
+  tone: z.enum(["Friendly", "Sales", "Professional"]),
+  subtitleLanguage: z.string().min(1, "Please select a language."),
 });
 
-type BrandAdFormValues = z.infer<typeof brandAdSchema>;
+type QuickAdFormValues = z.infer<typeof quickAdSchema>;
+
+type AdPreview = {
+    productImage: string;
+    productName: string;
+    productDescription: string;
+    price?: string;
+    cta: string;
+}
 
 export function BrandAdForm() {
-  const [outputMedia, setOutputMedia] = useState<string | null>(null);
+  const [preview, setPreview] = useState<AdPreview | null>(null);
   const [isPending, setIsPending] = useState(false);
   const { toast } = useToast();
-  const productPlaceholder = PlaceHolderImages.find(p => p.id === 'product-image');
 
-  const form = useForm<BrandAdFormValues>({
-    resolver: zodResolver(brandAdSchema),
+  const form = useForm<QuickAdFormValues>({
+    resolver: zodResolver(quickAdSchema),
     defaultValues: {
-      adScript: "",
-      aiVoice: "Female (Confident)",
-      aiVoiceTone: "Friendly",
+      productName: "",
+      productDescription: "",
+      price: "",
+      duration: "15",
+      tone: "Friendly",
+      subtitleLanguage: "English",
     },
   });
 
@@ -80,21 +91,24 @@ export function BrandAdForm() {
     });
   };
 
-  const onSubmit = async (values: BrandAdFormValues) => {
+  const onSubmit = async (values: QuickAdFormValues) => {
     setIsPending(true);
-    setOutputMedia(null);
+    setPreview(null);
     try {
-      const productMediaDataUri = await fileToDataUri(values.productMedia);
-      const result = await handleGenerateBrandAd({ ...values, productMediaDataUri });
+      const productImage = await fileToDataUri(values.productMedia);
+      const cta = values.tone === 'Sales' ? 'Shop Now' : 'Learn More';
+      
+      setPreview({
+          productImage,
+          productName: values.productName,
+          productDescription: values.productDescription,
+          price: values.price,
+          cta,
+      });
 
-      if (result.success && result.data?.adVideoDataUri) {
-        setOutputMedia(result.data.adVideoDataUri);
-        toast({ title: "Success!", description: "Your brand ad audio is ready." });
-      } else {
-        throw new Error(result.error || "There was an issue generating your brand ad audio.");
-      }
+      toast({ title: "Ad Preview Generated!", description: "Your product ad layout is ready below." });
     } catch (error) {
-      toast({ variant: "destructive", title: "Uh oh!", description: (error as Error).message });
+      toast({ variant: "destructive", title: "Uh oh!", description: "Could not generate preview. Please try again." });
     } finally {
       setIsPending(false);
     }
@@ -108,7 +122,7 @@ export function BrandAdForm() {
             <CardHeader>
               <CardTitle>Ad Creation Settings</CardTitle>
               <CardDescription>
-                Provide your product and script to generate the ad.
+                Provide your product details to generate the ad preview.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -117,7 +131,7 @@ export function BrandAdForm() {
                 name="productMedia"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Product Image/Video</FormLabel>
+                    <FormLabel>Product Image</FormLabel>
                     <FormControl>
                       <Input type="file" onChange={(e) => field.onChange(e.target.files?.[0])} />
                     </FormControl>
@@ -126,60 +140,69 @@ export function BrandAdForm() {
                   </FormItem>
                 )}
               />
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                   <Label>Ad Script</Label>
-                    <Select onValueChange={(value) => form.setValue('adScript', value)}>
-                        <SelectTrigger className="w-[200px] h-8 text-xs">
-                            <SelectValue placeholder="Use a template..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {adScriptTemplates.map(template => (
-                                <SelectItem key={template.value} value={template.template}>{template.label}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-                <FormField
+              <FormField
+                control={form.control}
+                name="productName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Product Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., The Supersonic Widget" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="productDescription"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Short Description</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Describe your product's key feature or benefit." rows={3} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="price"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Price / Offer (Optional)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., $19.99 or 50% Off" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                 <FormField
                   control={form.control}
-                  name="adScript"
+                  name="duration"
                   render={({ field }) => (
                     <FormItem>
-                      <FormControl>
-                        <Textarea placeholder="Your ad script here..." rows={4} {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="aiVoice"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>AI Voice Style</FormLabel>
+                      <FormLabel>Duration</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
                         <SelectContent>
-                          {voiceStyles.map((style) => (
-                            <SelectItem key={style.id} value={style.name}>
-                              {style.name}
-                            </SelectItem>
-                          ))}
+                          <SelectItem value="15">15 seconds</SelectItem>
+                          <SelectItem value="30">30 seconds</SelectItem>
                         </SelectContent>
                       </Select>
-                      <FormMessage />
+                       <FormMessage />
                     </FormItem>
                   )}
                 />
                 <FormField
                   control={form.control}
-                  name="aiVoiceTone"
+                  name="tone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>AI Voice Tone</FormLabel>
+                      <FormLabel>Tone</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
                         <SelectContent>
@@ -194,12 +217,30 @@ export function BrandAdForm() {
                     </FormItem>
                   )}
                 />
+                 <FormField
+                  control={form.control}
+                  name="subtitleLanguage"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Subtitle Language</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
+                        <SelectContent>
+                          {languages.map((language) => (
+                            <SelectItem key={language} value={language}>{language}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                       <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
             </CardContent>
             <CardFooter>
               <Button size="lg" type="submit" disabled={isPending}>
-                {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <BotMessageSquare className="mr-2 h-4 w-4" />}
-                Auto-Generate Ad
+                {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
+                Generate Ad Preview
               </Button>
             </CardFooter>
           </form>
@@ -207,17 +248,29 @@ export function BrandAdForm() {
       </Card>
       <Card>
           <CardHeader>
-            <CardTitle>Output</CardTitle>
+            <CardTitle>Output Preview</CardTitle>
+            <CardDescription>This is a simplified layout of your ad.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="aspect-video bg-muted rounded-lg flex items-center justify-center p-4">
-                {outputMedia ? (
-                    <audio controls src={outputMedia} className="w-full" />
+            <div className="aspect-video bg-muted rounded-lg flex items-center justify-center p-4 relative overflow-hidden">
+                {preview ? (
+                    <>
+                        <Image src={preview.productImage} fill objectFit="cover" alt={preview.productName} className="opacity-40" />
+                        <div className="z-10 text-center bg-black/60 p-6 rounded-lg text-white max-w-sm w-full">
+                            <h3 className="text-2xl font-bold font-headline">{preview.productName}</h3>
+                            {preview.price && <p className="text-xl text-primary font-semibold my-2">{preview.price}</p>}
+                            <p className="text-sm mt-2">{preview.productDescription}</p>
+                            <Button className="mt-4">{preview.cta}</Button>
+                        </div>
+                         <div className="absolute bottom-2 left-2 z-20 text-xs bg-black/50 px-2 py-1 rounded">
+                            AI Presenter Overlay
+                        </div>
+                    </>
                 ) : (
-                    <p className="text-muted-foreground text-center">Your generated ad audio will appear here.</p>
+                    <p className="text-muted-foreground text-center">Your generated ad preview will appear here.</p>
                 )}
             </div>
-             <CardDescription className="mt-4 text-center">Note: Video generation is mocked. This output is the generated audio.</CardDescription>
+             <CardDescription className="mt-4 text-center">Note: This is a static layout preview. Video generation and export are subject to your plan.</CardDescription>
           </CardContent>
         </Card>
     </div>

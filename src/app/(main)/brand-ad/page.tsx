@@ -15,19 +15,19 @@ export default function BrandAdPage() {
   return (
     <div>
       <PageHeader
-        title="Brand Ad Creator"
-        description="Auto-generate a 15-second brand ad. Upload your product, write a script, and let your AI influencer do the rest."
+        title="Quick Product Ad"
+        description="Generate a simple ad for your product with an AI presenter using a guided flow."
       />
       {userTier === 'free' ? (
         <Card className="mt-8 border-primary">
             <CardHeader>
-                <CardTitle>Unlock the Brand Ad Creator with Pro</CardTitle>
+                <CardTitle>Unlock Quick Product Ads with Pro</CardTitle>
                 <CardDescription>This powerful AI feature is available for Pro and Premium subscribers. Upgrade to auto-generate ads in seconds.</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="h-64 w-full bg-muted rounded-lg flex items-center justify-center p-8">
                     <p className="text-muted-foreground text-center">
-                        The Brand Ad Creator will appear here once you upgrade your plan.
+                        The Quick Product Ad builder will appear here once you upgrade your plan.
                     </p>
                 </div>
             </CardContent>
