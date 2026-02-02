@@ -15,7 +15,7 @@ import { Loader2, Sparkles } from 'lucide-react';
 
 // NOTE: This is a mock auth implementation. No real auth provider is used.
 const loginSchema = z.object({
-  email: z.string().email('Invalid email address.'),
+  email: z.string().email('Please enter a valid email.'),
   password: z.string().min(6, 'Password must be at least 6 characters.'),
 });
 
@@ -108,7 +108,7 @@ export default function LoginPage() {
               </CardContent>
               <CardFooter className="flex-col gap-4">
                 <Button type="submit" className="w-full" disabled={isPending}>
-                  {isPending && <Loader2 className="mr-2 animate-spin" />}
+                  {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Log In
                 </Button>
                 <p className="text-sm text-muted-foreground">
