@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, ShieldCheck, Users, Package, FolderKanban } from 'lucide-react';
+import { Loader2, Users, Package, FolderKanban, Info } from 'lucide-react';
 import type { Project } from '@/lib/types';
 
 type StoredUser = {
@@ -25,11 +25,17 @@ type AdminStats = {
 };
 
 export default function AdminPage() {
-    const { authUser, isLoading } = useAppData();
+    const { authUser, isLoading, userTier } = useAppData();
     const router = useRouter();
     const [allUsers, setAllUsers] = useState<StoredUser[]>([]);
     const [stats, setStats] = useState<AdminStats | null>(null);
     const [isDataLoading, setIsDataLoading] = useState(true);
+    const [environment, setEnvironment] = useState('production');
+
+    useEffect(() => {
+        // This will run only on the client, where process.env.NODE_ENV is available
+        setEnvironment(process.env.NODE_ENV);
+    }, []);
 
     useEffect(() => {
         if (!isLoading) {
@@ -57,7 +63,7 @@ export default function AdminPage() {
                     totalProjects: projects.length,
                     totalExports: totalExports,
                 });
-            } catch (error) {
+            } catch (error) => {
                 console.error("Failed to load admin data from localStorage", error);
             } finally {
                 setIsDataLoading(false);
@@ -115,38 +121,75 @@ export default function AdminPage() {
                 </Card>
             </div>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>User Management</CardTitle>
-                    <CardDescription>
-                        List of all registered users in the application.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Name</TableHead>
-                                <TableHead>Email</TableHead>
-                                <TableHead>Plan</TableHead>
-                                <TableHead>Role</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {allUsers.map((user) => (
-                                <TableRow key={user.email}>
-                                    <TableCell className="font-medium">{user.name}</TableCell>
-                                    <TableCell>{user.email}</TableCell>
-                                    <TableCell>
-                                        <Badge variant={user.tier === 'free' ? 'secondary' : 'default'} className="capitalize">{user.tier}</Badge>
-                                    </TableCell>
-                                    <TableCell className="capitalize">{user.role || 'N/A'}</TableCell>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <Card className="lg:col-span-2">
+                    <CardHeader>
+                        <CardTitle>User Management</CardTitle>
+                        <CardDescription>
+                            List of all registered users in the application.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Name</TableHead>
+                                    <TableHead>Email</TableHead>
+                                    <TableHead>Plan</TableHead>
+                                    <TableHead>Role</TableHead>
                                 </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </CardContent>
-            </Card>
+                            </TableHeader>
+                            <TableBody>
+                                {allUsers.map((user) => (
+                                    <TableRow key={user.email}>
+                                        <TableCell className="font-medium">{user.name}</TableCell>
+                                        <TableCell>{user.email}</TableCell>
+                                        <TableCell>
+                                            <Badge variant={user.tier === 'free' ? 'secondary' : 'default'} className="capitalize">{user.tier}</Badge>
+                                        </TableCell>
+                                        <TableCell className="capitalize">{user.role || 'N/A'}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <Info className="h-5 w-5" />
+                            System Information
+                        </CardTitle>
+                        <CardDescription>
+                            Read-only system status and configuration.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-3 text-sm">
+                        <div className="flex justify-between items-center">
+                            <span className="text-muted-foreground">App Version</span>
+                            <Badge variant="secondary">0.1.0</Badge>
+                        </div>
+                        <div className="flex justify-between items-center">
+                            <span className="text-muted-foreground">Environment</span>
+                            <Badge variant={environment === 'development' ? 'default' : 'secondary'} className="capitalize">{environment}</Badge>
+                        </div>
+                        <div className="flex justify-between items-center">
+                            <span className="text-muted-foreground">AI Backend</span>
+                            <Badge variant="secondary">Genkit</Badge>
+                        </div>
+                        <div className="flex justify-between items-center">
+                            <span className="text-muted-foreground">Feature Gating</span>
+                            <Badge variant="secondary">Active (Plan-based)</Badge>
+                        </div>
+                        <div className="flex justify-between items-center">
+                            <span className="text-muted-foreground">Current Plan Sim</span>
+                            <Badge variant="outline" className="capitalize">{userTier}</Badge>
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+            
             <p className="text-xs text-muted-foreground mt-4">Data is sourced from local storage for demonstration purposes.</p>
         </div>
     );
