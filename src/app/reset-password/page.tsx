@@ -15,16 +15,53 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, ArrowLeft } from 'lucide-react';
 import { LogoIcon } from '@/components/ui/logo-icon';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Progress } from '@/components/ui/progress';
+import { cn } from '@/lib/utils';
 
 const resetPasswordSchema = z.object({
-  password: z.string().min(6, 'Password must be at least 6 characters.'),
-  confirmPassword: z.string().min(6, 'Password must be at least 6 characters.'),
+  password: z.string().min(8, 'Password must be at least 8 characters.'),
+  confirmPassword: z.string().min(8, 'Password must be at least 8 characters.'),
 }).refine(data => data.password === data.confirmPassword, {
   message: "Passwords do not match.",
   path: ["confirmPassword"],
 });
 
 type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
+
+const PasswordStrengthIndicator = ({ password }: { password?: string }) => {
+  const getStrength = () => {
+    if (!password) return { score: 0, label: '', color: '' };
+    let score = 0;
+    if (password.length >= 8) score++;
+    if (/\d/.test(password)) score++;
+    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
+    if (/[^a-zA-Z0-9]/.test(password)) score++;
+    
+    switch (score) {
+      case 0:
+      case 1:
+        return { score, label: 'Weak', color: 'bg-destructive' };
+      case 2:
+        return { score, label: 'Medium', color: 'bg-yellow-500' };
+      case 3:
+      case 4:
+        return { score, label: 'Strong', color: 'bg-green-500' };
+      default:
+        return { score: 0, label: '', color: '' };
+    }
+  };
+
+  const { score, label, color } = getStrength();
+  
+  if (!password) return null;
+
+  return (
+    <div className="space-y-1 pt-1">
+      <Progress value={(score / 4) * 100} className={cn('h-1.5', color)} />
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+    </div>
+  );
+};
 
 // Mock function to handle the reset
 const mockResetPassword = (token: string, newPassword: string): { success: boolean; error?: string } => {
@@ -43,10 +80,14 @@ const mockResetPassword = (token: string, newPassword: string): { success: boole
 
     if (userIndex === -1) {
         localStorage.removeItem('virtubrand_reset_token');
-        return { success: false, error: 'User not found.' }; // Should not happen in normal flow
+        return { success: false, error: 'User not found.' };
     }
     
-    users[userIndex].password = newPassword; // Remember to hash in a real app
+    if (users[userIndex].password === newPassword) {
+        return { success: false, error: 'Your new password cannot be the same as your old one.' };
+    }
+    
+    users[userIndex].password = newPassword;
     localStorage.setItem('virtubrand_users', JSON.stringify(users));
     localStorage.removeItem('virtubrand_reset_token');
 
@@ -82,10 +123,11 @@ function ResetPasswordForm() {
     defaultValues: { password: '', confirmPassword: '' },
   });
 
+  const password = form.watch("password");
+
   const onSubmit = (values: ResetPasswordFormValues) => {
     if (!token) return;
     setIsPending(true);
-    // Simulate API call
     setTimeout(() => {
         const result = mockResetPassword(token, values.password);
         if (result.success) {
@@ -134,11 +176,12 @@ function ResetPasswordForm() {
                 name="password"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>New Password</FormLabel>
-                    <FormControl>
-                        <Input type="password" placeholder="••••••••" {...field} />
-                    </FormControl>
-                    <FormMessage />
+                      <FormLabel>New Password</FormLabel>
+                      <FormControl>
+                          <Input type="password" placeholder="••••••••" {...field} />
+                      </FormControl>
+                      <PasswordStrengthIndicator password={password} />
+                      <FormMessage />
                     </FormItem>
                 )}
                 />
@@ -147,11 +190,11 @@ function ResetPasswordForm() {
                 name="confirmPassword"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Confirm New Password</FormLabel>
-                    <FormControl>
+                      <FormLabel>Confirm New Password</FormLabel>
+                      <FormControl>
                         <Input type="password" placeholder="••••••••" {...field} />
-                    </FormControl>
-                    <FormMessage />
+                      </FormControl>
+                      <FormMessage />
                     </FormItem>
                 )}
                 />
