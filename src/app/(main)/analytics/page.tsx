@@ -15,6 +15,8 @@ import {
   PlusSquare,
   Sparkles,
   Star,
+  Circle,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -29,6 +31,8 @@ type AnalyticsData = {
 export default function AnalyticsPage() {
   const { authUser, projects, isLoading: isAppLoading } = useAppData();
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
+  const [showChecklist, setShowChecklist] = useState(false);
+  const [completedSteps, setCompletedSteps] = useState<string[]>([]);
 
   useEffect(() => {
     if (!isAppLoading) {
@@ -61,6 +65,49 @@ export default function AnalyticsPage() {
       }
     }
   }, [projects, isAppLoading]);
+  
+  useEffect(() => {
+    if (isAppLoading) return;
+
+    const dismissed = localStorage.getItem('virtubrand_onboarding_dismissed') === 'true';
+    if (!dismissed) {
+        const steps: string[] = [];
+        // A custom influencer is created when a project is renamed from "Default Project" or a new one is added.
+        const hasCreatedInfluencer = projects.length > 1 || (projects.length === 1 && projects[0].name !== 'Default Project');
+        const hasExported = projects.some(p => p.exportHistory && p.exportHistory.length > 0);
+
+        if (hasCreatedInfluencer) {
+            steps.push('create-influencer');
+        }
+        if (hasExported) {
+            // If they've exported, they've implicitly created a video and shared it.
+            steps.push('create-video');
+            steps.push('export-share');
+        }
+        
+        setCompletedSteps(steps);
+        // Show if not all steps are completed.
+        if (steps.length < 3) {
+            setShowChecklist(true);
+        } else {
+            // If all steps are done, automatically dismiss.
+            localStorage.setItem('virtubrand_onboarding_dismissed', 'true');
+            setShowChecklist(false);
+        }
+    }
+  }, [projects, isAppLoading]);
+
+  const handleDismissChecklist = () => {
+    localStorage.setItem('virtubrand_onboarding_dismissed', 'true');
+    setShowChecklist(false);
+  };
+
+  const checklistItems = [
+    { id: 'create-influencer', text: 'Create a unique AI Influencer', href: '/projects' },
+    { id: 'create-video', text: 'Produce your first video ad', href: '/create-ad' },
+    { id: 'export-share', text: 'Export & share your creation', href: '/character-builder' },
+  ];
+
 
   if (isAppLoading || !authUser || analytics === null) {
     return (
@@ -115,6 +162,35 @@ export default function AnalyticsPage() {
                 </Button>
             </Link>
         </div>
+        {showChecklist && (
+            <Card className="mb-8 relative">
+                <Button variant="ghost" size="icon" className="absolute top-2 right-2 h-7 w-7" onClick={handleDismissChecklist}>
+                    <X className="h-4 w-4" />
+                </Button>
+                <CardHeader>
+                    <CardTitle>Your Onboarding Checklist</CardTitle>
+                    <CardDescription>Follow these steps to get the most out of IAS.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <ul className="space-y-4">
+                        {checklistItems.map(item => (
+                             <li key={item.id} className="flex items-center gap-3">
+                                {completedSteps.includes(item.id) ? (
+                                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0" />
+                                ) : (
+                                    <Circle className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+                                )}
+                                <Link href={item.href} className="text-sm font-medium hover:underline">
+                                    <span className={completedSteps.includes(item.id) ? 'line-through text-muted-foreground' : 'text-foreground'}>
+                                        {item.text}
+                                    </span>
+                                </Link>
+                             </li>
+                        ))}
+                    </ul>
+                </CardContent>
+            </Card>
+        )}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
