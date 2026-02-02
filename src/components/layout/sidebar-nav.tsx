@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -21,6 +22,7 @@ import {
   LogOut,
   Wand2,
   FileText,
+  Shield,
 } from 'lucide-react';
 
 import {
@@ -98,6 +100,19 @@ export function SidebarNav() {
             </Link>
           </SidebarMenuItem>
         ))}
+         {authUser?.isAdmin && (
+            <SidebarMenuItem>
+            <Link href="/admin">
+                <SidebarMenuButton
+                isActive={pathname.startsWith('/admin')}
+                tooltip="Admin Panel"
+                >
+                <Shield />
+                <span>Admin Panel</span>
+                </SidebarMenuButton>
+            </Link>
+            </SidebarMenuItem>
+        )}
          <div className="flex-grow" />
         <DropdownMenu>
             <DropdownMenuTrigger asChild>

@@ -146,14 +146,19 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       if (currentUserJSON) {
         const user = JSON.parse(currentUserJSON);
         setAuthUser(user);
-        if (user && !user.hasCompletedOnboarding && !user.isAdmin) {
-            router.push('/welcome');
-        }
-      }
 
-      const savedUserTier = localStorage.getItem('virtubrand_userTier') as UserTier | null;
-      if (savedUserTier) {
-          setUserTier(savedUserTier);
+        if (user.isAdmin) {
+          setUserTier('premium'); // Admins get premium tier access to unlock all features
+        } else {
+          const savedUserTier = localStorage.getItem('virtubrand_userTier') as UserTier | null;
+          if (savedUserTier) {
+            setUserTier(savedUserTier);
+          }
+          // Redirect non-admin users if onboarding is not complete
+          if (user && !user.hasCompletedOnboarding) {
+            router.push('/welcome');
+          }
+        }
       }
 
       const savedProjects = localStorage.getItem('virtubrand_projects');
@@ -199,8 +204,10 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   }, [brandKits, isLoading]);
   
   useEffect(() => {
-    if (!isLoading) localStorage.setItem('virtubrand_userTier', userTier);
-  }, [userTier, isLoading]);
+    if (!isLoading && authUser && !authUser.isAdmin) {
+        localStorage.setItem('virtubrand_userTier', userTier);
+    }
+  }, [userTier, isLoading, authUser]);
 
   // --- State Update Functions ---
   const updateAuthUser = useCallback((updates: Partial<AuthUser>) => {
