@@ -32,7 +32,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Wand2, ArrowRight } from "lucide-react";
+import { Loader2, Wand2, ArrowRight, ArrowUp, ArrowDown, Trash2, PlusCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { languages, voiceStyles } from "@/lib/data";
+import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
 
 const durations = ["15", "30", "60", "90", "180"];
 
@@ -43,19 +47,24 @@ const promptAdSchema = z.object({
 
 type PromptAdFormValues = z.infer<typeof promptAdSchema>;
 
+type AdSection = {
+  id: string;
+  title: string;
+  duration: number;
+  description: string;
+};
+
 type AdStructure = {
   template: string;
   cta: string;
   influencerStyle: string;
-  sections: {
-    intro: number;
-    main: number;
-    outro: number;
-  };
+  sections: AdSection[];
+  totalDuration: number;
+  subtitleLanguage: (typeof languages)[number];
   showSubtitles: boolean;
 };
 
-// This is mock logic as requested.
+// This is mock logic to generate a structure.
 const generateStructureFromPrompt = (prompt: string, duration: number): AdStructure => {
   const lowerCasePrompt = prompt.toLowerCase();
   let template = "General Showcase";
@@ -69,22 +78,44 @@ const generateStructureFromPrompt = (prompt: string, duration: number): AdStruct
   } else if (lowerCasePrompt.includes("new") || lowerCasePrompt.includes("introducing") || lowerCasePrompt.includes("launch")) {
     template = "Product Launch";
     cta = "Get Early Access";
-    influencerStyle = "Female (Confident)";
   } else if (lowerCasePrompt.includes("story") || lowerCasePrompt.includes("journey")) {
     template = "Brand Story";
     cta = "Discover Our Story";
     influencerStyle = "Female (Soft)";
   }
 
-  const intro = Math.round(duration * 0.15);
-  const outro = Math.round(duration * 0.20);
-  const main = duration - intro - outro;
+  const sections: AdSection[] = [];
+  const sentences = prompt.match(/[^.!?]+[.!?]*/g) || [prompt];
+  const numSections = Math.min(Math.max(sentences.length, 1), 5); // 1 to 5 sections
+  const baseSectionDuration = Math.floor(duration / numSections);
+  let remainingDuration = duration;
+
+  for (let i = 0; i < numSections; i++) {
+    const isLast = i === numSections - 1;
+    const currentDuration = isLast ? remainingDuration : baseSectionDuration;
+    sections.push({
+      id: `section-${Date.now()}-${i}`,
+      title: `Section ${i + 1}`,
+      duration: currentDuration,
+      description: sentences[i]?.trim() || 'Auto-generated content description.'
+    });
+    remainingDuration -= currentDuration;
+  }
+  
+  if (sections.length > 0) {
+    sections[0].title = 'Intro';
+    if (sections.length > 1) {
+      sections[sections.length - 1].title = 'Outro / CTA';
+    }
+  }
 
   return {
     template,
     cta,
     influencerStyle,
-    sections: { intro, main, outro },
+    sections,
+    totalDuration: duration,
+    subtitleLanguage: 'English',
     showSubtitles: duration > 30 || lowerCasePrompt.includes("explainer"),
   };
 };
@@ -105,14 +136,11 @@ export function PromptAdForm() {
   const onSubmit = async (values: PromptAdFormValues) => {
     setIsPending(true);
     setGeneratedStructure(null);
-
-    // Simulate processing
     await new Promise(resolve => setTimeout(resolve, 500));
-
     try {
       const structure = generateStructureFromPrompt(values.prompt, parseInt(values.duration, 10));
       setGeneratedStructure(structure);
-      toast({ title: "Success!", description: "Your ad structure has been generated." });
+      toast({ title: "Success!", description: "Your editable ad structure has been generated." });
     } catch (error) {
       toast({ variant: "destructive", title: "Uh oh!", description: (error as Error).message });
     } finally {
@@ -120,8 +148,56 @@ export function PromptAdForm() {
     }
   };
 
+  const updateStructure = (updates: Partial<AdStructure>) => {
+    setGeneratedStructure(prev => prev ? { ...prev, ...updates } : null);
+  };
+
+  const updateSection = (sectionId: string, updates: Partial<AdSection>) => {
+    setGeneratedStructure(prev => {
+      if (!prev) return null;
+      const newSections = prev.sections.map(s => s.id === sectionId ? { ...s, ...updates } : s);
+      const newTotalDuration = newSections.reduce((sum, s) => sum + (s.duration || 0), 0);
+      return { ...prev, sections: newSections, totalDuration: newTotalDuration };
+    });
+  };
+  
+  const addSection = (index: number) => {
+    setGeneratedStructure(prev => {
+      if (!prev) return null;
+      const newSection: AdSection = { id: `section-${Date.now()}`, title: 'New Section', duration: 10, description: '' };
+      const newSections = [...prev.sections];
+      newSections.splice(index + 1, 0, newSection);
+      const newTotalDuration = newSections.reduce((sum, s) => sum + s.duration, 0);
+      return { ...prev, sections: newSections, totalDuration: newTotalDuration };
+    });
+  };
+
+  const deleteSection = (sectionId: string) => {
+    setGeneratedStructure(prev => {
+      if (!prev || prev.sections.length <= 1) {
+        toast({ variant: 'destructive', title: 'Action not allowed', description: 'You must have at least one section.' });
+        return prev;
+      }
+      const newSections = prev.sections.filter(s => s.id !== sectionId);
+      const newTotalDuration = newSections.reduce((sum, s) => sum + s.duration, 0);
+      return { ...prev, sections: newSections, totalDuration: newTotalDuration };
+    });
+  };
+
+  const reorderSection = (index: number, direction: 'up' | 'down') => {
+    setGeneratedStructure(prev => {
+      if (!prev) return null;
+      const newSections = [...prev.sections];
+      const newIndex = direction === 'up' ? index - 1 : index + 1;
+      if (newIndex < 0 || newIndex >= newSections.length) return prev;
+      [newSections[index], newSections[newIndex]] = [newSections[newIndex], newSections[index]];
+      return { ...prev, sections: newSections };
+    });
+  };
+
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
       <Card className="lg:col-span-2">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -151,7 +227,7 @@ export function PromptAdForm() {
                 name="duration"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Video Duration</FormLabel>
+                    <FormLabel>Target Video Duration</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                       <SelectContent>
@@ -178,8 +254,8 @@ export function PromptAdForm() {
       </Card>
       <Card>
           <CardHeader>
-            <CardTitle>Generated Structure</CardTitle>
-            <CardDescription>This is the auto-generated structure based on your prompt.</CardDescription>
+            <CardTitle>Editable Ad Structure</CardTitle>
+            <CardDescription>Review and customize the generated structure.</CardDescription>
           </CardHeader>
           <CardContent>
             {isPending && (
@@ -190,29 +266,69 @@ export function PromptAdForm() {
             )}
             {!isPending && generatedStructure ? (
                 <div className="space-y-4 text-sm">
-                    <div className="flex justify-between">
-                        <span className="text-muted-foreground">Template:</span>
-                        <span className="font-medium">{generatedStructure.template}</span>
+                    <div className="flex justify-between items-center bg-muted p-2 rounded-md">
+                        <span className="text-muted-foreground">Total Duration:</span>
+                        <span className="font-bold text-base">{generatedStructure.totalDuration}s</span>
                     </div>
-                    <div className="flex justify-between">
-                        <span className="text-muted-foreground">CTA Text:</span>
-                        <span className="font-medium">{generatedStructure.cta}</span>
+                    <div className="space-y-2">
+                      <Label>Template</Label>
+                      <Input value={generatedStructure.template} onChange={e => updateStructure({ template: e.target.value })} />
                     </div>
-                     <div className="flex justify-between">
-                        <span className="text-muted-foreground">Influencer Style:</span>
-                        <span className="font-medium">{generatedStructure.influencerStyle}</span>
+                     <div className="space-y-2">
+                      <Label>CTA Text</Label>
+                      <Input value={generatedStructure.cta} onChange={e => updateStructure({ cta: e.target.value })} />
                     </div>
-                    <div className="flex justify-between">
-                        <span className="text-muted-foreground">Subtitles:</span>
-                        <span className="font-medium">{generatedStructure.showSubtitles ? 'On' : 'Off'}</span>
+                    <div className="space-y-2">
+                      <Label>Influencer Style</Label>
+                       <Select value={generatedStructure.influencerStyle} onValueChange={(value) => updateStructure({ influencerStyle: value })}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {voiceStyles.map(style => <SelectItem key={style.id} value={style.name}>{style.name}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
                     </div>
-                    <div>
-                        <p className="text-muted-foreground mb-1">Sections:</p>
-                        <div className="flex items-center text-center font-medium">
-                            <div className="p-2 bg-muted rounded-l-md flex-1">Intro<br/>({generatedStructure.sections.intro}s)</div>
-                            <div className="p-2 bg-secondary flex-[3]">Main<br/>({generatedStructure.sections.main}s)</div>
-                            <div className="p-2 bg-muted rounded-r-md flex-1">Outro<br/>({generatedStructure.sections.outro}s)</div>
-                        </div>
+                     <div className="space-y-2">
+                      <Label>Subtitle Language</Label>
+                       <Select value={generatedStructure.subtitleLanguage} onValueChange={(value: any) => updateStructure({ subtitleLanguage: value })}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {languages.map(lang => <SelectItem key={lang} value={lang}>{lang}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                    </div>
+                     <div className="flex items-center space-x-2">
+                        <Switch id="show-subtitles" checked={generatedStructure.showSubtitles} onCheckedChange={(checked) => updateStructure({showSubtitles: checked})} />
+                        <Label htmlFor="show-subtitles">Show Subtitles</Label>
+                    </div>
+                    
+                    <Separator className="my-4" />
+                    
+                    <Label className="font-semibold">Sections</Label>
+                    <div className="space-y-3">
+                      {generatedStructure.sections.map((section, index) => (
+                          <div key={section.id} className="p-3 border rounded-lg bg-secondary/30 space-y-2">
+                              <div className="flex items-center gap-2">
+                                  <div className="flex flex-col">
+                                    <Button size="icon" variant="ghost" className="h-5 w-5" onClick={() => reorderSection(index, 'up')} disabled={index === 0}>
+                                        <ArrowUp className="h-3 w-3" />
+                                    </Button>
+                                    <Button size="icon" variant="ghost" className="h-5 w-5" onClick={() => reorderSection(index, 'down')} disabled={index === generatedStructure.sections.length - 1}>
+                                        <ArrowDown className="h-3 w-3" />
+                                    </Button>
+                                  </div>
+                                  <Input value={section.title} onChange={(e) => updateSection(section.id, { title: e.target.value })} className="font-semibold h-8" />
+                                  <div className="flex items-center gap-1">
+                                    <Input type="number" value={section.duration} onChange={(e) => updateSection(section.id, { duration: parseInt(e.target.value, 10) || 0 })} className="w-16 h-8" />
+                                    <span className="text-muted-foreground">s</span>
+                                  </div>
+                                  <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive" onClick={() => deleteSection(section.id)}>
+                                      <Trash2 className="h-4 w-4" />
+                                  </Button>
+                              </div>
+                              <Textarea value={section.description} onChange={(e) => updateSection(section.id, { description: e.target.value })} rows={2} placeholder="Section description..." />
+                              <Button variant="outline" size="sm" className="h-7 w-full" onClick={() => addSection(index)}><PlusCircle className="mr-2"/>Add Section Below</Button>
+                          </div>
+                      ))}
                     </div>
                      <Button className="w-full mt-4" onClick={() => toast({title: "Coming Soon!", description: "Proceeding to the full video editor is not yet implemented."})}>
                         Proceed to Editor <ArrowRight className="ml-2" />
