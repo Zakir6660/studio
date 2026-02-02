@@ -21,6 +21,7 @@ import {
   PlusSquare,
   LogOut,
   Wand2,
+  FileText,
 } from 'lucide-react';
 
 import {
@@ -51,6 +52,7 @@ const aiToolsNavItems = [
     { href: '/voice-over', icon: Volume2, label: 'AI Voice Over' },
     { href: '/brand-ad', icon: BotMessageSquare, label: 'Brand Ad' },
     { href: '/prompt-ad', icon: Wand2, label: 'Prompt Ad Builder' },
+    { href: '/scripted-ad', icon: FileText, label: 'Scripted Ad Builder' },
     { href: '/image-generation', icon: ImageIcon, label: 'Image Generation' },
     { href: '/video-generation', icon: Clapperboard, label: 'Video Generation' },
     { href: '/face-swap', icon: Swords, label: 'Face Swap' },
