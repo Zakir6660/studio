@@ -87,7 +87,7 @@ export default function AnalyticsPage() {
             <p className="mt-2 mb-6 text-muted-foreground">
                 Start by creating a new ad with an AI influencer.
             </p>
-            <Link href="/character-builder">
+            <Link href="/create-ad">
                 <Button size="lg">
                     <PlusSquare className="mr-2 h-4 w-4" />
                     Create New Ad
@@ -106,7 +106,7 @@ export default function AnalyticsPage() {
                 description="Here's a summary of your projects and recent activity."
                 className="mb-0"
             />
-            <Link href="/character-builder">
+            <Link href="/create-ad">
                 <Button size="lg" className="w-full sm:w-auto">
                     <PlusSquare className="mr-2" />
                     Create New Ad

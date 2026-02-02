@@ -42,7 +42,7 @@ import {
 const navItems = [
   { href: '/analytics', icon: BarChart3, label: 'Dashboard' },
   { href: '/projects', icon: FolderKanban, label: 'Projects' },
-  { href: '/character-builder', icon: PlusSquare, label: 'Create Ad' },
+  { href: '/create-ad', icon: PlusSquare, label: 'Create Ad' },
   { href: '/my-creations', icon: Sparkles, label: 'My Creations' },
   { href: '/brand-kits', icon: Palette, label: 'Brand Kits' },
   { href: '/feedback', icon: MessageSquare, label: 'Client Feedback' },

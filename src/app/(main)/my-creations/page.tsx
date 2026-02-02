@@ -22,9 +22,9 @@ const getCreationLink = (creationType: string) => {
         case 'characters': return '/character-builder';
         case 'images': return '/image-generation';
         case 'videos': return '/video-generation';
-        case 'ads': return '/brand-ad';
+        case 'ads': return '/create-ad';
         case 'swaps': return '/face-swap';
-        default: return '/character-builder';
+        default: return '/create-ad';
     }
 };
 

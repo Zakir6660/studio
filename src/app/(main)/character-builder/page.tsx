@@ -6,7 +6,7 @@ export default function CharacterBuilderPage() {
   return (
     <div>
       <PageHeader
-        title="Create Ad"
+        title="Manual Ad Builder"
         description="Craft your unique AI influencer from the ground up. Every change is reflected instantly in the live preview."
       />
       <CharacterForm />
