@@ -111,7 +111,9 @@ export default function LoginPage() {
     <div className="flex min-h-screen w-full items-center justify-center bg-muted p-4">
       <div className="w-full max-w-md space-y-4">
         <div className="text-center">
-            <LogoIcon className="mx-auto h-12 w-12 text-primary" />
+            <Link href="/landing">
+              <LogoIcon className="mx-auto h-12 w-12 text-primary" />
+            </Link>
             <h1 className="text-3xl font-bold font-headline mt-2">Influencer Automation Studio</h1>
             <p className="text-muted-foreground">(IAS)</p>
         </div>

@@ -1,6 +1,42 @@
 {
   "placeholderImages": [
     {
+      "id": "landing-hero",
+      "description": "Hero image for landing page",
+      "imageUrl": "https://images.unsplash.com/photo-1620714223084-86c9df242504?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxhYnN0cmFjdCUyMHRlY2hub2xvZ3l8ZW58MHx8fHwxNzEwOTczMTU4fDA&ixlib=rb-4.1.0&q=80&w=1920",
+      "imageHint": "abstract technology"
+    },
+    {
+      "id": "landing-influencer",
+      "description": "Image showing an AI influencer",
+      "imageUrl": "https://images.unsplash.com/photo-1677442135729-06c214543319?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxBSSUyMGNoYXJhY3RlcnxlbnwwfHx8fDE3MTc0ODMyNDF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "AI character"
+    },
+    {
+      "id": "landing-hybrid",
+      "description": "Image for hybrid ads concept",
+      "imageUrl": "https://images.unsplash.com/photo-1554941426-5eb328a83d46?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHx2aWRlbyUyMG92ZXJsYXl8ZW58MHx8fHwxNzEwOTczMzk4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "video overlay"
+    },
+    {
+      "id": "landing-use-case-creator",
+      "description": "Image for creator use case",
+      "imageUrl": "https://images.unsplash.com/photo-1556157382-97eda2d62296?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzb2xvJTIwZW50cmVwcmVuZXVyfGVufDB8fHx8fDE3MTc0ODMzMjB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "solo entrepreneur"
+    },
+    {
+      "id": "landing-use-case-shop",
+      "description": "Image for e-commerce shop use case",
+      "imageUrl": "https://images.unsplash.com/photo-1522204523234-8729aa6e3d5f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxlY29tbWVyY2UlMjBzdG9yZXxlbnwwfHx8fDE3MTc0ODMzNjB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ecommerce store"
+    },
+    {
+      "id": "landing-use-case-agency",
+      "description": "Image for agency use case",
+      "imageUrl": "https://images.unsplash.com/photo-1552664730-d307ca884978?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtYXJrZXRpbmclMjBhZ2VuY3l8ZW58MHx8fHwxNzE3NDgzMzkzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "marketing agency"
+    },
+    {
       "id": "char-preview",
       "description": "Default character preview",
       "imageUrl": "https://images.unsplash.com/photo-1562572159-4efc207f5aff?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxmYXNoaW9uJTIwbW9kZWx8ZW58MHx8fHwxNzY5ODM1NDExfDA&ixlib=rb-4.1.0&q=80&w=1080",
@@ -39,7 +75,7 @@
     {
       "id": "creation-6",
       "description": "Generated face swap",
-      "imageUrl": "https://images.unsplash.com/photo-1641984790242-d8aa477d306c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxkaWdpdGFsJTIwYXJ0fGVufDB8fHx8MTc2OTg2MjA0Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1641984790242-d8aa477d306c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxkaWdpdGFsJTIwYXJ0fGVufDB8fHx8fDE3Njk4NjIwNDZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "digital art"
     },
     {
