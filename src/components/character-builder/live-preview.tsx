@@ -31,6 +31,7 @@ import html2canvas from "html2canvas";
 import { Slider } from "../ui/slider";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { IllustratedModel } from "./illustrated-model";
+import { newLogoDataUri } from "@/lib/logo";
 
 type LivePreviewProps = {
   project: Project | undefined;
@@ -416,6 +417,11 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
             statusTimestamp: project.statusTimestamp,
             userTier,
         };
+
+        if (data.settings.watermark === 'IAS') {
+            data.settings.watermark = newLogoDataUri;
+        }
+        
         const jsonString = JSON.stringify(data);
         const base64String = btoa(unescape(encodeURIComponent(jsonString)));
         const url = `${window.location.origin}/preview?data=${base64String}`;
@@ -498,8 +504,11 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
             </div>
           )}
            {userTier === 'free' && isCaptureMode && watermark && (
-            <div className="absolute bottom-2 right-2 z-20 text-xs text-white bg-black/50 px-2 py-1 rounded font-headline">
-                {watermark}
+            <div className="absolute bottom-2 right-2 z-20 opacity-70">
+                {watermark === 'IAS'
+                    ? <img src={newLogoDataUri} alt="watermark" className="h-8 w-8" />
+                    : <p className="text-xs text-white bg-black/50 px-2 py-1 rounded font-headline">{watermark}</p>
+                }
             </div>
           )}
         </div>
