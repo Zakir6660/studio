@@ -40,7 +40,7 @@ export type SubtitleStyle = {
 };
 
 export type LivePreviewSettings = {
-  animationState: "idle" | "walk";
+  animationState: "idle" | "walk" | "pointing";
   expressionState: "neutral" | "smile" | "serious" | "talking";
   pose: "front" | "left" | "right";
   cameraView: "full" | "upper";

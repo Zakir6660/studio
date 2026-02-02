@@ -25,7 +25,7 @@ export type IllustratedModelProps = Pick<
   | "clothingColor"
   | "showLogo"
 > & {
-  animationState: "idle" | "walk";
+  animationState: "idle" | "walk" | "pointing";
   expressionState: "neutral" | "smile" | "serious" | "talking";
   pose: "front" | "left" | "right";
   cameraView: "full" | "upper";
@@ -421,6 +421,9 @@ export const IllustratedModel = ({
     .walk .right-leg, .walk .left-arm {
         animation: walk-swing-2 1.5s ease-in-out infinite;
     }
+    .pointing .right-arm {
+        animation: point-loop 2s ease-in-out infinite;
+    }
 
     .torso { 
         transform-origin: center; 
@@ -442,6 +445,10 @@ export const IllustratedModel = ({
     @keyframes walk-swing-2 {
         0%, 100% { transform: rotate(15deg); }
         50% { transform: rotate(-20deg); }
+    }
+    @keyframes point-loop {
+        0%, 100% { transform: rotate(-110deg) translate(-10px, 10px) scaleY(0.95); }
+        50% { transform: rotate(-120deg) translate(-10px, 10px) scaleY(1); }
     }
     @keyframes talking {
         0%, 100% { transform: scaleY(0.3); }

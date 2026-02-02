@@ -11,7 +11,7 @@ import {
   CardFooter,
 } from "../ui/card";
 import { Button } from "../ui/button";
-import { Camera, Play, Pause, Download, Loader2, Lock, Share2, Clipboard } from "lucide-react";
+import { Camera, Play, Pause, Download, Loader2, Lock, Share2, Clipboard, ArrowUpRight } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { Label } from "../ui/label";
 import { Badge } from "../ui/badge";
@@ -519,7 +519,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
 
           <div>
             <Label className="text-xs text-muted-foreground">Animation</Label>
-            <div className="grid grid-cols-2 gap-2 mt-1">
+            <div className="grid grid-cols-3 gap-2 mt-1">
               <Button
                 size="sm"
                 variant={animationState === "idle" ? "default" : "secondary"}
@@ -535,6 +535,14 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
                 disabled={isCaptureMode || isExporting}
               >
                 <Play className="mr-2 h-4 w-4" /> Walk
+              </Button>
+              <Button
+                size="sm"
+                variant={animationState === "pointing" ? "default" : "secondary"}
+                onClick={() => updateSettings({animationState: "pointing"})}
+                disabled={isCaptureMode || isExporting}
+              >
+                <ArrowUpRight className="mr-2 h-4 w-4" /> Point
               </Button>
             </div>
           </div>
