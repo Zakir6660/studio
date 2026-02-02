@@ -50,7 +50,7 @@ const parseScript = (script: string): AdStructure | null => {
   let currentSection: AdSection | null = null;
   let totalDuration = 0;
 
-  const sectionRegex = /^(.*?)\s*\((\d+)\s*sec\)/i;
+  const sectionRegex = /^(.*?)\s*\((\d+)\s*s(?:ec)?\)/i;
 
   for (const line of lines) {
     const sectionMatch = line.match(sectionRegex);
@@ -84,20 +84,19 @@ const parseScript = (script: string): AdStructure | null => {
   return { sections, totalDuration };
 };
 
-const defaultScript = `Intro (10 sec)
-- Influencer welcomes viewers
-- Shop name mentioned
+const defaultScript = `Intro (10s)
+- AI influencer welcomes viewers
 
-Section 1 (40 sec)
-- Product category overview
+Section 1 (40s)
+- Shop overview
 
-Section 2 (40 sec)
-- Best-selling items
+Section 2 (40s)
+- Product categories
 
-Section 3 (30 sec)
+Section 3 (30s)
 - Offers / USP
 
-Outro (10 sec)
+Outro (10s)
 - CTA + location`;
 
 export function ScriptedAdForm() {
@@ -142,7 +141,7 @@ export function ScriptedAdForm() {
             <CardHeader>
               <CardTitle>Your Script</CardTitle>
               <CardDescription>
-                Paste your script below. Use the format: Section Title (XX sec).
+                Paste your script below. Use the format: Section Title (XXs or XXsec).
               </CardDescription>
             </CardHeader>
             <CardContent>
