@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui
 import { Button } from "../ui/button";
 import Image from "next/image";
 import { format } from "date-fns";
-import { History, Copy, Eye } from "lucide-react";
+import { History, Copy, Eye, Download } from "lucide-react";
 import { Badge } from "../ui/badge";
 import { useToast } from "@/hooks/use-toast";
 
@@ -57,11 +57,14 @@ export function ExportHistoryManager({ history, onRestore, onDuplicate }: Export
                             <History className="h-6 w-6 text-muted-foreground" />
                         </div>
                         <h3 className="text-lg font-semibold">No Exports Yet</h3>
-                        <p className="mt-1 text-sm text-muted-foreground">
+                        <p className="mt-1 mb-4 text-sm text-muted-foreground">
                             When you export an image or video, it will appear here for future use.
                         </p>
-                        <p className="mt-4 text-xs text-muted-foreground">
-                            VirtuBrand: Create virtual influencers & brand videos
+                        <Button disabled>
+                           <Download className="mr-2" /> Export to See History
+                        </Button>
+                         <p className="mt-2 text-xs text-muted-foreground">
+                            Use the 'Prepare for Export' button in the live preview panel.
                         </p>
                     </div>
                 ) : (

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -72,7 +73,8 @@ export default function AnalyticsPage() {
     );
   }
 
-  if (analytics.totalProjects === 0) {
+  // Show empty state for new users (1 default project, 0 exports)
+  if (analytics.totalProjects === 1 && analytics.totalExports === 0 && projects[0]?.name === 'Default Project') {
     return (
       <div>
         <PageHeader
