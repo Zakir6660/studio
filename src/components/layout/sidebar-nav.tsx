@@ -21,7 +21,6 @@ import {
   LogOut,
   Wand2,
   FileText,
-  ShieldCheck,
 } from 'lucide-react';
 
 import {
@@ -132,23 +131,6 @@ export function SidebarNav() {
                 </Link>
             </SidebarMenuItem>
         ))}
-
-        {authUser?.isAdmin && (
-            <>
-                <SidebarSeparator className="my-2" />
-                <SidebarMenuItem>
-                    <Link href="/admin">
-                    <SidebarMenuButton
-                        isActive={pathname.startsWith('/admin')}
-                        tooltip="Admin Panel"
-                    >
-                        <ShieldCheck />
-                        <span>Admin Panel</span>
-                    </SidebarMenuButton>
-                    </Link>
-                </SidebarMenuItem>
-            </>
-        )}
       </SidebarMenu>
     </Sidebar>
   );

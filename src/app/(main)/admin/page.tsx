@@ -7,8 +7,8 @@ import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Users, Package, FolderKanban, Info } from 'lucide-react';
-import type { Project } from '@/lib/types';
+import { Loader2, Users, Package, FolderKanban, Info, CheckCircle, XCircle } from 'lucide-react';
+import type { Project, FeatureFlag } from '@/lib/types';
 
 type StoredUser = {
     name: string;
@@ -25,7 +25,7 @@ type AdminStats = {
 };
 
 export default function AdminPage() {
-    const { authUser, isLoading, userTier } = useAppData();
+    const { authUser, isLoading, userTier, featureFlags } = useAppData();
     const router = useRouter();
     const [allUsers, setAllUsers] = useState<StoredUser[]>([]);
     const [stats, setStats] = useState<AdminStats | null>(null);
@@ -186,6 +186,48 @@ export default function AdminPage() {
                             <span className="text-muted-foreground">Current Plan Sim</span>
                             <Badge variant="outline" className="capitalize">{userTier}</Badge>
                         </div>
+                    </CardContent>
+                </Card>
+                <Card className="lg:col-span-3">
+                    <CardHeader>
+                        <CardTitle>Feature Flag Status</CardTitle>
+                        <CardDescription>
+                            Overview of all application features and their current status.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Feature</TableHead>
+                                    <TableHead>Status</TableHead>
+                                    <TableHead>Allowed Tiers</TableHead>
+                                    <TableHead>Badge</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {featureFlags.map((flag: FeatureFlag) => (
+                                    <TableRow key={flag.id}>
+                                        <TableCell className="font-medium">{flag.name}</TableCell>
+                                        <TableCell>
+                                            {flag.enabled ? (
+                                                <Badge variant="default" className="bg-green-500 hover:bg-green-600"><CheckCircle className="mr-1 h-3 w-3" /> Enabled</Badge>
+                                            ) : (
+                                                <Badge variant="destructive"><XCircle className="mr-1 h-3 w-3" /> Disabled</Badge>
+                                            )}
+                                        </TableCell>
+                                        <TableCell>
+                                            {flag.allowedTiers.map(tier => (
+                                                <Badge key={tier} variant="secondary" className="capitalize mr-1">{tier}</Badge>
+                                            ))}
+                                        </TableCell>
+                                        <TableCell>
+                                            {flag.badge ? <Badge variant="outline">{flag.badge}</Badge> : 'N/A'}
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
                     </CardContent>
                 </Card>
             </div>
