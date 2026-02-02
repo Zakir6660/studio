@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { Character, LivePreviewSettings, ExportRecord, Project } from "@/lib/types";
@@ -251,15 +252,21 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
       // Log to history before download
       const thumbnail = canvas.toDataURL("image/png", 0.5);
       onExport({
+        name: project?.name || 'Untitled Image',
+        source: 'Manual Builder',
         thumbnail,
         type: 'Image',
         aspectRatio,
         character,
         settings,
       });
+      
+      const year = new Date().getFullYear();
+      const projectName = project?.name.replace(/[\s/\\?%*:|"<>]/g, '_') || 'Project';
+      const fileName = `IAS_${projectName}_${year}.png`;
 
       const link = document.createElement('a');
-      link.download = 'character-image.png';
+      link.download = fileName;
       link.href = canvas.toDataURL('image/png');
       link.click();
       toast({ title: 'Image Exported', description: 'Your image has started downloading.' });
@@ -302,6 +309,8 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
         const canvas = await html2canvas(previewRef.current, { allowTaint: true, useCORS: true, backgroundColor: null });
         const thumbnail = canvas.toDataURL("image/png", 0.5);
         onExport({
+            name: project?.name || 'Untitled Video',
+            source: 'Manual Builder',
             thumbnail,
             type: 'Video',
             aspectRatio,
@@ -322,9 +331,14 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
         recorder.onstop = () => {
             const blob = new Blob(chunks, { type: 'video/webm' });
             const url = URL.createObjectURL(blob);
+            
+            const year = new Date().getFullYear();
+            const projectName = project?.name.replace(/[\s/\\?%*:|"<>]/g, '_') || 'Project';
+            const fileName = `IAS_${projectName}_${videoDuration}s_${year}.mp4`;
+
             const link = document.createElement('a');
             link.href = url;
-            link.download = 'character-video.mp4';
+            link.download = fileName;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { ExportRecord } from "@/lib/types";
@@ -6,6 +7,8 @@ import { Button } from "../ui/button";
 import Image from "next/image";
 import { format } from "date-fns";
 import { History, Copy, Eye } from "lucide-react";
+import { Badge } from "../ui/badge";
+import { useToast } from "@/hooks/use-toast";
 
 type ExportHistoryManagerProps = {
     history: ExportRecord[];
@@ -14,6 +17,27 @@ type ExportHistoryManagerProps = {
 };
 
 export function ExportHistoryManager({ history, onRestore, onDuplicate }: ExportHistoryManagerProps) {
+    const { toast } = useToast();
+
+    const handlePreview = (record: ExportRecord) => {
+        try {
+            const data = {
+                character: record.character,
+                settings: record.settings,
+            };
+            const jsonString = JSON.stringify(data);
+            const base64String = btoa(unescape(encodeURIComponent(jsonString)));
+            const url = `${window.location.origin}/preview?data=${base64String}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        } catch (e) {
+            console.error("Failed to generate preview link from history:", e);
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'Could not generate the preview link.'
+            });
+        }
+    };
 
     return (
         <Card>
@@ -51,19 +75,22 @@ export function ExportHistoryManager({ history, onRestore, onDuplicate }: Export
                                     height={80}
                                     className="rounded-md aspect-square object-cover bg-muted"
                                 />
-                                <div className="flex-1 text-sm">
-                                    <p className="font-bold">Version {record.version}</p>
-                                    <p className="text-muted-foreground">{record.type} - {record.aspectRatio}</p>
+                                <div className="flex-1 text-sm space-y-1">
+                                    <p className="font-bold">{record.name}</p>
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                        <Badge variant="outline">{record.source || 'Unknown'}</Badge>
+                                        <Badge variant="secondary">{record.type} / v{record.version}</Badge>
+                                    </div>
                                     <p className="text-muted-foreground text-xs">{format(new Date(record.timestamp), 'MMM d, yyyy h:mm a')}</p>
                                 </div>
                                 <div className="flex flex-col gap-2">
-                                    <Button size="sm" variant="outline" onClick={() => onRestore(record)}>
+                                    <Button size="sm" variant="outline" onClick={() => handlePreview(record)}>
                                         <Eye className="mr-2 h-4 w-4" />
-                                        Restore
+                                        Preview
                                     </Button>
-                                    <Button size="sm" variant="secondary" onClick={() => onDuplicate(record)}>
-                                        <Copy className="mr-2 h-4 w-4" />
-                                        Duplicate
+                                    <Button size="sm" variant="secondary" onClick={() => onRestore(record)}>
+                                        <History className="mr-2 h-4 w-4" />
+                                        Restore
                                     </Button>
                                 </div>
                             </div>

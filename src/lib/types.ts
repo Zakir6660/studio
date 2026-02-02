@@ -1,4 +1,5 @@
 
+
 export type Character = {
   gender: 'Male' | 'Female' | 'Other';
   age: number;
@@ -78,6 +79,8 @@ export type BrandKit = {
 
 export type ExportRecord = {
   id: string;
+  name: string;
+  source: string;
   thumbnail: string; // data URI
   type: 'Image' | 'Video';
   aspectRatio: '9:16' | '1:1' | '16:9';
