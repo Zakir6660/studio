@@ -1,47 +1,36 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
+import { useAppData } from "../_context/app-context";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from "@/components/ui/card";
-import type { Project, AdTemplate } from "@/lib/types";
+import type { Project } from "@/lib/types";
 import {
   Layers,
   Package,
   CheckCircle,
   AlertCircle,
-  FileText,
   Loader2,
+  PlusSquare,
+  Sparkles,
+  Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Star } from "lucide-react";
 
 type AnalyticsData = {
   totalProjects: number;
   totalExports: number;
   approvedProjects: number;
   needsChangesProjects: number;
-  mostUsedTemplate: string;
 };
 
 export default function AnalyticsPage() {
+  const { authUser, projects, isLoading: isAppLoading } = useAppData();
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // This code runs only on the client, so window and localStorage are available.
-    try {
-      const savedProjectsJSON = localStorage.getItem("virtubrand_projects");
-      const savedTemplatesJSON = localStorage.getItem("virtubrand_templates");
-
-      const projects: Project[] = savedProjectsJSON
-        ? JSON.parse(savedProjectsJSON)
-        : [];
-      const templates: AdTemplate[] = savedTemplatesJSON
-        ? JSON.parse(savedTemplatesJSON)
-        : [];
-
+    if (!isAppLoading) {
       if (projects.length > 0) {
         const totalProjects = projects.length;
         const totalExports = projects.reduce(
@@ -55,36 +44,11 @@ export default function AnalyticsPage() {
           (p) => p.status === "Needs Changes"
         ).length;
 
-        const templateCounts = projects.reduce<Record<string, number>>(
-          (acc, project) => {
-            if (project.activeTemplateId) {
-              acc[project.activeTemplateId] =
-                (acc[project.activeTemplateId] || 0) + 1;
-            }
-            return acc;
-          },
-          {}
-        );
-
-        let mostUsedTemplateName = "N/A";
-        if (Object.keys(templateCounts).length > 0) {
-          const mostUsedTemplateId = Object.keys(templateCounts).reduce((a, b) =>
-            templateCounts[a] > templateCounts[b] ? a : b
-          );
-          const mostUsedTemplate = templates.find(
-            (t) => t.id === mostUsedTemplateId
-          );
-          if (mostUsedTemplate) {
-            mostUsedTemplateName = mostUsedTemplate.name;
-          }
-        }
-
         setAnalytics({
           totalProjects,
           totalExports,
           approvedProjects,
           needsChangesProjects,
-          mostUsedTemplate: mostUsedTemplateName,
         });
       } else {
         setAnalytics({
@@ -92,59 +56,64 @@ export default function AnalyticsPage() {
           totalExports: 0,
           approvedProjects: 0,
           needsChangesProjects: 0,
-          mostUsedTemplate: "N/A",
         });
       }
-    } catch (error) {
-      console.error("Failed to parse analytics data from localStorage", error);
-      setAnalytics({
-        totalProjects: 0,
-        totalExports: 0,
-        approvedProjects: 0,
-        needsChangesProjects: 0,
-        mostUsedTemplate: "N/A",
-      });
-    } finally {
-      setIsLoading(false);
     }
-  }, []);
+  }, [projects, isAppLoading]);
 
-  if (isLoading) {
+  if (isAppLoading || !authUser || analytics === null) {
     return (
-      <div>
-        <PageHeader
-          title="Usage Analytics"
-          description="Get a clear overview of your creative activities and project statuses."
-        />
+      <div className="flex items-center justify-center h-[50vh]">
         <div className="flex items-center gap-2 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" />
-          <p>Crunching the numbers...</p>
+          <Loader2 className="h-6 w-6 animate-spin" />
+          <p>Loading your dashboard...</p>
         </div>
       </div>
     );
   }
 
-  if (!analytics || analytics.totalProjects === 0) {
+  if (analytics.totalProjects === 0) {
     return (
       <div>
         <PageHeader
-          title="Usage Analytics"
-          description="Get a clear overview of your creative activities and project statuses."
+          title={`Welcome, ${authUser?.name || 'Creator'}!`}
+          description="Ready to bring your brand to life? Let's create your first AI-powered ad."
         />
-        <p className="text-muted-foreground">
-          No analytics data yet. Let's get creating and see your progress here!
-        </p>
+        <div className="mt-8 flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-16 text-center">
+            <div className="mb-4 rounded-full border border-dashed p-4">
+                <Sparkles className="h-8 w-8 text-muted-foreground" />
+            </div>
+            <h3 className="text-xl font-semibold">Your Dashboard is Ready</h3>
+            <p className="mt-2 mb-6 text-muted-foreground">
+                Start by creating a new ad with an AI influencer.
+            </p>
+            <Link href="/character-builder">
+                <Button size="lg">
+                    <PlusSquare className="mr-2 h-4 w-4" />
+                    Create New Ad
+                </Button>
+            </Link>
+        </div>
       </div>
     );
   }
 
   return (
     <div>
-      <PageHeader
-        title="Usage Analytics"
-        description="Get a clear overview of your creative activities and project statuses."
-      />
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="flex flex-wrap gap-4 justify-between items-start mb-8">
+            <PageHeader
+                title={`Welcome back, ${authUser.name}!`}
+                description="Here's a summary of your projects and recent activity."
+                className="mb-0"
+            />
+            <Link href="/character-builder">
+                <Button size="lg" className="w-full sm:w-auto">
+                    <PlusSquare className="mr-2" />
+                    Create New Ad
+                </Button>
+            </Link>
+        </div>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Projects</CardTitle>
@@ -165,7 +134,7 @@ export default function AnalyticsPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Approved Projects</CardTitle>
+            <CardTitle className="text-sm font-medium">Approved</CardTitle>
             <CheckCircle className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
@@ -174,7 +143,7 @@ export default function AnalyticsPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Projects Needing Changes</CardTitle>
+            <CardTitle className="text-sm font-medium">Needs Changes</CardTitle>
             <AlertCircle className="h-4 w-4 text-destructive" />
           </CardHeader>
           <CardContent>
@@ -183,35 +152,22 @@ export default function AnalyticsPage() {
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Most Used Template
-            </CardTitle>
-            <FileText className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold truncate" title={analytics.mostUsedTemplate}>
-                {analytics.mostUsedTemplate}
-            </div>
-          </CardContent>
-        </Card>
       </div>
        <Card className="mt-8 border-primary">
             <CardHeader>
-                <CardTitle>Premium Analytics: Coming Soon</CardTitle>
-                <CardDescription>Upgrade to Premium for advanced insights, including template performance, export trends, and more detailed charts.</CardDescription>
+                <CardTitle>Go Premium for Advanced Analytics</CardTitle>
+                <CardDescription>Upgrade for detailed insights, including template performance, export trends, and more detailed charts.</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="h-48 w-full bg-muted rounded-lg flex items-center justify-center">
-                    <p className="text-muted-foreground">Advanced charts placeholder</p>
+                    <p className="text-muted-foreground">Advanced charts and insights will appear here</p>
                 </div>
             </CardContent>
             <CardFooter>
                 <Link href="/pricing">
                     <Button variant="secondary">
                         <Star className="mr-2" />
-                        View Pricing Plans
+                        Explore Premium Plans
                     </Button>
                 </Link>
             </CardFooter>
