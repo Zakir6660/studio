@@ -7,13 +7,13 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Rocket, LogOut } from "lucide-react";
+import { Loader2, Rocket, LogOut, User, Building } from "lucide-react";
 import Link from "next/link";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
 export default function SettingsPage() {
-    const { userTier, authUser, logout } = useAppData();
+    const { userTier, authUser, logout, updateAuthUser } = useAppData();
 
     const getUsageLimits = () => {
         switch (userTier) {
@@ -85,10 +85,10 @@ export default function SettingsPage() {
                 </Card>
                  <Card>
                     <CardHeader>
-                        <CardTitle>Theme</CardTitle>
-                        <CardDescription>Customize the look and feel of the app.</CardDescription>
+                        <CardTitle>Preferences</CardTitle>
+                        <CardDescription>Customize your experience.</CardDescription>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="space-y-4">
                        <div className="space-y-1">
                             <Label>Appearance</Label>
                              <Select defaultValue="system" disabled>
@@ -102,9 +102,32 @@ export default function SettingsPage() {
                                 </SelectContent>
                             </Select>
                        </div>
+                       <div className="space-y-1">
+                            <Label>My Role</Label>
+                            <Select 
+                                value={authUser.role || ''} 
+                                onValueChange={(value: 'creator' | 'agency') => updateAuthUser({ role: value })}
+                            >
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select your role" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="creator">
+                                        <div className="flex items-center gap-2">
+                                            <User /> Creator
+                                        </div>
+                                    </SelectItem>
+                                    <SelectItem value="agency">
+                                         <div className="flex items-center gap-2">
+                                            <Building /> Agency
+                                        </div>
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
+                       </div>
                     </CardContent>
                     <CardFooter>
-                        <p className="text-xs text-muted-foreground">Theme switching coming soon.</p>
+                        <p className="text-xs text-muted-foreground">Changes are saved automatically.</p>
                     </CardFooter>
                 </Card>
             </div>

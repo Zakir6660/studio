@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 
 export default function FeedbackPage() {
-    const { isLoading, projects, setProjects } = useAppData();
+    const { isLoading, projects, setProjects, authUser } = useAppData();
     const [selectedProject, setSelectedProject] = useState<Project | null>(null);
     const { toast } = useToast();
 
@@ -58,11 +58,16 @@ export default function FeedbackPage() {
                 return <Badge variant="secondary"><Clock className="mr-1 h-3 w-3" /> Pending</Badge>;
         }
     };
+    
+    const pageTitle = authUser?.role === 'agency' ? "Client Feedback" : "Project Feedback";
+    const pageDescription = authUser?.role === 'agency' 
+        ? "Review and manage client feedback for all your projects."
+        : "Review and manage feedback for all your projects.";
 
 
     return (
         <div>
-            <PageHeader title="Client Feedback" description="Review and manage feedback for all your projects." />
+            <PageHeader title={pageTitle} description={pageDescription} />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <Card className="md:col-span-1">
                     <CardHeader>

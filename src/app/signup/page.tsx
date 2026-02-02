@@ -31,10 +31,22 @@ const mockSignup = (data: SignupFormValues): { success: boolean; error?: string 
         return { success: false, error: 'An account with this email already exists.' };
     }
 
-    const newUser = { name: data.name, email: data.email, password: data.password, tier: 'free' };
+    const newUser = { 
+        name: data.name, 
+        email: data.email, 
+        password: data.password, // In a real app, this would be hashed
+        tier: 'free',
+        role: null,
+        hasCompletedOnboarding: false,
+    };
     users.push(newUser);
     localStorage.setItem('virtubrand_users', JSON.stringify(users));
-    localStorage.setItem('virtubrand_currentUser', JSON.stringify({ name: newUser.name, email: newUser.email }));
+    localStorage.setItem('virtubrand_currentUser', JSON.stringify({ 
+        name: newUser.name, 
+        email: newUser.email,
+        role: newUser.role,
+        hasCompletedOnboarding: newUser.hasCompletedOnboarding,
+    }));
     
     // Also set the user tier in its own item, mimicking what AppDataProvider does
     localStorage.setItem('virtubrand_userTier', 'free');
@@ -58,8 +70,8 @@ export default function SignupPage() {
     setTimeout(() => {
         const result = mockSignup(values);
         if (result.success) {
-            toast({ title: 'Account Created', description: 'Welcome to VirtuBrand!' });
-            router.push('/analytics');
+            toast({ title: 'Account Created', description: 'Welcome to VirtuBrand! Let\'s get you set up.' });
+            router.push('/welcome');
             router.refresh();
         } else {
             toast({ variant: 'destructive', title: 'Sign Up Failed', description: result.error });

@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -16,6 +15,8 @@ import { useRouter } from 'next/navigation';
 type AuthUser = {
   name: string;
   email: string;
+  role: 'creator' | 'agency' | null;
+  hasCompletedOnboarding: boolean;
 };
 
 // --- Default States ---
@@ -109,6 +110,7 @@ interface AppDataContextType {
   setActiveBrandKitId: (id: string | null) => void;
   handleExport: (newExportData: Omit<ExportRecord, 'id' | 'version' | 'timestamp'>) => void;
   authUser: AuthUser | null;
+  updateAuthUser: (updates: Partial<AuthUser>) => void;
   logout: () => void;
 }
 
@@ -135,7 +137,11 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     try {
       const currentUserJSON = localStorage.getItem('virtubrand_currentUser');
       if (currentUserJSON) {
-        setAuthUser(JSON.parse(currentUserJSON));
+        const user = JSON.parse(currentUserJSON);
+        setAuthUser(user);
+        if (user && !user.hasCompletedOnboarding) {
+            router.push('/welcome');
+        }
       }
 
       const savedUserTier = localStorage.getItem('virtubrand_userTier') as 'free' | 'pro' | 'premium' | null;
@@ -168,7 +174,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setIsLoading(false);
     }
-  }, [toast]);
+  }, [toast, router]);
 
   // --- Data Persistence Effects ---
   useEffect(() => {
@@ -188,6 +194,27 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   }, [userTier, isLoading]);
 
   // --- State Update Functions ---
+  const updateAuthUser = useCallback((updates: Partial<AuthUser>) => {
+    setAuthUser(prevUser => {
+        if (!prevUser) return null;
+        const updatedUser = { ...prevUser, ...updates };
+
+        // Persist to localStorage
+        localStorage.setItem('virtubrand_currentUser', JSON.stringify(updatedUser));
+        
+        const usersJSON = localStorage.getItem('virtubrand_users');
+        const users = usersJSON ? JSON.parse(usersJSON) : [];
+        const userIndex = users.findIndex((u: any) => u.email === updatedUser.email);
+        
+        if (userIndex !== -1) {
+            users[userIndex] = { ...users[userIndex], ...updates };
+            localStorage.setItem('virtubrand_users', JSON.stringify(users));
+        }
+
+        return updatedUser;
+    });
+  }, []);
+
   const logout = useCallback(() => {
     localStorage.removeItem('virtubrand_currentUser');
     localStorage.removeItem('virtubrand_userTier');
@@ -285,6 +312,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     setActiveBrandKitId,
     handleExport,
     authUser,
+    updateAuthUser,
     logout,
   };
 

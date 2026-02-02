@@ -21,8 +21,17 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
+type User = {
+    name: string;
+    email: string;
+    tier: 'free' | 'pro' | 'premium';
+    role: 'creator' | 'agency' | null;
+    hasCompletedOnboarding: boolean;
+};
+
+
 // Mock login function - in a real app, this would be in a context/provider
-const mockLogin = (data: LoginFormValues): { success: boolean; error?: string } => {
+const mockLogin = (data: LoginFormValues): { success: boolean; error?: string; user?: User } => {
     const usersJSON = typeof window !== 'undefined' ? localStorage.getItem('virtubrand_users') : null;
     const users = usersJSON ? JSON.parse(usersJSON) : [];
     const user = users.find((u: any) => u.email === data.email);
@@ -31,9 +40,14 @@ const mockLogin = (data: LoginFormValues): { success: boolean; error?: string } 
         return { success: false, error: 'Invalid email or password.' };
     }
 
-    localStorage.setItem('virtubrand_currentUser', JSON.stringify({ name: user.name, email: user.email }));
+    localStorage.setItem('virtubrand_currentUser', JSON.stringify({ 
+        name: user.name, 
+        email: user.email,
+        role: user.role,
+        hasCompletedOnboarding: user.hasCompletedOnboarding,
+    }));
     localStorage.setItem('virtubrand_userTier', user.tier || 'free');
-    return { success: true };
+    return { success: true, user };
 }
 
 
@@ -52,9 +66,13 @@ export default function LoginPage() {
     // Simulate API call
     setTimeout(() => {
         const result = mockLogin(values);
-        if (result.success) {
+        if (result.success && result.user) {
             toast({ title: 'Login Successful', description: 'Welcome back!' });
-            router.push('/analytics');
+            if (!result.user.hasCompletedOnboarding) {
+                router.push('/welcome');
+            } else {
+                router.push('/analytics');
+            }
             router.refresh(); // This is important to re-trigger layout auth checks
         } else {
             toast({ variant: 'destructive', title: 'Login Failed', description: result.error });

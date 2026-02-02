@@ -15,16 +15,21 @@ export default function BrandKitsPage() {
         updateProjectState,
         setActiveBrandKitId,
         tierLimits, 
-        userTier 
+        userTier,
+        authUser,
     } = useAppData();
 
     if (isLoading || !activeProject) {
         return <Loader2 className="animate-spin" />;
     }
 
+    const pageDescription = authUser?.role === 'agency' 
+        ? "Manage brand assets for your clients to ensure every creation is on-brand."
+        : "Manage your brand assets to ensure every creation is on-brand.";
+
     return (
         <div>
-            <PageHeader title="Brand Kits" description="Manage your brand assets to ensure every creation is on-brand." />
+            <PageHeader title="Brand Kits" description={pageDescription} />
             <BrandKitManager 
                 brandKits={brandKits}
                 setBrandKits={setBrandKits}
