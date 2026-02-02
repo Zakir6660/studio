@@ -118,6 +118,8 @@ interface AppDataContextType {
   updateAuthUser: (updates: Partial<AuthUser>) => void;
   logout: () => void;
   featureFlags: FeatureFlag[];
+  resetAppData: () => void;
+  deleteAccount: () => void;
 }
 
 const AppDataContext = createContext<AppDataContextType | undefined>(undefined);
@@ -238,6 +240,39 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     toast({ title: 'Logged Out', description: 'You’ve been logged out safely.' });
     router.push('/login');
   }, [router, toast]);
+  
+  const resetAppData = useCallback(() => {
+    // Keep user and settings, remove creative data
+    localStorage.removeItem('virtubrand_projects');
+    localStorage.removeItem('virtubrand_templates');
+    localStorage.removeItem('virtubrand_brandKits');
+    toast({ title: 'App Data Reset', description: 'Your creative data has been cleared. Reloading app...' });
+    // Reload to apply default state from scratch
+    setTimeout(() => window.location.reload(), 1500);
+  }, [toast]);
+  
+  const deleteAccount = useCallback(() => {
+    const currentUserJSON = localStorage.getItem('virtubrand_currentUser');
+    if (currentUserJSON) {
+        const currentUser = JSON.parse(currentUserJSON);
+        const usersJSON = localStorage.getItem('virtubrand_users');
+        if (usersJSON) {
+            let users = JSON.parse(usersJSON);
+            users = users.filter((u: any) => u.email !== currentUser.email);
+            localStorage.setItem('virtubrand_users', JSON.stringify(users));
+        }
+    }
+    // Clear everything related to the app
+    Object.keys(localStorage).forEach(key => {
+        if (key.startsWith('virtubrand_')) {
+            localStorage.removeItem(key);
+        }
+    });
+
+    setAuthUser(null);
+    toast({ title: 'Account Deleted', description: 'Your account and data have been removed.' });
+    router.push('/login');
+  }, [router, toast]);
 
   const updateProjectState = useCallback((getNewState: (project: Project) => Partial<Project>) => {
     if (!activeProjectId) return;
@@ -331,6 +366,8 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     updateAuthUser,
     logout,
     featureFlags,
+    resetAppData,
+    deleteAccount,
   };
 
   return (

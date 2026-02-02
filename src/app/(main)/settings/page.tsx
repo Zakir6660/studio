@@ -4,18 +4,23 @@
 import { useAppData } from "../_context/app-context";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Rocket, LogOut, User, Building, Sun, Moon, Laptop } from "lucide-react";
+import { Loader2, Rocket, LogOut, User, Building, Sun, Moon, Laptop, Trash2, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTheme } from "next-themes";
+import { useState } from "react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 
 export default function SettingsPage() {
-    const { userTier, authUser, logout, updateAuthUser } = useAppData();
+    const { userTier, authUser, logout, updateAuthUser, resetAppData, deleteAccount } = useAppData();
     const { theme, setTheme } = useTheme();
+
+    const [resetAlertOpen, setResetAlertOpen] = useState(false);
+    const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
 
     const getUsageLimits = () => {
         switch (userTier) {
@@ -58,7 +63,7 @@ export default function SettingsPage() {
                     </CardContent>
                     <CardFooter className="gap-2">
                          <Button variant="outline" disabled>Edit Profile</Button>
-                         <Button variant="destructive" onClick={logout}>
+                         <Button variant="ghost" onClick={logout}>
                             <LogOut className="mr-2" />
                             Log Out
                          </Button>
@@ -145,6 +150,53 @@ export default function SettingsPage() {
                     </CardFooter>
                 </Card>
             </div>
+            <Card className="mt-8 border-destructive/50">
+                <CardHeader>
+                    <CardTitle className="text-destructive">Danger Zone</CardTitle>
+                    <CardDescription>These actions are permanent and cannot be undone. Please proceed with caution.</CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-8 pt-2 md:grid-cols-2">
+                    <div className="flex flex-col">
+                        <Label className="font-semibold">Reset Application Data</Label>
+                        <p className="text-sm text-muted-foreground mt-1 flex-grow">This will delete all projects, brand kits, and templates, resetting the app to its factory state. Your account information will be preserved.</p>
+                        <Button variant="outline" onClick={() => setResetAlertOpen(true)} className="mt-4 w-full sm:w-auto"><RotateCcw /> Reset App Data</Button>
+                    </div>
+                     <div className="flex flex-col">
+                        <Label className="font-semibold">Delete Account</Label>
+                        <p className="text-sm text-muted-foreground mt-1 flex-grow">This will permanently delete your account and all associated data from this browser. This action is irreversible.</p>
+                        <Button variant="destructive" onClick={() => setDeleteAlertOpen(true)} className="mt-4 w-full sm:w-auto"><Trash2 /> Delete Account</Button>
+                    </div>
+                </CardContent>
+            </Card>
+
+             <AlertDialog open={resetAlertOpen} onOpenChange={setResetAlertOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This will delete all your projects, brand kits, and other creative work. This action cannot be undone.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={resetAppData} className={buttonVariants({ variant: "destructive" })}>Yes, Reset Data</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+            <AlertDialog open={deleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
+                 <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Are you sure you want to delete your account?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                           This will permanently delete your account and all of your data from this browser. This action is irreversible.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={deleteAccount} className={buttonVariants({ variant: "destructive" })}>Yes, Delete My Account</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 }
