@@ -15,6 +15,11 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { LogoIcon } from '@/components/ui/logo-icon';
 
+
+// This acts as our secure, client-side configuration for this demo.
+const ADMIN_EMAIL = 'admin@virtubrand.com';
+
+
 // NOTE: This is a mock auth implementation. No real auth provider is used.
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email.'),
@@ -36,13 +41,12 @@ type User = {
 const ensureAdminUserExists = () => {
     const usersJSON = typeof window !== 'undefined' ? localStorage.getItem('virtubrand_users') : null;
     let users = usersJSON ? JSON.parse(usersJSON) : [];
-    const adminEmail = 'admin@virtubrand.com';
-    const adminExists = users.some((u: any) => u.email === adminEmail);
+    const adminExists = users.some((u: any) => u.email === ADMIN_EMAIL);
 
     if (!adminExists) {
         users.push({
             name: 'Admin User',
-            email: adminEmail,
+            email: ADMIN_EMAIL,
             password: 'password', // Default secure password
             tier: 'premium',
             role: 'agency',
@@ -86,7 +90,7 @@ const mockLogin = (data: LoginFormValues): { success: boolean; error?: string; u
         return { success: false, error: 'Invalid email or password.' };
     }
     
-    const isAdmin = user.email === 'admin@virtubrand.com';
+    const isAdmin = user.email === ADMIN_EMAIL;
     const isBeta = !!user.isBeta;
 
     localStorage.setItem('virtubrand_currentUser', JSON.stringify({ 
