@@ -151,24 +151,18 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   // --- Client-side Hydration ---
   useEffect(() => {
     try {
-      const currentUserJSON = localStorage.getItem('virtubrand_currentUser');
-      if (currentUserJSON) {
-        const user = JSON.parse(currentUserJSON);
-        setAuthUser(user);
-
-        if (user.isAdmin || user.isBeta) {
-          setUserTier('premium'); // Admins and Beta users get premium tier access
-        } else {
-          const savedUserTier = localStorage.getItem('virtubrand_userTier') as UserTier | null;
-          if (savedUserTier) {
-            setUserTier(savedUserTier);
-          }
-          // Redirect non-admin users if onboarding is not complete
-          if (user && !user.hasCompletedOnboarding) {
-            router.push('/welcome');
-          }
-        }
-      }
+      // For the public demo, we'll create a mock user instead of loading from localStorage.
+      // This user has beta access to unlock all features for demonstration.
+      const mockUser: AuthUser = {
+        name: 'Demo User',
+        email: 'demo@virtubrand.com',
+        role: 'agency',
+        hasCompletedOnboarding: true,
+        isAdmin: false,
+        isBeta: true,
+      };
+      setAuthUser(mockUser);
+      setUserTier('premium'); // Beta users get premium tier access
 
       const savedProjects = localStorage.getItem('virtubrand_projects');
       if (savedProjects) {
@@ -271,30 +265,14 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     setAuthUser(prevUser => {
         if (!prevUser) return null;
         const updatedUser = { ...prevUser, ...updates };
-
-        // Persist to localStorage
-        localStorage.setItem('virtubrand_currentUser', JSON.stringify(updatedUser));
-        
-        const usersJSON = localStorage.getItem('virtubrand_users');
-        const users = usersJSON ? JSON.parse(usersJSON) : [];
-        const userIndex = users.findIndex((u: any) => u.email === updatedUser.email);
-        
-        if (userIndex !== -1) {
-            users[userIndex] = { ...users[userIndex], ...updates };
-            localStorage.setItem('virtubrand_users', JSON.stringify(users));
-        }
-
+        // Do not persist user data in public demo
         return updatedUser;
     });
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem('virtubrand_currentUser');
-    localStorage.removeItem('virtubrand_userTier');
-    setAuthUser(null);
-    toast({ title: 'Logged Out', description: 'You’ve been logged out safely.' });
-    router.push('/login');
-  }, [router, toast]);
+    toast({ title: 'Feature Disabled', description: 'Authentication is not available in this public demo.' });
+  }, [toast]);
   
   const resetAppData = useCallback(() => {
     // Keep user and settings, remove creative data
@@ -308,27 +286,8 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   }, [toast]);
   
   const deleteAccount = useCallback(() => {
-    const currentUserJSON = localStorage.getItem('virtubrand_currentUser');
-    if (currentUserJSON) {
-        const currentUser = JSON.parse(currentUserJSON);
-        const usersJSON = localStorage.getItem('virtubrand_users');
-        if (usersJSON) {
-            let users = JSON.parse(usersJSON);
-            users = users.filter((u: any) => u.email !== currentUser.email);
-            localStorage.setItem('virtubrand_users', JSON.stringify(users));
-        }
-    }
-    // Clear everything related to the app
-    Object.keys(localStorage).forEach(key => {
-        if (key.startsWith('virtubrand_')) {
-            localStorage.removeItem(key);
-        }
-    });
-
-    setAuthUser(null);
-    toast({ title: 'Account Deleted', description: 'Your account and data have been removed.' });
-    router.push('/login');
-  }, [router, toast]);
+    toast({ title: 'Feature Disabled', description: 'Authentication is not available in this public demo.' });
+  }, [toast]);
 
   const updateProjectState = useCallback((getNewState: (project: Project) => Partial<Project>) => {
     if (!activeProjectId) return;

@@ -20,11 +20,8 @@ function LandingHeader() {
           </span>
         </Link>
         <nav className="flex items-center gap-4">
-          <Link href="/login">
-            <Button variant="ghost">Log In</Button>
-          </Link>
-          <Link href="/signup">
-            <Button>Sign Up Free</Button>
+          <Link href="/analytics">
+            <Button>Enter App</Button>
           </Link>
         </nav>
       </div>
@@ -85,7 +82,7 @@ export default function LandingPage() {
               Influencer Automation Studio (IAS) lets you combine real-world video with customizable AI influencers to produce engaging, on-brand video ads in minutes, not weeks.
             </p>
             <div className="mt-8 flex justify-center gap-4">
-              <Link href="/signup">
+              <Link href="/analytics">
                 <Button size="lg">
                   Start Creating For Free
                   <ArrowRight className="ml-2" />
