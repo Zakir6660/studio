@@ -81,6 +81,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
 
   const [exportsRemaining, setExportsRemaining] = useState(TIER_LIMITS.free.exports);
   const [isCopying, setIsCopying] = useState(false);
+  const [generatedLink, setGeneratedLink] = useState<string | null>(null);
 
   useEffect(() => {
     if (userTier === 'free') {
@@ -456,12 +457,10 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
         const base64String = btoa(unescape(encodeURIComponent(jsonString)));
         const url = `${window.location.origin}/preview?data=${base64String}`;
         
-        await navigator.clipboard.writeText(url);
-        
-        toast({ title: 'Success!', description: 'Client preview link copied to your clipboard.' });
+        setGeneratedLink(url);
     } catch (error) {
         console.error("Failed to generate preview link:", error);
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not copy the preview link. Please try again.' });
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not generate the preview link. Please try again.' });
     } finally {
         setIsCopying(false);
     }
@@ -721,7 +720,7 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
                 </div>
                 <Button onClick={handleGeneratePreviewLink} className="w-full" variant="outline" disabled={isCaptureMode || isExporting || isCopying}>
                     {isCopying ? <Loader2 className="mr-2 animate-spin" /> : <Share2 className="mr-2" />}
-                    {isCopying ? 'Copying...' : 'Generate & Copy Preview Link'}
+                    {isCopying ? 'Generating...' : 'Share Preview'}
                 </Button>
             </div>
         </div>
@@ -802,6 +801,30 @@ export function LivePreview({ project, character, settings, updateSettings, onEx
                 </Button>
             </DialogFooter>
         </DialogContent>
+      </Dialog>
+      <Dialog open={!!generatedLink} onOpenChange={(isOpen) => !isOpen && setGeneratedLink(null)}>
+          <DialogContent>
+              <DialogHeader>
+                  <DialogTitle>Share Preview Link</DialogTitle>
+                  <DialogDescription>
+                      Copy this link and share it with your clients for feedback. The link contains all current character and setting data.
+                  </DialogDescription>
+              </DialogHeader>
+              <div className="flex items-center space-x-2">
+                  <Input value={generatedLink || ''} readOnly />
+                  <Button onClick={() => {
+                      if (generatedLink) {
+                          navigator.clipboard.writeText(generatedLink);
+                          toast({ title: 'Copied!', description: 'Link copied to clipboard.' });
+                      }
+                  }}>
+                      <Clipboard className="h-4 w-4" />
+                  </Button>
+              </div>
+              <DialogFooter>
+                  <Button variant="secondary" onClick={() => setGeneratedLink(null)}>Close</Button>
+              </DialogFooter>
+          </DialogContent>
       </Dialog>
       <CardFooter id="export-controls-card" className="flex-col items-stretch gap-4">
           <Card className="bg-secondary/50 border-primary/20">
