@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -17,7 +16,19 @@ import { LogoIcon } from '@/components/ui/logo-icon';
 
 
 // This acts as our secure, client-side configuration for this demo.
-const ADMIN_EMAIL = 'admin@virtubrand.com';
+const ADMIN_USERS = [
+    {
+        name: 'Admin User',
+        email: 'admin@virtubrand.com',
+        password: 'password', // Default secure password
+    },
+    {
+        name: 'Zakira',
+        email: 'zakiraaaa88@gmail.com',
+        password: 'password',
+    }
+];
+const ADMIN_EMAILS = ADMIN_USERS.map(u => u.email);
 
 
 // NOTE: This is a mock auth implementation. No real auth provider is used.
@@ -38,23 +49,25 @@ type User = {
     isBeta?: boolean;
 };
 
-const ensureAdminUserExists = () => {
+const ensureAdminUsersExist = () => {
     const usersJSON = typeof window !== 'undefined' ? localStorage.getItem('virtubrand_users') : null;
     let users = usersJSON ? JSON.parse(usersJSON) : [];
-    const adminExists = users.some((u: any) => u.email === ADMIN_EMAIL);
+    
+    ADMIN_USERS.forEach((adminUser) => {
+        const adminExists = users.some((u: any) => u.email === adminUser.email);
 
-    if (!adminExists) {
-        users.push({
-            name: 'Admin User',
-            email: ADMIN_EMAIL,
-            password: 'password', // Default secure password
-            tier: 'premium',
-            role: 'agency',
-            hasCompletedOnboarding: true,
-            isAdmin: true,
-        });
-        localStorage.setItem('virtubrand_users', JSON.stringify(users));
-    }
+        if (!adminExists) {
+            users.push({
+                ...adminUser,
+                tier: 'premium',
+                role: 'agency',
+                hasCompletedOnboarding: true,
+                isAdmin: true,
+            });
+        }
+    });
+
+    localStorage.setItem('virtubrand_users', JSON.stringify(users));
     return users;
 }
 
@@ -82,7 +95,7 @@ const ensureBetaUserExists = () => {
 
 // Mock login function
 const mockLogin = (data: LoginFormValues): { success: boolean; error?: string; user?: User } => {
-    ensureAdminUserExists();
+    ensureAdminUsersExist();
     const users = ensureBetaUserExists();
     const user = users.find((u: any) => u.email === data.email);
 
@@ -90,7 +103,7 @@ const mockLogin = (data: LoginFormValues): { success: boolean; error?: string; u
         return { success: false, error: 'Invalid email or password.' };
     }
     
-    const isAdmin = user.email === ADMIN_EMAIL;
+    const isAdmin = ADMIN_EMAILS.includes(user.email);
     const isBeta = !!user.isBeta;
 
     localStorage.setItem('virtubrand_currentUser', JSON.stringify({ 
