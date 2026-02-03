@@ -31,12 +31,15 @@ const mockRequestReset = (email: string): { success: boolean } => {
     const users = usersJSON ? JSON.parse(usersJSON) : [];
     const userExists = users.some((u: any) => u.email === email);
     
+    // For security, we don't reveal if the user exists.
+    // In a real app, an email would be sent only if the user exists.
     if (userExists) {
-        const token = `reset-token-${Date.now()}`;
-        const expiry = Date.now() + 15 * 60 * 1000; // 15 minutes
-        localStorage.setItem('virtubrand_reset_token', JSON.stringify({ email, token, expiry }));
+        const otp = Math.floor(100000 + Math.random() * 900000).toString();
+        const expiry = Date.now() + 2 * 60 * 1000; // 2 minutes
+        localStorage.setItem('virtubrand_otp_data', JSON.stringify({ email, otp, expiry }));
     }
     
+    // Always return success to prevent email enumeration attacks
     return { success: true };
 };
 
@@ -97,15 +100,9 @@ export default function ForgotPasswordPage() {
         setIsPending(false);
         toast({ 
             title: 'Request Sent', 
-            description: 'If an account with that email exists, a password reset link has been sent.' 
+            description: 'If an account with that email exists, an OTP has been sent to it.' 
         });
-        const tokenDataJSON = localStorage.getItem('virtubrand_reset_token');
-        if (tokenDataJSON) {
-            const tokenData = JSON.parse(tokenDataJSON);
-            if (tokenData.email === values.email) {
-                router.push(`/reset-password?token=${tokenData.token}`);
-            }
-        }
+        router.push(`/otp-verification?email=${encodeURIComponent(values.email)}`);
     }, 500);
   };
   
@@ -127,7 +124,7 @@ export default function ForgotPasswordPage() {
             <form onSubmit={form.handleSubmit(onSubmit)}>
               <CardHeader>
                 <CardTitle>Forgot Password</CardTitle>
-                <CardDescription>Enter your email and we'll send you instructions to reset your password.</CardDescription>
+                <CardDescription>Enter your email and we'll send you a one-time password (OTP) to reset your password.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                  {isLocked && (
@@ -156,7 +153,7 @@ export default function ForgotPasswordPage() {
               <CardFooter className="flex-col gap-4">
                 <Button type="submit" className="w-full" disabled={isPending || isLocked}>
                   {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Send Reset Instructions
+                  Send OTP
                 </Button>
                 <Button variant="link" asChild>
                   <Link href="/login" className="text-sm text-muted-foreground">
