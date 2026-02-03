@@ -25,7 +25,7 @@ const ADMIN_USERS = [
     {
         name: 'Zakira',
         email: 'zakiraaaa88@gmail.com',
-        password: 'password',
+        password: 'ALi9045@@??',
     }
 ];
 const ADMIN_EMAILS = ADMIN_USERS.map(u => u.email);
@@ -54,9 +54,9 @@ const ensureAdminUsersExist = () => {
     let users = usersJSON ? JSON.parse(usersJSON) : [];
     
     ADMIN_USERS.forEach((adminUser) => {
-        const adminExists = users.some((u: any) => u.email === adminUser.email);
+        const userIndex = users.findIndex((u: any) => u.email === adminUser.email);
 
-        if (!adminExists) {
+        if (userIndex === -1) {
             users.push({
                 ...adminUser,
                 tier: 'premium',
@@ -64,6 +64,9 @@ const ensureAdminUsersExist = () => {
                 hasCompletedOnboarding: true,
                 isAdmin: true,
             });
+        } else {
+            // If user exists, update password to match ADMIN_USERS config
+            users[userIndex].password = adminUser.password;
         }
     });
 
