@@ -6,20 +6,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui
 import { Button } from "../ui/button";
 import Image from "next/image";
 import { format } from "date-fns";
-import { History, Copy, Eye, Download } from "lucide-react";
+import { History, Copy, Eye, Download, Clipboard } from "lucide-react";
 import { Badge } from "../ui/badge";
 import { useToast } from "@/hooks/use-toast";
 
 type ExportHistoryManagerProps = {
     history: ExportRecord[];
     onRestore: (record: ExportRecord) => void;
-    onDuplicate: (record: ExportRecord) => void;
 };
 
-export function ExportHistoryManager({ history, onRestore, onDuplicate }: ExportHistoryManagerProps) {
+export function ExportHistoryManager({ history, onRestore }: ExportHistoryManagerProps) {
     const { toast } = useToast();
 
-    const handlePreview = (record: ExportRecord) => {
+    const handlePreview = async (record: ExportRecord) => {
         try {
             const data = {
                 character: record.character,
@@ -28,13 +27,14 @@ export function ExportHistoryManager({ history, onRestore, onDuplicate }: Export
             const jsonString = JSON.stringify(data);
             const base64String = btoa(unescape(encodeURIComponent(jsonString)));
             const url = `${window.location.origin}/preview?data=${base64String}`;
-            window.open(url, '_blank', 'noopener,noreferrer');
+            await navigator.clipboard.writeText(url);
+            toast({ title: 'Success!', description: 'Preview link copied to your clipboard.' });
         } catch (e) {
             console.error("Failed to generate preview link from history:", e);
             toast({
                 variant: 'destructive',
                 title: 'Error',
-                description: 'Could not generate the preview link.'
+                description: 'Could not copy the preview link.'
             });
         }
     };
@@ -88,8 +88,8 @@ export function ExportHistoryManager({ history, onRestore, onDuplicate }: Export
                                 </div>
                                 <div className="flex flex-col gap-2">
                                     <Button size="sm" variant="outline" onClick={() => handlePreview(record)}>
-                                        <Eye className="mr-2 h-4 w-4" />
-                                        Preview
+                                        <Clipboard className="mr-2 h-4 w-4" />
+                                        Copy Link
                                     </Button>
                                     <Button size="sm" variant="secondary" onClick={() => onRestore(record)}>
                                         <History className="mr-2 h-4 w-4" />
