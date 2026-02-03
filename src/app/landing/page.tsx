@@ -171,7 +171,7 @@ export default function LandingPage() {
                     Join hundreds of creators and brands building the next generation of video content. Get started for free today.
                 </p>
                  <div className="mt-8 flex justify-center gap-4">
-                    <Link href="/signup">
+                    <Link href="/analytics">
                         <Button size="lg" variant="secondary">
                             Get Started Now
                             <ArrowRight className="ml-2" />
@@ -185,3 +185,5 @@ export default function LandingPage() {
     </div>
   );
 }
+
+    

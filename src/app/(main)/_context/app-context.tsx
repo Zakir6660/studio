@@ -188,7 +188,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
             {
                 id: 'new-feature-notification',
                 title: 'New Feature: AI Presenter!',
-                description: 'Combine real footage with your AI influencer. Check it out under the "AI Presenter" tab.',
+                description: 'Combine real footage with your AI influencer. Check it out under the "Hybrid Ads" tab.',
                 timestamp: new Date().toISOString(),
                 read: false,
                 type: 'feature'
@@ -405,3 +405,5 @@ export function useAppData() {
   }
   return context;
 }
+
+    

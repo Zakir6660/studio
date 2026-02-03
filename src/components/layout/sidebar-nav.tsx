@@ -47,7 +47,7 @@ const navItems = [
   { href: '/analytics', icon: BarChart3, label: 'Dashboard' },
   { href: '/projects', icon: FolderKanban, label: 'Projects' },
   { href: '/create-ad', icon: PlusSquare, label: 'Create Ad' },
-  { href: '/hybrid-ad', icon: Layers, label: 'AI Presenter' },
+  { href: '/hybrid-ad', icon: Layers, label: 'Hybrid Ads' },
   { href: '/my-creations', icon: Sparkles, label: 'My Creations' },
   { href: '/brand-kits', icon: Palette, label: 'Assets & Quick Ads' },
   { href: '/feedback', icon: MessageSquare, label: 'Client Feedback' },
@@ -151,3 +151,5 @@ export function SidebarNav() {
     </Sidebar>
   );
 }
+
+    
