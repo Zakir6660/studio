@@ -151,18 +151,17 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   // --- Client-side Hydration ---
   useEffect(() => {
     try {
-      // For the public demo, we'll create a mock user instead of loading from localStorage.
-      // This user has beta access to unlock all features for demonstration.
+      // Demo Mode: We'll create a mock user with Admin and Beta access for testing.
       const mockUser: AuthUser = {
-        name: 'Demo User',
-        email: 'demo@virtubrand.com',
+        name: 'Zakira (Admin Demo)',
+        email: 'zakiraaaa88@gmail.com',
         role: 'agency',
         hasCompletedOnboarding: true,
-        isAdmin: false,
+        isAdmin: true,
         isBeta: true,
       };
       setAuthUser(mockUser);
-      setUserTier('premium'); // Beta users get premium tier access
+      setUserTier('premium'); // Demo gets premium tier access
 
       const savedProjects = localStorage.getItem('virtubrand_projects');
       if (savedProjects) {
@@ -265,13 +264,12 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     setAuthUser(prevUser => {
         if (!prevUser) return null;
         const updatedUser = { ...prevUser, ...updates };
-        // Do not persist user data in public demo
         return updatedUser;
     });
   }, []);
 
   const logout = useCallback(() => {
-    toast({ title: 'Feature Disabled', description: 'Authentication is not available in this public demo.' });
+    toast({ title: 'Demo Mode', description: 'Logout is disabled in this public demo.' });
   }, [toast]);
   
   const resetAppData = useCallback(() => {
@@ -286,7 +284,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   }, [toast]);
   
   const deleteAccount = useCallback(() => {
-    toast({ title: 'Feature Disabled', description: 'Authentication is not available in this public demo.' });
+    toast({ title: 'Action Disabled', description: 'Delete account is not available in demo mode.' });
   }, [toast]);
 
   const updateProjectState = useCallback((getNewState: (project: Project) => Partial<Project>) => {
@@ -405,5 +403,3 @@ export function useAppData() {
   }
   return context;
 }
-
-    
